@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { X, Copy, Check, ExternalLink } from 'lucide-react';
-import type { Language } from '../types';
+import { Check, Copy, ExternalLink, X } from 'lucide-react';
+import { AccessibleDialog } from './AccessibleDialog';
 import { buildAtlasBotanyJsonLd } from '../utils/seoSchema';
 import { TRANSLATIONS } from '../data/translations';
+import type { Language } from '../types';
 
 interface SchemaDirectoryModalProps {
   open: boolean;
@@ -12,10 +13,10 @@ interface SchemaDirectoryModalProps {
 
 const DISCOVERY_ENDPOINTS = [
   { label: 'LLMs Summary', path: '/llms.txt', type: 'text/plain' },
-  { label: 'Complete Botanical Index', path: '/llms-full.txt', type: 'text/plain' },
-  { label: 'Product Catalog API', path: '/api/catalog.json', type: 'application/json' },
-  { label: 'Live Schema.org @graph', path: '/api/schema.json', type: 'application/json' },
-  { label: 'GEO Provenance & FAQ', path: '/api/geo', type: 'application/json' },
+  { label: 'Botanical Index', path: '/llms-full.txt', type: 'text/plain' },
+  { label: 'Catalog API', path: '/api/catalog.json', type: 'application/json' },
+  { label: 'Schema.org @graph', path: '/api/schema.json', type: 'application/json' },
+  { label: 'Preview FAQ & Notice', path: '/api/geo', type: 'application/json' },
   { label: 'OpenAPI 3.1 Spec', path: '/openapi.json', type: 'application/json' },
   { label: 'AI Plugin Manifest', path: '/.well-known/ai-plugin.json', type: 'application/json' },
   { label: 'Multilingual Sitemap', path: '/sitemap.xml', type: 'application/xml' },
@@ -24,15 +25,12 @@ const DISCOVERY_ENDPOINTS = [
 
 export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryModalProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const t = TRANSLATIONS[lang];
 
   const schemaString = useMemo(() => {
     const origin = typeof window !== 'undefined' ? window.location.origin : 'https://atlasbotany.com';
     return JSON.stringify(buildAtlasBotanyJsonLd(lang, origin), null, 2);
   }, [lang]);
-
-  if (!open) return null;
-
-  const t = TRANSLATIONS[lang];
 
   const handleCopy = async (id: string, value: string) => {
     try {
@@ -45,20 +43,16 @@ export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryMod
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#181816]/55 backdrop-blur-xs p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.footer.aiDirectoryTitle}
-      onClick={onClose}
+    <AccessibleDialog
+      open={open}
+      onClose={onClose}
+      maxWidthClass="max-w-4xl"
+      ariaLabelledBy="schema-directory-title"
     >
-      <div
-        className="w-full max-w-4xl max-h-[88vh] bg-[#FAF9F7] text-[#181816] border border-[#E4E0D8] flex flex-col shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#E4E0D8]">
+      <div className="flex flex-col max-h-[88vh]">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[#E4E0D8] bg-white">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-[#181816]">
+            <h2 id="schema-directory-title" className="font-display text-2xl font-semibold text-[#181816]">
               {t.footer.aiDirectoryTitle}
             </h2>
             <p className="text-xs text-[#5C5952] mt-0.5">{t.footer.aiDirectoryHint}</p>
@@ -66,7 +60,7 @@ export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryMod
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close directory"
+            aria-label={t.common.close}
             className="w-9 h-9 flex items-center justify-center border border-[#E4E0D8] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -74,7 +68,6 @@ export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryMod
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Discovery Endpoints Table */}
           <div className="divide-y divide-[#E4E0D8] border-y border-[#E4E0D8]">
             {DISCOVERY_ENDPOINTS.map((ep) => {
               const fullUrl =
@@ -82,13 +75,12 @@ export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryMod
                   ? `${window.location.origin}${ep.path}`
                   : `https://atlasbotany.com${ep.path}`;
               return (
-                <div
-                  key={ep.path}
-                  className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
-                >
+                <div key={ep.path} className="py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex flex-wrap items-center gap-3 min-w-0">
                     <span className="font-medium text-[#181816]">{ep.label}</span>
-                    <span className="font-mono text-[#5C5952] truncate">{ep.path}</span>
+                    <span className="font-mono text-[#5C5952] truncate">
+                      <bdi dir="ltr">{ep.path}</bdi>
+                    </span>
                     <span className="font-mono text-[11px] text-[#8C887E]">{ep.type}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -98,15 +90,15 @@ export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryMod
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#D8D3C8] hover:border-[#181816] text-[#181816] cursor-pointer"
                     >
                       {copiedId === ep.path ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{copiedId === ep.path ? 'Copied' : 'Copy'}</span>
+                      <span>{copiedId === ep.path ? t.common.copied : t.common.copy}</span>
                     </button>
                     <a
                       href={ep.path}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#33322E]"
                     >
-                      <span>Open</span>
+                      <span>{t.common.open}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
@@ -115,11 +107,10 @@ export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryMod
             })}
           </div>
 
-          {/* Live JSON-LD Preview */}
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between gap-3 mb-2">
               <h3 className="text-xs font-semibold text-[#181816]">
-                Active Schema.org JSON-LD @graph ({lang.toUpperCase()} · 24 Products + LocalBusiness + FAQPage)
+                {t.footer.jsonLdHeading} ({lang.toUpperCase()})
               </h3>
               <button
                 type="button"
@@ -127,15 +118,15 @@ export function SchemaDirectoryModal({ open, onClose, lang }: SchemaDirectoryMod
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border border-[#181816] text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
               >
                 {copiedId === 'jsonld' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedId === 'jsonld' ? 'Copied JSON-LD' : 'Copy JSON-LD'}</span>
+                <span>{copiedId === 'jsonld' ? t.common.copied : t.footer.copyJsonLd}</span>
               </button>
             </div>
-            <pre className="p-4 bg-[#181816] text-[#ECE8DF] font-mono text-[11px] leading-relaxed overflow-auto max-h-80">
+            <pre className="p-4 bg-[#181816] text-[#ECE8DF] font-mono text-[11px] leading-relaxed overflow-auto max-h-80 text-start" dir="ltr">
               {schemaString}
             </pre>
           </div>
         </div>
       </div>
-    </div>
+    </AccessibleDialog>
   );
 }

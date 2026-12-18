@@ -1,136 +1,244 @@
-import React, { useState } from 'react';
-import { X, Check } from 'lucide-react';
-import type { Language } from '../types';
+import React, { useRef, useState } from 'react';
+import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
+import { AccessibleDialog } from './AccessibleDialog';
 import { TRANSLATIONS } from '../data/translations';
+import type { Language } from '../types';
 
 interface WholesaleModalProps {
   open: boolean;
-  onClose: () => void;
   lang: Language;
+  onClose: () => void;
 }
 
-export function WholesaleModal({ open, onClose, lang }: WholesaleModalProps) {
+export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
   const t = TRANSLATIONS[lang];
-  const [submitted, setSubmitted] = useState(false);
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
-  const [volume, setVolume] = useState('25L – 100L');
-  const [oils, setOils] = useState('Argan Oil, Prickly Pear Seed Oil, Rosemary Essential Oil');
+  const [country, setCountry] = useState('');
+  const [volume, setVolume] = useState('5L – 25L');
+  const [oils, setOils] = useState('');
+  const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [reference, setReference] = useState<string | null>(null);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
-  if (!open) return null;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!company.trim() || !email.trim()) return;
-    try {
-      const existing = JSON.parse(localStorage.getItem('atlasbotany_wholesale_inquiries') || '[]');
-      existing.push({ company, email, volume, oils, date: new Date().toISOString() });
-      localStorage.setItem('atlasbotany_wholesale_inquiries', JSON.stringify(existing));
-    } catch {
-      // ignore storage errors
-    }
-    setSubmitted(true);
-  };
-
-  const closeAndReset = () => {
-    setSubmitted(false);
+  const resetAndClose = () => {
+    setErrorMsg('');
+    setReference(null);
     onClose();
   };
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#181816]/55 backdrop-blur-xs p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.wholesale.title}
-      onClick={closeAndReset}
-    >
-      <div
-        className="w-full max-w-lg bg-[#FAF9F7] text-[#181816] border border-[#E4E0D8] p-8 shadow-2xl relative"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={closeAndReset}
-          aria-label="Close wholesale modal"
-          className="absolute top-5 end-5 w-9 h-9 flex items-center justify-center border border-[#E4E0D8] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setErrorMsg('');
 
-        {submitted ? (
-          <div className="py-6 space-y-5">
-            <div className="w-11 h-11 flex items-center justify-center bg-[#4F533A] text-[#FAF9F7]">
-              <Check className="w-5 h-5" />
+    if (
+      company.trim().length < 2 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ||
+      country.trim().length < 2 ||
+      !oils.trim()
+    ) {
+      setErrorMsg(t.wholesale.validationError);
+      return;
+    }
+
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/wholesale-inquiry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKeyRef.current,
+        },
+        body: JSON.stringify({
+          company: company.trim(),
+          email: email.trim(),
+          country: country.trim(),
+          volume,
+          oil: oils.trim(),
+          notes: notes.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(data?.error || t.wholesale.serverUnavailableError);
+        return;
+      }
+      idempotencyKeyRef.current = null;
+      setReference(data.reference || 'RECEIVED');
+    } catch {
+      setErrorMsg(t.wholesale.serverUnavailableError);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <AccessibleDialog
+      open={open}
+      onClose={resetAndClose}
+      maxWidthClass="max-w-lg"
+      ariaLabelledBy="wholesale-modal-title"
+    >
+      <div className="p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E0D8]">
+          <div>
+            <h2 id="wholesale-modal-title" className="font-display text-3xl font-medium text-[#181816]">
+              {t.wholesale.title}
+            </h2>
+            <p className="text-xs text-[#6B675E] mt-1 leading-relaxed">{t.wholesale.subtitle}</p>
+          </div>
+          <button
+            type="button"
+            onClick={resetAndClose}
+            aria-label={t.common.close}
+            className="p-2 text-[#5C584F] hover:text-[#181816] border border-[#E4E0D8] bg-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {reference ? (
+          <div className="py-10 text-center space-y-4">
+            <CheckCircle2 className="w-10 h-10 text-[#4F533A] mx-auto" strokeWidth={1.5} />
+            <h3 className="font-display text-3xl text-[#181816]">{t.wholesale.successTitle}</h3>
+            <p className="text-sm text-[#5C584F] leading-relaxed">{t.wholesale.successBody}</p>
+            <p className="font-mono text-xs text-[#181816] bg-white border border-[#E4E0D8] inline-block px-3 py-1.5">
+              <bdi dir="ltr">{reference}</bdi>
+            </p>
+            <div>
+              <button
+                type="button"
+                onClick={resetAndClose}
+                className="mt-2 px-6 py-2.5 bg-[#181816] text-[#FAF9F7] text-xs uppercase tracking-[0.14em] cursor-pointer"
+              >
+                {t.common.close}
+              </button>
             </div>
-            <h2 className="font-display text-3xl font-semibold">{t.wholesale.successTitle}</h2>
-            <p className="text-sm text-[#4B4842] leading-relaxed">{t.wholesale.successBody}</p>
-            <button
-              type="button"
-              onClick={closeAndReset}
-              className="px-6 py-3 text-xs font-semibold bg-[#181816] text-[#FAF9F7] hover:bg-[#33322E] cursor-pointer"
-            >
-              OK
-            </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-            <div className="pe-8 mb-4">
-              <h2 className="font-display text-3xl font-semibold text-[#181816]">
-                {t.wholesale.title}
-              </h2>
-              <p className="text-xs text-[#5C5952] mt-2 leading-relaxed">{t.wholesale.subtitle}</p>
-            </div>
+          <form onSubmit={handleSubmit} className="pt-5 space-y-4">
+            {errorMsg && (
+              <div
+                role="alert"
+                className="bg-[#FDF4F2] border border-[#E7C6C0] p-3 text-xs text-[#7B281E] flex gap-2 leading-relaxed"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
             <div>
-              <label className="block text-[#5C5952] mb-1">{t.wholesale.company} *</label>
+              <label htmlFor="ws-company" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                {t.wholesale.company} *
+              </label>
               <input
+                id="ws-company"
                 required
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] focus:outline-none focus:border-[#181816]"
+                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
               />
             </div>
-            <div>
-              <label className="block text-[#5C5952] mb-1">{t.wholesale.email} *</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] focus:outline-none focus:border-[#181816]"
-              />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="ws-email" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                  {t.wholesale.email} *
+                </label>
+                <input
+                  id="ws-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
+                />
+              </div>
+              <div>
+                <label htmlFor="ws-country" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                  {t.bag.country} *
+                </label>
+                <input
+                  id="ws-country"
+                  required
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
+                />
+              </div>
             </div>
+
             <div>
-              <label className="block text-[#5C5952] mb-1">{t.wholesale.volume}</label>
+              <label htmlFor="ws-volume" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                {t.wholesale.volume} *
+              </label>
               <select
+                id="ws-volume"
                 value={volume}
                 onChange={(e) => setVolume(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] focus:outline-none focus:border-[#181816]"
+                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
               >
+                <option value="1L – 5L">1L – 5L</option>
                 <option value="5L – 25L">5L – 25L</option>
-                <option value="25L – 100L">25L – 100L</option>
-                <option value="100L – 500L">100L – 500L</option>
-                <option value="500L+ / Full Pallet">500L+ / Full Pallet</option>
+                <option value="25L – 200L">25L – 200L</option>
+                <option value="200L+">200L+</option>
               </select>
             </div>
+
             <div>
-              <label className="block text-[#5C5952] mb-1">{t.wholesale.oils}</label>
+              <label htmlFor="ws-oils" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                {t.wholesale.oils} *
+              </label>
               <textarea
+                id="ws-oils"
+                required
                 rows={2}
                 value={oils}
                 onChange={(e) => setOils(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] focus:outline-none focus:border-[#181816]"
+                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816] resize-none"
               />
             </div>
+
+            <div>
+              <label htmlFor="ws-notes" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                {t.bag.notes}
+              </label>
+              <textarea
+                id="ws-notes"
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816] resize-none"
+              />
+            </div>
+
             <button
               type="submit"
-              className="w-full py-3.5 text-xs font-semibold bg-[#4F533A] text-[#FAF9F7] hover:bg-[#3E422D] transition-colors cursor-pointer"
+              disabled={submitting}
+              className="w-full py-3.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#2E2E2A] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              {t.wholesale.submit}
+              {submitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t.wholesale.submitting}
+                </>
+              ) : (
+                t.wholesale.submit
+              )}
             </button>
           </form>
         )}
       </div>
-    </div>
+    </AccessibleDialog>
   );
 }

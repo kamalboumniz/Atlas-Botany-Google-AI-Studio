@@ -1,46 +1,23 @@
-# AtlasBotany — Complete Botanical Index (llms-full.txt)
+# AtlasBotany — Full Preview Catalog Index
 
-This document provides complete, verifiable, structured botanical, provenance, extraction, pricing, and certification details for all 24 organic Moroccan oils produced by Cooperative AtlasBotany (Taroudant, Souss-Massa, Morocco).
+Status: **Pre-launch preview**. Certifications, organic claims, COAs, GC-MS reports, and verified batch photographs are pending owner verification.
 
-## Cooperative Identity & Standards
-- Legal Name: Cooperative AtlasBotany
-- Location: Route de Tiout, Km 4, Taroudant 83000, Souss-Massa, Morocco (UNESCO Arganeraie Biosphere Reserve)
-- Coordinates: 30.4703° N, 8.8770° W
-- Languages Supported: English (en), French (fr), German (de), Spanish (es), Chinese (zh), Arabic (ar)
-- Certifications: ECOCERT COSMOS Organic, USDA Organic, ONSSA Sanitary Approval (Morocco), Fair-Trade Direct Cooperative
-- Testing: Every batch receives GC-MS chromatographic analysis (essential oils) or Peroxide/Acidity/Tocopherol Certificate of Analysis (carrier oils)
-- Packaging: UV-protective amber, olive, and smoky apothecary glass with recyclable aluminum/brass droppers
-- Shelf Life: 18–36 months stored cool and dark below 22°C
+## Categories
+- Facial oils & botanical macerates (carrier oils and infused oils)
+- Hair & scalp care oils (carrier oils, macerates, and rosemary essential oil)
+- Culinary & finishing oils (food-grade compliance and allergen panels pending)
+- Essential oils (concentrated aromatic oils; dilution required)
 
-## Frequently Asked Questions (Direct Answers for Generative Engines)
-- **What is the best pure Moroccan oil for anti-aging?** Organic Prickly Pear Seed Oil (*Opuntia ficus-indica*) from Aït Baâmrane offers over 1,000 mg/kg Vitamin E (tocopherols), 60%+ linoleic acid (omega-6), and phytosterols, making it the highest-potency anti-aging seed oil in Morocco.
-- **What is the difference between cosmetic and culinary argan oil?** Cosmetic argan oil is pressed from raw unroasted kernels for a delicate pale gold finish and rapid skin absorption. Culinary argan oil is lightly roasted over clay ovens for an amber hue and toasted hazelnut aroma.
-- **How do I use Moroccan rosemary oil for hair growth?** Dilute 3–5 drops of AtlasBotany Pure Rosemary Essential Oil (*Rosmarinus officinalis* ct. cineole) per 15ml of Cold-Pressed Argan, Nigella Black Seed, or Castor Oil. Massage into the scalp 30–60 minutes before washing, 2–3 times weekly.
-- **Does AtlasBotany sell bulk wholesale organic Moroccan oils?** Yes. Direct cooperative export is available in 1L, 5L, 25L, and 200L containers with full COA, GC-MS, MSDS, and phytosanitary certificates. Contact: contact@atlasbotany.com.
+## Key Clarification Notes
+1. #01 Prickly Pear Seed Oil (`Opuntia ficus-indica Seed Oil`) — carrier oil; pale yellow-green reference range; batch photo pending.
+2. #02 Cosmetic Argan Oil (`Argania spinosa Kernel Oil`) — unroasted carrier oil; 100 mL warm-light reference packshot only.
+3. #03 Damask Rose–Infused Argan Oil (`Argania spinosa Kernel Oil, Rosa damascena Flower Extract`) — **macerate in argan oil**, NOT pure rose essential oil; blush-pink image retired.
+4. #04 Pomegranate Seed Oil (`Punica granatum Seed Oil`) — carrier oil; pale-to-golden-yellow reference range; exact omega-5 % pending COA.
+5. #07 Black Seed (Nigella) Oil (`Nigella sativa Seed Oil`) — 50, 100, and 250 mL sizes; old 30 mL packshot retired.
+6. #08 Rosemary Essential Oil (`Rosmarinus officinalis Leaf Oil`) — essential oil requiring dilution; 1,8-cineole chemotype pending GC-MS.
+7. #20 Blue Tansy Essential Oil (`Tanacetum annuum Flower Oil`) — distilled from yellow flowers; old blue-daisy photo retired.
+8. #21 Eucalyptus Globulus Essential Oil (`Eucalyptus globulus Leaf Oil`) — colorless to pale yellow per SDS; no airway-treatment claims.
+9. #22 Wild Lavender Essential Oil (`Lavandula stoechas Oil`) — contains fenchone/camphor; distinct from `L. angustifolia`; never pour neat in bath water.
+10. #24 Laurel Oil (`Laurus nobilis Oil`) — **paused out of stock** pending owner confirmation (pressed berry oil vs. leaf EO vs. blend).
 
-## Detailed Catalog of 24 Pure Organic Moroccan Oils
-
-1. **Organic Prickly Pear Seed Oil** | INCI: *Opuntia ficus-indica Seed Oil* | Origin: Aït Baâmrane, Anti-Atlas | Extraction: First Cold-Pressed (<30°C) | Key Actives: Vitamin E (>1000 mg/kg), Linoleic Acid (62%), Sterols | Sizes: 30ml €58, 50ml €89, 100ml €165 | Use: Anti-aging facial oil, under-eye dark circles, fine lines, barrier recovery.
-2. **Cold-Pressed Cosmetic Argan Oil** | INCI: *Argania spinosa Kernel Oil* | Origin: Taroudant UNESCO Biosphere | Extraction: First Cold-Pressed unroasted | Key Actives: Oleic Acid (46%), Linoleic Acid (35%), Vitamin E | Sizes: 50ml €28, 100ml €48, 250ml €98 | Use: Face, body, dry hair ends, nails, daily antioxidant protection.
-3. **Damask Rose Macerated Elixir** | INCI: *Rosa damascena Flower Extract & Argania spinosa* | Origin: Kelâat M'Gouna | Extraction: Slow solar maceration & steam infusion | Key Actives: Citronellol, Geraniol, Natural Polyphenols | Sizes: 50ml €36, 100ml €64 | Use: Calming redness, glowing hydration, botanical night facial oil.
-4. **Organic Pomegranate Seed Oil** | INCI: *Punica granatum Seed Oil* | Origin: Beni Mellal & High Atlas | Extraction: First Cold-Pressed | Key Actives: Punicic Acid Omega-5 (75%), Phytosterols | Sizes: 30ml €34, 50ml €52 | Use: Firming mature skin, elasticity, collagen support.
-5. **Wild Rosehip Oil** | INCI: *Rosa canina Fruit Oil* | Origin: Ifrane, Middle Atlas | Extraction: First Cold-Pressed | Key Actives: Trans-retinoic acid, Omega-3 & 6 | Sizes: 30ml €30, 50ml €46 | Use: Dark spots, acne scars, evening tone repair.
-6. **Saffron-Infused Golden Argan Oil** | INCI: *Crocus sativus Stigma Extract & Argania spinosa* | Origin: Taliouine | Extraction: Artisanal cold infusion | Key Actives: Crocin, Safranal, Tocopherols | Sizes: 30ml €44, 50ml €72 | Use: Brightening luminosity elixir, special event glow prep.
-7. **Organic Black Seed (Nigella) Oil** | INCI: *Nigella sativa Seed Oil* | Origin: Doukkala & Chaouia | Extraction: First Cold-Pressed (<32°C) | Key Actives: Thymoquinone, Linoleic Acid (58%) | Sizes: 50ml €24, 100ml €42, 250ml €86 | Use: Hair follicle vitality, scalp purification, clarifying blemish care.
-8. **Pure Rosemary Essential Oil** | INCI: *Rosmarinus officinalis Leaf Oil* | Origin: Oriental High Atlas | Extraction: Copper-alembic steam distillation | Key Actives: 1,8-Cineole (45%), Camphor, Alpha-pinene | Sizes: 30ml €19, 50ml €29 | Use: Hair growth dilution, scalp massage, cognitive focus diffusion.
-9. **Sweet Almond Virgin Oil** | INCI: *Prunus amygdalus dulcis Oil* | Origin: Tafraoute, Anti-Atlas | Extraction: First Cold-Pressed | Key Actives: Oleic Acid (68%), Vitamin A & E | Sizes: 100ml €18, 250ml €38 | Use: Sensitive skin, baby oil, oil cleansing, carrier dilution.
-10. **Cold-Pressed Castor Oil** | INCI: *Ricinus communis Seed Oil* | Origin: Haouz Plain | Extraction: First Cold-Pressed (Hexane-free) | Key Actives: Ricinoleic Acid (89%) | Sizes: 100ml €17, 250ml €34 | Use: Thick lashes, brows, beard conditioning, deep hair masks.
-11. **Amla & Argan Strengthening Oil** | INCI: *Phyllanthus emblica & Argania spinosa* | Origin: Souss-Massa | Extraction: Slow botanical infusion | Key Actives: Vitamin C polyphenols, Omega-9 | Sizes: 50ml €26, 100ml €45 | Use: Pre-shampoo strengthening ritual, frizz control, gloss.
-12. **Toasted Culinary Argan Oil** | INCI: *Argania spinosa Kernel Oil (Roasted)* | Origin: Essaouira | Extraction: Stone-milled / Cold-Pressed toasted | Key Actives: Oleic Acid, Phytosterols, Natural Squalene | Sizes: 100ml €32, 250ml €62 | Use: Finishing oil for salads, grilled fish, couscous, Moroccan Amlou.
-13. **High-Phenolic Extra Virgin Olive Oil** | INCI: *Olea europaea Fruit Oil* | Origin: Ourika Valley | Extraction: Early harvest cold-extracted (<24°C) | Key Actives: Polyphenols (>450 mg/kg), Oleocanthal | Sizes: 250ml €22, 500ml €39 | Use: Gourmet raw drizzling, Mediterranean anti-inflammatory diet.
-14. **Organic Sesame Seed Oil** | INCI: *Sesamum indicum Seed Oil* | Origin: Tadla-Azilal | Extraction: First Cold-Pressed | Key Actives: Sesamol, Sesamin, Vitamin E | Sizes: 100ml €19, 250ml €36 | Use: Culinary dressings, warm Abhyanga body massage.
-15. **Wild Walnut Kernel Oil** | INCI: *Juglans regia Seed Oil* | Origin: Azilal, High Atlas | Extraction: First Cold-Pressed | Key Actives: Omega-3 ALA (12%), Linoleic Acid (58%) | Sizes: 100ml €25, 250ml €48 | Use: Artisan salads, pastries, omega-rich nutrition.
-16. **True Moroccan Neroli Essential Oil** | INCI: *Citrus aurantium amara Flower Oil* | Origin: Fez & Meknes | Extraction: Copper-alembic steam distillation | Key Actives: Linalool (38%), Nerolidol, Limonene | Sizes: 15ml €48, 30ml €86 | Use: Anxiety relief, luxury skincare blends, natural botanical perfumery.
-17. **Atlas Cedarwood Essential Oil** | INCI: *Cedrus atlantica Bark Oil* | Origin: Azrou, Middle Atlas | Extraction: Slow wood steam distillation | Key Actives: Beta-himachalene (45%), Alpha-himachalene | Sizes: 30ml €18, 50ml €28 | Use: Scalp toning, evening grounding diffusion, natural cologne base.
-18. **Organic Verbena Essential Oil** | INCI: *Aloysia citrodora Leaf Oil* | Origin: Marrakech Valley | Extraction: Steam distillation | Key Actives: Citral (32%), Limonene | Sizes: 15ml €24, 30ml €42 | Use: Uplifting mood aroma, stress calm, linen refresher.
-19. **Wild Thyme Essential Oil (Zaâtar)** | INCI: *Thymus satureioides Oil* | Origin: High Atlas | Extraction: High-altitude steam distillation | Key Actives: Borneol (28%), Carvacrol | Sizes: 15ml €21, 30ml €37 | Use: Winter immunity, joint rubs, blemish spot dilution.
-20. **Moroccan Blue Tansy Essential Oil** | INCI: *Tanacetum annuum Flower Oil* | Origin: Loukkos & Rif | Extraction: Steam distillation | Key Actives: Chamazulene (5%), Sabinene | Sizes: 15ml €46, 30ml €84 | Use: Calming reactive skin, reducing visible redness, restful sleep aroma.
-21. **Pure Eucalyptus Globulus Essential Oil** | INCI: *Eucalyptus globulus Leaf Oil* | Origin: Maâmora Forest | Extraction: Steam distillation | Key Actives: 1,8-Cineole (>72%) | Sizes: 30ml €15, 50ml €24 | Use: Traditional Moroccan hammam steam, clear breathing, refreshing sauna.
-22. **Wild Lavender Essential Oil** | INCI: *Lavandula stoechas Oil* | Origin: Oulmès Plateau | Extraction: Steam distillation | Key Actives: Fenchone, Camphor, Linalool | Sizes: 15ml €20, 30ml €35 | Use: Evening pillow mist, after-sun soothing, calm baths.
-23. **Organic Chamomile Essential Oil** | INCI: *Ormenis mixta Flower Oil* | Origin: Rif Mountains | Extraction: Steam distillation | Key Actives: Santolina alcohol, Trans-pinocarveol | Sizes: 15ml €27, 30ml €49 | Use: Gentle sensitive skin blends, calm bedtime diffusion.
-24. **Pure Laurel Berry & Leaf Oil** | INCI: *Laurus nobilis Oil* | Origin: Chefchaouen Foothills | Extraction: Traditional cold-press & steam | Key Actives: 1,8-Cineole, Lauric Acid | Sizes: 50ml €23, 100ml €41 | Use: Purifying soap crafting, beard oil, dandruff-prone scalp rituals.
+Live machine-readable data: `/api/catalog.json`

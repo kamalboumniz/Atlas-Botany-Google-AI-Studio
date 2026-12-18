@@ -8,6 +8,13 @@ export type OilCategory =
   | 'culinary'
   | 'essential';
 
+export type FormulationType =
+  | 'carrier'
+  | 'macerate'
+  | 'culinary'
+  | 'essential'
+  | 'blend';
+
 export type ImageArchetype =
   | 'argan'
   | 'prickly'
@@ -16,6 +23,8 @@ export type ImageArchetype =
   | 'blueTansy'
   | 'hero'
   | 'cooperative';
+
+export type PolicyId = 'contact' | 'privacy' | 'shipping' | 'returns' | 'terms';
 
 export type LocalizedText = Record<Language, string>;
 
@@ -30,19 +39,22 @@ export interface OilProduct {
   number: string;
   slug: string;
   category: OilCategory;
+  formulationType: FormulationType;
   inci: string;
+  plantPart: string;
   region: string;
-  extractionKey: 'cold_pressed' | 'unroasted_cold' | 'toasted_cold' | 'steam' | 'maceration' | 'early_cold';
+  extractionKey: 'cold_pressed' | 'unroasted_cold' | 'toasted_cold' | 'steam' | 'maceration' | 'early_cold' | 'pending_review';
+  verificationNote?: LocalizedText;
   certifications: string[];
   harvestSeason: string;
   shelfLifeMonths: number;
   imageArchetype: ImageArchetype;
+  verifiedPhoto?: boolean;
+  photoNote?: LocalizedText;
   imagePosition?: string;
   tintOverlay?: string;
   accentSwatch: string;
   featured?: boolean;
-  rating: number;
-  reviewCount: number;
   variants: OilVariant[];
   keyCompounds: string[];
   keywords: string[];
@@ -50,6 +62,7 @@ export interface OilProduct {
   subtitle: LocalizedText;
   description: LocalizedText;
   ritual: LocalizedText;
+  safetyNote: LocalizedText;
   benefits: Record<Language, string[]>;
 }
 
@@ -60,7 +73,7 @@ export interface CartItem {
   priceEur: number;
 }
 
-export interface CustomerCheckoutForm {
+export interface OrderInquiryForm {
   fullName: string;
   email: string;
   phone: string;
@@ -68,17 +81,16 @@ export interface CustomerCheckoutForm {
   city: string;
   country: string;
   postalCode: string;
-  paymentMethod: 'card' | 'cod' | 'wire';
   notes: string;
 }
 
-export interface OrderRecord {
-  orderNumber: string;
+export interface OrderInquiryReceipt {
+  reference: string;
   dateIso: string;
-  items: CartItem[];
   subtotalEur: number;
   shippingEur: number;
   totalEur: number;
   currency: Currency;
-  customer: CustomerCheckoutForm;
+  estimatedTotalNote: string;
+  customer: OrderInquiryForm;
 }

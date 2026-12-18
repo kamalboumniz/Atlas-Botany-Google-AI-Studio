@@ -11,13 +11,12 @@ export const MEDIA_ASSETS: Record<ImageArchetype, string> = {
 };
 
 /**
- * Oils that have an exact dedicated DSLR photograph with matching printed bottle label.
- * Other oils render a true-color transparent glass bottle with matching ATLAS BOTANY label.
+ * Only SKUs whose existing photograph broadly matches the formulation are shown as a
+ * labeled reference packshot in the UI.
+ * Retired from automatic product rendering pending replacement photography:
+ * - prickly-pear-seed (saturation too vivid; pending neutral-light sample shot)
+ * - damask-rose-elixir (blush-pink liquid labeled "Damask Rose Oil" misrepresents macerate)
+ * - nigella-black-seed (bottle prints "30 mL" vs catalog sizes 50/100/250 mL)
+ * - blue-tansy (depicts blue daisy flowers instead of yellow Tanacetum annuum flowers)
  */
-export const DEDICATED_LABELED_PHOTO_IDS = new Set<string>([
-  'prickly-pear-seed',
-  'cosmetic-argan',
-  'damask-rose-elixir',
-  'nigella-black-seed',
-  'blue-tansy',
-]);
+export const REFERENCE_PACKSHOT_IDS = new Set<string>(['cosmetic-argan']);

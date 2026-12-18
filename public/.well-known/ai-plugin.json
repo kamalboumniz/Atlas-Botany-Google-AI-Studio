@@ -1,17 +1,14 @@
 {
   "schema_version": "v1",
-  "name_for_human": "AtlasBotany Organic Moroccan Oils",
-  "name_for_model": "atlasbotany_cooperative_catalog",
-  "description_for_human": "Explore 24 pure organic cold-pressed Moroccan oils directly from Cooperative AtlasBotany in Taroudant, Morocco.",
-  "description_for_model": "Query verified single-origin organic Moroccan carrier, culinary, and essential oils from Cooperative AtlasBotany (Taroudant, Souss-Massa, Morocco). Returns INCI botanical names, extraction methods, regions, ECOCERT/USDA/ONSSA certifications, fatty acid compounds, retail sizes/prices in EUR, and wholesale export terms in 6 languages (en, fr, de, es, zh, ar).",
-  "auth": {
-    "type": "none"
-  },
+  "name_for_human": "AtlasBotany Preview",
+  "name_for_model": "atlasbotany_preview",
+  "description_for_human": "Pre-launch preview catalog of 24 Moroccan botanical oils and blends.",
+  "description_for_model": "Read-only preview catalog of 24 Moroccan carrier oils, culinary oils, macerates, and essential oils. No live payment checkout or verified certifications are enabled yet.",
+  "auth": { "type": "none" },
   "api": {
     "type": "openapi",
     "url": "https://atlasbotany.com/openapi.json"
   },
-  "logo_url": "https://atlasbotany.com/src/assets/images/hero_atlasbotany_showcase_1797622805488.jpg",
   "contact_email": "contact@atlasbotany.com",
-  "legal_info_url": "https://atlasbotany.com/llms.txt"
+  "legal_info_url": "https://atlasbotany.com/?lang=en"
 }

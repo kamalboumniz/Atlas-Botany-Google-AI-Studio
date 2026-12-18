@@ -1,369 +1,295 @@
-import React, { useState } from 'react';
-import { X, Plus, Minus, Trash2, Check, ArrowLeft } from 'lucide-react';
-import type { CartItem, Currency, CustomerCheckoutForm, Language, OrderRecord } from '../types';
+import React, { useRef, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Loader2,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { AccessibleDialog } from './AccessibleDialog';
+import { OilImageFrame } from './BotanicalVisual';
 import { OILS_BY_ID } from '../data/oils';
 import { formatPrice, TRANSLATIONS } from '../data/translations';
-import { MEDIA_ASSETS } from '../data/assets';
+import { calculateShippingEur, FREE_SHIPPING_THRESHOLD_EUR } from '../utils/commerce';
+import type { CartItem, Currency, Language, OrderInquiryForm, OrderInquiryReceipt } from '../types';
 
 interface CartDrawerProps {
   open: boolean;
-  onClose: () => void;
   items: CartItem[];
   lang: Language;
   currency: Currency;
+  onClose: () => void;
   onUpdateQty: (oilId: string, size: string, delta: number) => void;
   onRemoveItem: (oilId: string, size: string) => void;
-  onPlaceOrder: (customer: CustomerCheckoutForm) => OrderRecord;
-  lastOrder: OrderRecord | null;
-  onClearLastOrder: () => void;
+  onClearCart: () => void;
 }
 
-const FREE_SHIPPING_THRESHOLD_EUR = 120;
-const STANDARD_SHIPPING_EUR = 9.5;
+const INITIAL_FORM: OrderInquiryForm = {
+  fullName: '',
+  email: '',
+  phone: '',
+  address: '',
+  city: '',
+  country: 'France',
+  postalCode: '',
+  notes: '',
+};
 
 export function CartDrawer({
   open,
-  onClose,
   items,
   lang,
   currency,
+  onClose,
   onUpdateQty,
   onRemoveItem,
-  onPlaceOrder,
-  lastOrder,
-  onClearLastOrder,
+  onClearCart,
 }: CartDrawerProps) {
-  const [step, setStep] = useState<'bag' | 'checkout' | 'confirmed'>('bag');
-  const [form, setForm] = useState<CustomerCheckoutForm>({
-    fullName: '',
-    email: '',
-    phone: '',
-    address: '',
-    city: '',
-    country: 'Morocco',
-    postalCode: '',
-    paymentMethod: 'card',
-    notes: '',
-  });
-  const [formError, setFormError] = useState('');
-
-  if (!open) return null;
-
   const t = TRANSLATIONS[lang];
+  const [step, setStep] = useState<'bag' | 'inquiry' | 'confirmed'>('bag');
+  const [form, setForm] = useState<OrderInquiryForm>(INITIAL_FORM);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [receipt, setReceipt] = useState<OrderInquiryReceipt | null>(null);
+  const idempotencyKeyRef = useRef<string | null>(null);
+
   const subtotalEur = items.reduce((sum, item) => sum + item.priceEur * item.quantity, 0);
-  const remainingEur = Math.max(0, FREE_SHIPPING_THRESHOLD_EUR - subtotalEur);
-  const shippingEur = subtotalEur >= FREE_SHIPPING_THRESHOLD_EUR || subtotalEur === 0 ? 0 : STANDARD_SHIPPING_EUR;
+  const shippingEur = calculateShippingEur(subtotalEur);
   const totalEur = subtotalEur + shippingEur;
+  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD_EUR - subtotalEur);
   const progressPct = Math.min(100, (subtotalEur / FREE_SHIPPING_THRESHOLD_EUR) * 100);
 
   const handleClose = () => {
-    setStep('bag');
-    onClearLastOrder();
+    setErrorMsg('');
+    if (step === 'confirmed') setStep('bag');
     onClose();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmitInquiry = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.fullName.trim() || !form.phone.trim() || !form.address.trim() || !form.city.trim()) {
-      setFormError('Please fill in your name, phone number, city, and delivery address.');
+    if (submitting) return;
+    setErrorMsg('');
+
+    if (
+      form.fullName.trim().length < 2 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) ||
+      form.city.trim().length < 2 ||
+      form.country.trim().length < 2
+    ) {
+      setErrorMsg(t.bag.validationError);
       return;
     }
-    setFormError('');
-    onPlaceOrder(form);
-    setStep('confirmed');
+
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/order-inquiry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKeyRef.current,
+        },
+        body: JSON.stringify({
+          customer: form,
+          items: items.map((item) => ({
+            oilId: item.oilId,
+            size: item.size,
+            quantity: item.quantity,
+          })),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        // NEVER clear cart or show confirmation on failure
+        setErrorMsg(data?.error || t.bag.serverUnavailableError);
+        return;
+      }
+
+      setReceipt({
+        reference: data.reference,
+        dateIso: data.dateIso,
+        subtotalEur: data.subtotalEur,
+        shippingEur: data.shippingEur,
+        totalEur: data.totalEur,
+        currency,
+        estimatedTotalNote: formatPrice(data.totalEur, currency, lang),
+        customer: form,
+      });
+      idempotencyKeyRef.current = null;
+      onClearCart();
+      setStep('confirmed');
+    } catch {
+      setErrorMsg(t.bag.serverUnavailableError);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const currentView = lastOrder && step === 'confirmed' ? 'confirmed' : step;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#181816]/45 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.bag.title}
-      onClick={handleClose}
+    <AccessibleDialog
+      open={open}
+      onClose={handleClose}
+      variant="drawer-end"
+      maxWidthClass="max-w-md"
+      ariaLabelledBy="cart-drawer-title"
     >
-      <aside
-        className="w-full max-w-md h-full bg-[#FAF9F7] text-[#181816] border-s border-[#E4E0D8] flex flex-col shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#E4E0D8]">
-          <div className="flex items-center gap-3">
-            {currentView === 'checkout' && (
-              <button
-                type="button"
-                onClick={() => setStep('bag')}
-                aria-label={t.bag.backToBag}
-                className="p-1 text-[#5C5952] hover:text-[#181816] cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            )}
-            <h2 className="font-display text-2xl font-semibold text-[#181816]">
-              {currentView === 'checkout'
-                ? t.bag.checkoutTitle
-                : currentView === 'confirmed'
-                ? t.bag.orderConfirmed
-                : t.bag.title}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close bag"
-            className="w-9 h-9 flex items-center justify-center border border-[#E4E0D8] text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+      {/* Header */}
+      <div className="px-6 py-4 bg-white border-b border-[#E4E0D8] flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {step === 'inquiry' && (
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg('');
+                setStep('bag');
+              }}
+              aria-label={t.bag.backToBag}
+              className="p-1 text-[#5C584F] hover:text-[#181816] cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+            </button>
+          )}
+          <h2 id="cart-drawer-title" className="font-display text-2xl font-medium text-[#181816]">
+            {step === 'bag'
+              ? t.bag.title
+              : step === 'inquiry'
+              ? t.bag.checkoutTitle
+              : t.bag.inquiryConfirmed}
+          </h2>
+          {step === 'bag' && (
+            <span className="font-mono text-xs text-[#6B675E] tabular-nums">
+              ({items.reduce((s, i) => s + i.quantity, 0)})
+            </span>
+          )}
         </div>
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label={t.common.close}
+          className="p-2 text-[#5C584F] hover:text-[#181816] border border-transparent hover:border-[#E4E0D8] cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
-          {currentView === 'confirmed' && lastOrder ? (
-            <div className="py-8 space-y-6">
-              <div className="w-12 h-12 flex items-center justify-center bg-[#4F533A] text-[#FAF9F7]">
-                <Check className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="font-display text-2xl font-semibold text-[#181816]">
-                  {t.bag.orderConfirmed}
-                </h3>
-                <p className="text-sm text-[#5C5952] mt-2 leading-relaxed">
-                  {t.bag.orderConfirmedBody}
-                </p>
-              </div>
-              <div className="p-4 bg-[#F2F0EC] border border-[#E4E0D8] text-xs space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-[#5C5952]">{t.bag.orderRef}</span>
-                  <span className="font-mono font-medium text-[#181816] tabular-nums">
-                    {lastOrder.orderNumber}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#5C5952]">{t.bag.fullName}</span>
-                  <span className="text-[#181816]">{lastOrder.customer.fullName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#5C5952]">{t.bag.city}</span>
-                  <span className="text-[#181816]">
-                    {lastOrder.customer.city}, {lastOrder.customer.country}
-                  </span>
-                </div>
-                <div className="flex justify-between pt-2 border-t border-[#E4E0D8] font-medium text-[#181816]">
-                  <span>{t.bag.total}</span>
-                  <span className="font-mono tabular-nums">
-                    {formatPrice(lastOrder.totalEur, lastOrder.currency)}
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleClose}
-                className="w-full py-3.5 text-xs font-semibold tracking-wide bg-[#181816] text-[#FAF9F7] hover:bg-[#33322E] transition-colors cursor-pointer"
-              >
-                {t.bag.continueShopping}
-              </button>
-            </div>
-          ) : currentView === 'checkout' ? (
-            <form id="atlas-checkout-form" onSubmit={handleSubmit} className="space-y-4 text-xs">
-              {formError && (
-                <div className="p-3 border border-[#8C313E]/40 bg-[#8C313E]/10 text-[#8C313E]">
-                  {formError}
-                </div>
-              )}
-              <div>
-                <label className="block text-[#5C5952] mb-1">{t.bag.fullName} *</label>
-                <input
-                  required
-                  value={form.fullName}
-                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[#5C5952] mb-1">{t.bag.email}</label>
-                  <input
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[#5C5952] mb-1">{t.bag.phone} *</label>
-                  <input
-                    required
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-[#5C5952] mb-1">{t.bag.address} *</label>
-                <input
-                  required
-                  value={form.address}
-                  onChange={(e) => setForm({ ...form, address: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[#5C5952] mb-1">{t.bag.city} *</label>
-                  <input
-                    required
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[#5C5952] mb-1">{t.bag.postalCode}</label>
-                  <input
-                    value={form.postalCode}
-                    onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-[#5C5952] mb-1">{t.bag.country} *</label>
-                <input
-                  required
-                  value={form.country}
-                  onChange={(e) => setForm({ ...form, country: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                />
-              </div>
-              <div>
-                <div className="text-[#5C5952] mb-2">{t.bag.paymentMethod}</div>
-                <div className="space-y-2">
-                  {[
-                    { id: 'card' as const, label: t.bag.payCard },
-                    { id: 'cod' as const, label: t.bag.payCod },
-                    { id: 'wire' as const, label: t.bag.payWire },
-                  ].map((option) => (
-                    <label
-                      key={option.id}
-                      className={`flex items-center gap-3 p-3 border cursor-pointer transition-colors ${
-                        form.paymentMethod === option.id
-                          ? 'border-[#181816] bg-[#F2F0EC]'
-                          : 'border-[#E4E0D8] hover:border-[#A9A294]'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        checked={form.paymentMethod === option.id}
-                        onChange={() => setForm({ ...form, paymentMethod: option.id })}
-                        className="accent-[#4F533A]"
-                      />
-                      <span className="text-[#181816]">{option.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label className="block text-[#5C5952] mb-1">{t.bag.notes}</label>
-                <textarea
-                  rows={2}
-                  value={form.notes}
-                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-[#FFFFFF] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
-                />
-              </div>
-            </form>
-          ) : items.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
-              <p className="font-display text-2xl text-[#181816]">{t.bag.emptyTitle}</p>
-              <p className="text-sm text-[#5C5952] max-w-xs leading-relaxed">{t.bag.emptyBody}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  handleClose();
-                  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="px-6 py-3 text-xs font-semibold tracking-wide bg-[#181816] text-[#FAF9F7] hover:bg-[#33322E] transition-colors cursor-pointer"
-              >
-                {t.bag.browseOils}
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {/* Free shipping bar */}
-              <div className="pb-4 border-b border-[#E4E0D8]">
-                <p className="text-xs text-[#3F3D37] mb-2">
-                  {remainingEur > 0
-                    ? t.bag.freeShippingProgress.replace('{amount}', formatPrice(remainingEur, currency))
-                    : t.bag.freeShippingUnlocked}
-                </p>
-                <div className="h-1 bg-[#E4E0D8] overflow-hidden">
-                  <div
-                    className="h-full bg-[#4F533A] transition-all duration-300"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-              </div>
+      {/* Honest preview notice */}
+      {step !== 'confirmed' && (
+        <div className="px-6 py-2.5 bg-[#FFF7EA] border-b border-[#E6CDA4] text-[11px] text-[#6B4A1E] leading-snug">
+          {t.bag.previewBanner}
+        </div>
+      )}
 
-              {/* Items */}
-              <div className="divide-y divide-[#E4E0D8]">
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto p-6">
+        {step === 'bag' && (
+          <>
+            {items.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-center py-12">
+                <ShoppingBag className="w-8 h-8 text-[#C5BFB2] mb-3" strokeWidth={1.4} />
+                <h3 className="font-display text-2xl text-[#181816]">{t.bag.emptyTitle}</h3>
+                <p className="text-sm text-[#6B675E] mt-2 max-w-xs">{t.bag.emptyBody}</p>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="mt-6 px-5 py-2.5 bg-[#181816] text-[#FAF9F7] text-xs uppercase tracking-[0.14em] cursor-pointer"
+                >
+                  {t.bag.browseOils}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Free shipping threshold progress */}
+                <div className="bg-white border border-[#E4E0D8] p-3">
+                  <p className="text-xs text-[#4A463E]">
+                    {remainingForFree > 0
+                      ? t.bag.freeShippingProgress.replace(
+                          '{amount}',
+                          formatPrice(remainingForFree, currency, lang)
+                        )
+                      : t.bag.freeShippingUnlocked}
+                  </p>
+                  <div className="h-1 bg-[#ECE8DF] mt-2 overflow-hidden">
+                    <div
+                      className="h-full bg-[#4F533A] transition-all duration-300"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                </div>
+
                 {items.map((item) => {
                   const oil = OILS_BY_ID[item.oilId];
                   if (!oil) return null;
                   return (
-                    <div key={`${item.oilId}-${item.size}`} className="py-4 flex gap-4">
-                      <img
-                        src={MEDIA_ASSETS[oil.imageArchetype]}
-                        alt={oil.name[lang]}
-                        referrerPolicy="no-referrer"
-                        className="w-20 h-20 object-cover bg-[#EFECE6] shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <h3 className="text-sm font-medium text-[#181816] truncate">
+                    <div
+                      key={`${item.oilId}-${item.size}`}
+                      className="bg-white border border-[#E4E0D8] p-3 flex gap-3"
+                    >
+                      <div className="w-20 shrink-0">
+                        <OilImageFrame
+                          oil={oil}
+                          alt={oil.name[lang]}
+                          lang={lang}
+                          aspectClass="aspect-square"
+                          showIndex={false}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="font-display text-lg text-[#181816] leading-tight truncate">
                               {oil.name[lang]}
                             </h3>
-                            <div className="text-xs text-[#5C5952] font-mono mt-0.5">
-                              {item.size}
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onRemoveItem(item.oilId, item.size)}
+                              aria-label={`${t.common.removeItem}: ${oil.name[lang]}`}
+                              className="p-1 text-[#7D786E] hover:text-[#9A3A3A] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => onRemoveItem(item.oilId, item.size)}
-                            aria-label="Remove item"
-                            className="p-1 text-[#8C887E] hover:text-[#8C313E] transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <p className="font-mono text-[11px] text-[#6B675E] mt-0.5">
+                            <bdi dir="ltr">{item.size}</bdi>
+                          </p>
                         </div>
-                        <div className="flex items-center justify-between mt-3">
-                          <div className="flex items-center border border-[#D8D3C8]">
+
+                        <div className="flex items-center justify-between pt-2">
+                          <div className="inline-flex items-center border border-[#D7D2C7]">
                             <button
                               type="button"
                               onClick={() => onUpdateQty(item.oilId, item.size, -1)}
-                              aria-label="Decrease quantity"
-                              className="w-7 h-7 flex items-center justify-center text-[#181816] hover:bg-[#F2F0EC] cursor-pointer"
+                              aria-label={t.common.decreaseQty}
+                              className="p-1.5 hover:bg-[#EFECE6] cursor-pointer"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
-                            <span className="w-8 text-center font-mono text-xs tabular-nums">
+                            <span className="px-2.5 font-mono text-xs tabular-nums">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
                               onClick={() => onUpdateQty(item.oilId, item.size, 1)}
-                              aria-label="Increase quantity"
-                              className="w-7 h-7 flex items-center justify-center text-[#181816] hover:bg-[#F2F0EC] cursor-pointer"
+                              aria-label={t.common.increaseQty}
+                              className="p-1.5 hover:bg-[#EFECE6] cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
                             </button>
                           </div>
-                          <span className="font-mono text-sm tabular-nums text-[#181816]">
-                            {formatPrice(item.priceEur * item.quantity, currency)}
+                          <span className="font-mono text-xs font-medium text-[#181816] tabular-nums">
+                            <bdi dir="ltr">
+                              {formatPrice(item.priceEur * item.quantity, currency, lang)}
+                            </bdi>
                           </span>
                         </div>
                       </div>
@@ -371,51 +297,240 @@ export function CartDrawer({
                   );
                 })}
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer Totals */}
-        {items.length > 0 && currentView !== 'confirmed' && (
-          <div className="px-6 py-5 border-t border-[#E4E0D8] bg-[#F2F0EC] space-y-3">
-            <div className="space-y-1.5 text-xs">
-              <div className="flex justify-between text-[#5C5952]">
-                <span>{t.bag.subtotal}</span>
-                <span className="font-mono tabular-nums text-[#181816]">
-                  {formatPrice(subtotalEur, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-[#5C5952]">
-                <span>{t.bag.shipping}</span>
-                <span className="font-mono tabular-nums text-[#181816]">
-                  {shippingEur === 0 ? t.bag.freeShipping : formatPrice(shippingEur, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm font-semibold text-[#181816] pt-2 border-t border-[#DEDAD0]">
-                <span>{t.bag.total}</span>
-                <span className="font-mono tabular-nums">{formatPrice(totalEur, currency)}</span>
-              </div>
-            </div>
-            {currentView === 'bag' ? (
-              <button
-                type="button"
-                onClick={() => setStep('checkout')}
-                className="w-full py-3.5 text-xs font-semibold tracking-wide bg-[#4F533A] text-[#FAF9F7] hover:bg-[#3E422D] transition-colors cursor-pointer"
-              >
-                {t.bag.proceedCheckout}
-              </button>
-            ) : (
-              <button
-                type="submit"
-                form="atlas-checkout-form"
-                className="w-full py-3.5 text-xs font-semibold tracking-wide bg-[#4F533A] text-[#FAF9F7] hover:bg-[#3E422D] transition-colors cursor-pointer"
-              >
-                {t.bag.placeOrder} — {formatPrice(totalEur, currency)}
-              </button>
             )}
+          </>
+        )}
+
+        {step === 'inquiry' && (
+          <form id="order-inquiry-form" onSubmit={handleSubmitInquiry} className="space-y-4">
+            <p className="text-xs text-[#5C584F] leading-relaxed bg-white border border-[#E4E0D8] p-3">
+              {t.bag.checkoutNotice}
+            </p>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="bg-[#FDF4F2] border border-[#E7C6C0] p-3 text-xs text-[#7B281E] flex gap-2 leading-relaxed"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="inq-name" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                  {t.bag.fullName} *
+                </label>
+                <input
+                  id="inq-name"
+                  required
+                  value={form.fullName}
+                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="inq-email" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                    {t.bag.email} *
+                  </label>
+                  <input
+                    id="inq-email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="inq-phone" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                    {t.bag.phone}
+                  </label>
+                  <input
+                    id="inq-phone"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="inq-address" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                  {t.bag.address}
+                </label>
+                <input
+                  id="inq-address"
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="inq-city" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                    {t.bag.city} *
+                  </label>
+                  <input
+                    id="inq-city"
+                    required
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="inq-postal" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                    {t.bag.postalCode}
+                  </label>
+                  <input
+                    id="inq-postal"
+                    value={form.postalCode}
+                    onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
+                    className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="inq-country" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                  {t.bag.country} *
+                </label>
+                <input
+                  id="inq-country"
+                  required
+                  value={form.country}
+                  onChange={(e) => setForm({ ...form, country: e.target.value })}
+                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="inq-notes" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                  {t.bag.notes}
+                </label>
+                <textarea
+                  id="inq-notes"
+                  rows={2}
+                  value={form.notes}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
+                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm focus:border-[#181816] outline-none resize-none"
+                />
+              </div>
+            </div>
+          </form>
+        )}
+
+        {step === 'confirmed' && receipt && (
+          <div className="py-6 space-y-5 text-center">
+            <CheckCircle2 className="w-10 h-10 text-[#4F533A] mx-auto" strokeWidth={1.5} />
+            <div>
+              <h3 className="font-display text-3xl text-[#181816]">{t.bag.inquiryConfirmed}</h3>
+              <p className="text-sm text-[#5C584F] mt-2 leading-relaxed">{t.bag.inquiryConfirmedBody}</p>
+            </div>
+            <div className="bg-white border border-[#E4E0D8] p-4 text-start space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#6B675E]">{t.bag.inquiryRef}</span>
+                <span className="font-mono text-[#181816] font-medium">
+                  <bdi dir="ltr">{receipt.reference}</bdi>
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#6B675E]">{t.bag.subtotal}</span>
+                <span className="font-mono tabular-nums">
+                  <bdi dir="ltr">{formatPrice(receipt.subtotalEur, currency, lang)}</bdi>
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#6B675E]">{t.bag.shipping}</span>
+                <span className="font-mono tabular-nums">
+                  {receipt.shippingEur === 0
+                    ? t.bag.freeShipping
+                    : <bdi dir="ltr">{formatPrice(receipt.shippingEur, currency, lang)}</bdi>}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-[#ECE8DF] pt-2 font-medium text-[#181816]">
+                <span>{t.bag.total}</span>
+                <span className="font-mono tabular-nums">
+                  <bdi dir="ltr">{formatPrice(receipt.totalEur, currency, lang)}</bdi>
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="w-full py-3 bg-[#181816] text-[#FAF9F7] text-xs uppercase tracking-[0.14em] cursor-pointer"
+            >
+              {t.bag.continueShopping}
+            </button>
           </div>
         )}
-      </aside>
-    </div>
+      </div>
+
+      {/* Footer summary + action */}
+      {step !== 'confirmed' && items.length > 0 && (
+        <div className="p-6 bg-white border-t border-[#E4E0D8] space-y-3">
+          <div className="space-y-1.5 text-xs">
+            <div className="flex justify-between text-[#5C584F]">
+              <span>{t.bag.subtotal}</span>
+              <span className="font-mono tabular-nums">
+                <bdi dir="ltr">{formatPrice(subtotalEur, currency, lang)}</bdi>
+              </span>
+            </div>
+            <div className="flex justify-between text-[#5C584F]">
+              <span>{t.bag.shipping}</span>
+              <span className="font-mono tabular-nums">
+                {shippingEur === 0
+                  ? t.bag.freeShipping
+                  : <bdi dir="ltr">{formatPrice(shippingEur, currency, lang)}</bdi>}
+              </span>
+            </div>
+            <div className="flex justify-between text-sm font-medium text-[#181816] pt-2 border-t border-[#ECE8DF]">
+              <span>{t.bag.total}</span>
+              <span className="font-mono tabular-nums">
+                <bdi dir="ltr">{formatPrice(totalEur, currency, lang)}</bdi>
+              </span>
+            </div>
+            {currency !== 'EUR' && (
+              <p className="text-[10px] text-[#7D786E]">{t.common.estimatedCurrencyNote}</p>
+            )}
+          </div>
+
+          {step === 'bag' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setErrorMsg('');
+                setStep('inquiry');
+              }}
+              className="w-full py-3.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#2E2E2A] text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer"
+            >
+              {t.bag.proceedInquiry}
+            </button>
+          ) : (
+            <button
+              type="submit"
+              form="order-inquiry-form"
+              disabled={submitting}
+              className="w-full py-3.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#2E2E2A] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t.bag.submitting}
+                </>
+              ) : (
+                t.bag.submitInquiry
+              )}
+            </button>
+          )}
+        </div>
+      )}
+    </AccessibleDialog>
   );
 }

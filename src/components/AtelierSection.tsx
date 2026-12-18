@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Play, Pause, Volume2, Square, Music, Film, Loader2 } from 'lucide-react';
-import type { Language } from '../types';
-import { TRANSLATIONS } from '../data/translations';
+import React, { useEffect, useState } from 'react';
+import { Film, Loader2, Music, Pause, Play, Square, Volume2 } from 'lucide-react';
 import { MEDIA_ASSETS } from '../data/assets';
 import { OILS } from '../data/oils';
+import { TRANSLATIONS } from '../data/translations';
+import type { Language } from '../types';
 
 interface AtelierSectionProps {
   lang: Language;
@@ -15,30 +15,39 @@ interface AtelierSectionProps {
   onStopVoice: () => void;
 }
 
-const FILM_SLIDES = [
+const SLIDE_KEYS: { src: string; captionByLang: Record<Language, string> }[] = [
   {
     src: MEDIA_ASSETS.hero,
-    caption: '01 · AtlasBotany — High Atlas Biosphere Reserve Single-Origin Collection',
+    captionByLang: {
+      en: '01 · Concept showcase — replacement photography pending for rose, black seed, and blue tansy SKUs',
+      fr: '01 · Visuel de concept — photos de remplacement en attente pour rose, nigelle et tanaisie bleue',
+      de: '01 · Konzeptbild — Ersatzfotos für Rose, Schwarzkümmel und Blaues Rainfarn ausstehend',
+      es: '01 · Imagen conceptual — fotos de reemplazo pendientes para rosa, comino negro y tanaceto azul',
+      zh: '01 · 概念展示 — 玫瑰浸萃油、黑种草油与蓝艾菊实拍图待替换',
+      ar: '01 · عرض تصوري — بانتظار صور بديلة للورد وحبة البركة والتانسي الأزرق',
+    },
   },
   {
     src: MEDIA_ASSETS.argan,
-    caption: '02 · Pure Argan Oil — Unroasted Golden-Amber First Cold Pressing',
+    captionByLang: {
+      en: '02 · Cosmetic Argan Oil — 100 mL reference packshot under warm studio light',
+      fr: '02 · Huile d’argan cosmétique — photo de référence flacon 100 ml sous éclairage chaud',
+      de: '02 · Kosmetisches Arganöl — Referenzfoto 100 ml bei warmem Licht',
+      es: '02 · Aceite de argán cosmético — foto de referencia de 100 ml con luz cálida',
+      zh: '02 · 护肤阿甘油 — 暖光下 100 ml 参考包装图',
+      ar: '02 · زيت الأركان التجميلي — صورة مرجعية سعة 100 مل بإضاءة دافئة',
+    },
   },
   {
-    src: MEDIA_ASSETS.prickly,
-    caption: '03 · Prickly Pear Seed Oil — Luminous Chartreuse Anti-Aging Elixir',
-  },
-  {
-    src: MEDIA_ASSETS.rose,
-    caption: '04 · Damask Rose Oil — Translucent Rose-Gold Valley of Roses Infusion',
-  },
-  {
-    src: MEDIA_ASSETS.botanical,
-    caption: '05 · Black Seed Oil — Deep Amber-Brown Cold-Pressed Nigella Sativa',
-  },
-  {
-    src: MEDIA_ASSETS.blueTansy,
-    caption: '06 · Blue Tansy Oil — Vivid Natural Sapphire Chamazulene Essence',
+    src: MEDIA_ASSETS.cooperative,
+    captionByLang: {
+      en: '03 · Illustrative cooperative scene — documentary photography and consent pending',
+      fr: '03 · Scène illustrative — photographies documentaires et autorisations en attente',
+      de: '03 · Illustrative Szene — dokumentarische Fotos und Freigaben ausstehend',
+      es: '03 · Escena ilustrativa — fotografía documental y consentimiento pendientes',
+      zh: '03 · 合作社示意场景 — 纪实摄影与肖像授权待确认',
+      ar: '03 · مشهد توضيحي — الصور الوثائقية والموافقات قيد الانتظار',
+    },
   },
 ];
 
@@ -56,20 +65,16 @@ export function AtelierSection({
   const [filmPlaying, setFilmPlaying] = useState(true);
   const [slideIdx, setSlideIdx] = useState(0);
 
-  // Voice studio state
   const [selectedOilId, setSelectedOilId] = useState('story');
-
-  // AI Music generation state
   const [musicPrompt, setMusicPrompt] = useState(
-    'Serene acoustic Moroccan oud and soft frame drum ambient melody at golden hour in an argan grove, calm warm luxury atmosphere.'
+    'Calm acoustic oud and soft frame drum ambient atmosphere.'
   );
   const [musicLoading, setMusicLoading] = useState(false);
   const [musicUrl, setMusicUrl] = useState<string | null>(null);
   const [musicError, setMusicError] = useState<string | null>(null);
 
-  // AI Video generation state
   const [videoPrompt, setVideoPrompt] = useState(
-    'Hyperrealistic cinematic slow-motion close-up of pure golden organic Moroccan argan oil dropping from a glass pipette onto carved pale limestone in warm morning sunlight.'
+    'Slow-motion close-up of golden unroasted argan oil falling from a glass pipette onto pale limestone.'
   );
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
@@ -78,7 +83,7 @@ export function AtelierSection({
   useEffect(() => {
     if (!filmPlaying || videoUrl) return;
     const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % FILM_SLIDES.length);
+      setSlideIdx((prev) => (prev + 1) % SLIDE_KEYS.length);
     }, 6500);
     return () => window.clearInterval(timer);
   }, [filmPlaying, videoUrl]);
@@ -94,14 +99,14 @@ export function AtelierSection({
         body: JSON.stringify({ prompt: musicPrompt.trim() }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: 'Music generation failed' }));
-        throw new Error(data.error || `HTTP ${res.status}`);
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || t.atelier.musicErrorFallback);
       }
       const blob = await res.blob();
       if (musicUrl) URL.revokeObjectURL(musicUrl);
       setMusicUrl(URL.createObjectURL(blob));
     } catch (err) {
-      setMusicError(err instanceof Error ? err.message : 'Unable to generate track.');
+      setMusicError(err instanceof Error ? err.message : t.atelier.musicErrorFallback);
     } finally {
       setMusicLoading(false);
     }
@@ -118,284 +123,264 @@ export function AtelierSection({
         body: JSON.stringify({ prompt: videoPrompt.trim() }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: 'Video generation failed' }));
-        throw new Error(data.error || `HTTP ${res.status}`);
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || t.atelier.videoErrorFallback);
       }
       const blob = await res.blob();
       if (videoUrl) URL.revokeObjectURL(videoUrl);
       setVideoUrl(URL.createObjectURL(blob));
     } catch (err) {
-      setVideoError(err instanceof Error ? err.message : 'Unable to generate video.');
+      setVideoError(err instanceof Error ? err.message : t.atelier.videoErrorFallback);
     } finally {
       setVideoLoading(false);
     }
   };
 
+  const currentSlide = SLIDE_KEYS[slideIdx];
   const selectedOil = OILS.find((o) => o.id === selectedOilId);
-  const voiceKey = `atelier-${selectedOilId}-${lang}`;
-  const isSpeaking = activeVoiceId === voiceKey;
-  const isVoiceLoading = loadingVoiceId === voiceKey;
-  const scriptToRead = selectedOil
-    ? `${selectedOil.name[lang]}. ${selectedOil.description[lang]} ${selectedOil.ritual[lang]}`
-    : `${t.hero.title} ${t.cooperative.body}`;
+  const voiceTranscript = selectedOil
+    ? `${selectedOil.name[lang]}. ${selectedOil.description[lang]} ${selectedOil.safetyNote[lang]}`
+    : `${t.hero.title} ${t.hero.subtitle}`;
 
   return (
-    <section id="atelier" className="py-20 md:py-28 bg-[#F2F0EC] border-y border-[#E4E0D8]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-10">
-        {/* Section Heading */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-[#DEDAD0]">
-          <div className="max-w-2xl">
-            <p className="text-xs tracking-wide text-[#5C5952] mb-2">{t.atelier.kicker}</p>
-            <h2 className="font-display text-3xl md:text-5xl font-semibold text-[#181816] leading-tight balance-text">
+    <section id="atelier" className="py-20 bg-[#F2EFE8] border-y border-[#E4E0D8]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#DDD7CB]">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#4F533A] font-medium">
+              {t.atelier.kicker}
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181816] mt-2">
               {t.atelier.heading}
             </h2>
-            <p className="text-sm md:text-base text-[#4B4842] mt-3 leading-relaxed">
+            <p className="text-sm text-[#5C584F] mt-2 max-w-2xl leading-relaxed">
               {t.atelier.subtitle}
             </p>
           </div>
 
-          {/* Interactive Tabs */}
-          <div className="flex flex-wrap items-center gap-1 p-1 bg-[#E7E3DB] self-start">
-            {[
-              { id: 'film' as const, label: t.atelier.tabFilm, icon: Film },
-              { id: 'music' as const, label: t.atelier.tabMusic, icon: Music },
-              { id: 'voice' as const, label: t.atelier.tabVoice, icon: Volume2 },
-            ].map(({ id, label, icon: Icon }) => (
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { id: 'film', label: t.atelier.tabFilm, Icon: Film },
+                { id: 'music', label: t.atelier.tabMusic, Icon: Music },
+                { id: 'voice', label: t.atelier.tabVoice, Icon: Volume2 },
+              ] as const
+            ).map(({ id, label, Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`flex items-center gap-2 px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-4 py-2 text-xs font-medium border flex items-center gap-2 transition-colors cursor-pointer ${
                   tab === id
-                    ? 'bg-[#FAF9F7] text-[#181816] shadow-xs'
-                    : 'text-[#5C5952] hover:text-[#181816]'
+                    ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
+                    : 'bg-white text-[#181816] border-[#D7D2C7] hover:border-[#181816]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-                <span>{label}</span>
+                {label}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Active Panel */}
-        <div className="mt-10">
-          {tab === 'film' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-              <div className="lg:col-span-8 relative aspect-[16/9] overflow-hidden bg-[#181816]">
-                {videoUrl ? (
-                  <video
-                    src={videoUrl}
-                    controls
-                    autoPlay
-                    loop
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <>
-                    {FILM_SLIDES.map((slide, idx) => (
-                      <img
-                        key={slide.src}
-                        src={slide.src}
-                        alt={slide.caption}
-                        referrerPolicy="no-referrer"
-                        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
-                          idx === slideIdx ? 'opacity-100 animate-ken-burns' : 'opacity-0'
-                        }`}
-                      />
-                    ))}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-6 flex flex-wrap items-end justify-between gap-4 text-[#FAF9F7]">
-                      <div>
-                        <p className="text-xs font-mono text-[#E5DFD2]">
-                          {FILM_SLIDES[slideIdx].caption}
-                        </p>
-                        <div className="flex items-center gap-2 mt-3">
-                          {FILM_SLIDES.map((_, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              aria-label={`Slide ${idx + 1}`}
-                              onClick={() => setSlideIdx(idx)}
-                              className={`h-0.5 transition-all cursor-pointer ${
-                                idx === slideIdx ? 'w-10 bg-[#FAF9F7]' : 'w-4 bg-[#FAF9F7]/40 hover:bg-[#FAF9F7]/75'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setFilmPlaying((p) => !p)}
-                        className="flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#FAF9F7]/15 hover:bg-[#FAF9F7]/25 backdrop-blur-xs border border-[#FAF9F7]/40 text-[#FAF9F7] transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        {filmPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                        <span>{filmPlaying ? t.atelier.pauseFilm : t.atelier.playFilm}</span>
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="lg:col-span-4 flex flex-col justify-between bg-[#FAF9F7] border border-[#E4E0D8] p-6">
-                <div className="space-y-4">
-                  <label className="block text-xs font-semibold text-[#181816]">
-                    {t.atelier.videoPromptLabel}
-                  </label>
-                  <textarea
-                    rows={4}
-                    value={videoPrompt}
-                    onChange={(e) => setVideoPrompt(e.target.value)}
-                    placeholder={t.atelier.videoPlaceholder}
-                    className="w-full p-3 text-xs bg-[#FAF9F7] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816] leading-relaxed"
-                  />
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Media Preview Stage */}
+          <div className="lg:col-span-7 space-y-3">
+            <div className="relative aspect-[16/9] bg-[#181816] overflow-hidden border border-[#DDD7CB]">
+              {videoUrl ? (
+                <video src={videoUrl} controls className="w-full h-full object-cover" />
+              ) : (
+                <img
+                  src={currentSlide.src}
+                  alt={currentSlide.captionByLang[lang]}
+                  className="w-full h-full object-cover"
+                />
+              )}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#181816]/85 via-[#181816]/45 to-transparent p-4 flex items-end justify-between gap-4">
+                <p className="text-xs text-[#FAF9F7] leading-snug max-w-xl">
+                  {currentSlide.captionByLang[lang]}
+                </p>
+                {!videoUrl && (
                   <button
                     type="button"
-                    disabled={videoLoading}
-                    onClick={handleGenerateVideo}
-                    className="w-full flex items-center justify-center gap-2 px-5 py-3 text-xs font-semibold bg-[#4F533A] text-[#FAF9F7] hover:bg-[#3E422D] transition-colors disabled:opacity-60 cursor-pointer"
+                    onClick={() => setFilmPlaying((p) => !p)}
+                    aria-pressed={!filmPlaying}
+                    aria-label={filmPlaying ? t.atelier.pauseFilm : t.atelier.playFilm}
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FAF9F7]/92 text-[#181816] text-xs font-medium cursor-pointer"
                   >
-                    {videoLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Film className="w-4 h-4" />}
-                    <span>{videoLoading ? t.atelier.videoGenerating : t.atelier.videoButton}</span>
+                    {filmPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                    <span>{filmPlaying ? t.atelier.pauseFilm : t.atelier.playFilm}</span>
                   </button>
-                  {videoError && (
-                    <div className="p-3 text-xs text-[#8C313E] border border-[#8C313E]/30 bg-[#8C313E]/5 leading-relaxed">
-                      {videoError}
-                    </div>
-                  )}
-                </div>
-                <p className="text-[11px] text-[#5C5952] leading-relaxed mt-6 pt-4 border-t border-[#E4E0D8]">
-                  {t.atelier.paidNotice}
-                </p>
+                )}
               </div>
             </div>
-          )}
 
-          {tab === 'music' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Instant Live Web Audio Soundscape */}
-              <div className="bg-[#FAF9F7] border border-[#E4E0D8] p-8 flex flex-col justify-between gap-6">
-                <div>
-                  <p className="text-xs text-[#5C5952] font-mono mb-2">Live Soundscape</p>
-                  <h3 className="font-display text-3xl font-semibold text-[#181816]">
-                    {t.atelier.ambientLabel}
-                  </h3>
-                  <p className="text-sm text-[#4B4842] mt-2 leading-relaxed">
-                    {t.atelier.ambientSubtitle}
+            {!videoUrl && (
+              <div className="flex items-center gap-2">
+                {SLIDE_KEYS.map((s, idx) => (
+                  <button
+                    key={s.src}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`${t.atelier.slideLabel} ${idx + 1}`}
+                    className={`h-1.5 flex-1 transition-colors cursor-pointer ${
+                      idx === slideIdx ? 'bg-[#181816]' : 'bg-[#D7D2C7] hover:bg-[#9C978B]'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Controls panel */}
+          <div className="lg:col-span-5 bg-white border border-[#E4E0D8] p-6 space-y-5">
+            {tab === 'film' && (
+              <div className="space-y-4">
+                <label htmlFor="atelier-video-prompt" className="block text-xs uppercase tracking-[0.14em] text-[#4F533A] font-medium">
+                  {t.atelier.videoPromptLabel}
+                </label>
+                <textarea
+                  id="atelier-video-prompt"
+                  rows={3}
+                  value={videoPrompt}
+                  onChange={(e) => setVideoPrompt(e.target.value)}
+                  placeholder={t.atelier.videoPlaceholder}
+                  className="w-full p-3 bg-[#FAF9F7] border border-[#D7D2C7] text-xs outline-none focus:border-[#181816] resize-none"
+                />
+                <p className="text-[11px] text-[#6B675E] leading-relaxed">{t.atelier.paidNotice}</p>
+                {videoError && (
+                  <p role="alert" className="text-xs text-[#7B281E] bg-[#FDF4F2] border border-[#E7C6C0] p-2.5">
+                    {videoError}
                   </p>
-                </div>
-                <div>
+                )}
+                <button
+                  type="button"
+                  disabled={videoLoading}
+                  onClick={handleGenerateVideo}
+                  className="w-full py-3 bg-[#181816] text-[#FAF9F7] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {videoLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      {t.atelier.videoGenerating}
+                    </>
+                  ) : (
+                    t.atelier.videoButton
+                  )}
+                </button>
+              </div>
+            )}
+
+            {tab === 'music' && (
+              <div className="space-y-4">
+                <div className="pb-4 border-b border-[#ECE8DF] flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-medium text-[#181816]">{t.atelier.ambientLabel}</p>
+                    <p className="text-[11px] text-[#6B675E]">{t.atelier.ambientSubtitle}</p>
+                  </div>
                   <button
                     type="button"
                     onClick={onToggleAmbient}
-                    className={`flex items-center gap-2.5 px-6 py-3.5 text-xs font-semibold transition-colors cursor-pointer ${
-                      ambientPlaying
-                        ? 'bg-[#181816] text-[#FAF9F7] hover:bg-[#33322E]'
-                        : 'bg-[#4F533A] text-[#FAF9F7] hover:bg-[#3E422D]'
-                    }`}
+                    className="shrink-0 px-3 py-1.5 border border-[#181816] text-xs font-medium cursor-pointer"
                   >
-                    {ambientPlaying ? <Square className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    <span>
-                      {ambientPlaying ? t.atelier.ambientToggleStop : t.atelier.ambientTogglePlay}
-                    </span>
+                    {ambientPlaying ? t.atelier.ambientToggleStop : t.atelier.ambientTogglePlay}
                   </button>
                 </div>
-              </div>
 
-              {/* Lyria 4 Custom Music Studio */}
-              <div className="bg-[#FAF9F7] border border-[#E4E0D8] p-8 flex flex-col justify-between gap-5">
-                <div className="space-y-4">
-                  <label className="block text-xs font-semibold text-[#181816]">
-                    {t.atelier.musicPromptLabel}
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={musicPrompt}
-                    onChange={(e) => setMusicPrompt(e.target.value)}
-                    placeholder={t.atelier.musicPlaceholder}
-                    className="w-full p-3 text-xs bg-[#FAF9F7] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816] leading-relaxed"
-                  />
-                  <button
-                    type="button"
-                    disabled={musicLoading}
-                    onClick={handleGenerateMusic}
-                    className="flex items-center justify-center gap-2 px-6 py-3 text-xs font-semibold bg-[#181816] text-[#FAF9F7] hover:bg-[#33322E] transition-colors disabled:opacity-60 cursor-pointer"
-                  >
-                    {musicLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Music className="w-4 h-4" />}
-                    <span>{musicLoading ? t.atelier.musicGenerating : t.atelier.musicButton}</span>
-                  </button>
-                  {musicError && (
-                    <div className="p-3 text-xs text-[#8C313E] border border-[#8C313E]/30 bg-[#8C313E]/5 leading-relaxed">
-                      {musicError}
-                    </div>
+                <label htmlFor="atelier-music-prompt" className="block text-xs uppercase tracking-[0.14em] text-[#4F533A] font-medium">
+                  {t.atelier.musicPromptLabel}
+                </label>
+                <textarea
+                  id="atelier-music-prompt"
+                  rows={3}
+                  value={musicPrompt}
+                  onChange={(e) => setMusicPrompt(e.target.value)}
+                  placeholder={t.atelier.musicPlaceholder}
+                  className="w-full p-3 bg-[#FAF9F7] border border-[#D7D2C7] text-xs outline-none focus:border-[#181816] resize-none"
+                />
+                <p className="text-[11px] text-[#6B675E] leading-relaxed">{t.atelier.paidNotice}</p>
+                {musicError && (
+                  <p role="alert" className="text-xs text-[#7B281E] bg-[#FDF4F2] border border-[#E7C6C0] p-2.5">
+                    {musicError}
+                  </p>
+                )}
+                {musicUrl && <audio src={musicUrl} controls className="w-full" />}
+                <button
+                  type="button"
+                  disabled={musicLoading}
+                  onClick={handleGenerateMusic}
+                  className="w-full py-3 bg-[#181816] text-[#FAF9F7] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {musicLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      {t.atelier.musicGenerating}
+                    </>
+                  ) : (
+                    t.atelier.musicButton
                   )}
-                  {musicUrl && (
-                    <audio controls src={musicUrl} className="w-full mt-2" />
-                  )}
-                </div>
-                <p className="text-[11px] text-[#5C5952] leading-relaxed pt-4 border-t border-[#E4E0D8]">
-                  {t.atelier.paidNotice}
-                </p>
+                </button>
               </div>
-            </div>
-          )}
+            )}
 
-          {tab === 'voice' && (
-            <div className="bg-[#FAF9F7] border border-[#E4E0D8] p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 space-y-4">
-                <p className="text-sm text-[#4B4842] leading-relaxed">{t.atelier.narrationPrompt}</p>
+            {tab === 'voice' && (
+              <div className="space-y-4">
+                <label htmlFor="atelier-voice-select" className="block text-xs uppercase tracking-[0.14em] text-[#4F533A] font-medium">
+                  {t.atelier.narrationPrompt}
+                </label>
                 <select
+                  id="atelier-voice-select"
                   value={selectedOilId}
                   onChange={(e) => setSelectedOilId(e.target.value)}
-                  className="w-full px-4 py-3 text-xs bg-[#FAF9F7] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
+                  className="w-full p-2.5 bg-[#FAF9F7] border border-[#D7D2C7] text-xs outline-none focus:border-[#181816]"
                 >
-                  <option value="story">{t.cooperative.heading}</option>
+                  <option value="story">{t.hero.kicker}</option>
                   {OILS.map((oil) => (
                     <option key={oil.id} value={oil.id}>
                       No. {oil.number} — {oil.name[lang]}
                     </option>
                   ))}
                 </select>
-                {isSpeaking ? (
+
+                <div className="p-3 bg-[#FAF9F7] border border-[#ECE8DF] text-[11px] text-[#5C584F] leading-relaxed">
+                  <div className="uppercase tracking-[0.12em] text-[10px] text-[#7D786E] mb-1">
+                    {t.atelier.transcriptLabel}
+                  </div>
+                  {voiceTranscript}
+                </div>
+
+                {activeVoiceId === `atelier-${selectedOilId}` ? (
                   <button
                     type="button"
                     onClick={onStopVoice}
-                    className="flex items-center gap-2 px-6 py-3.5 text-xs font-semibold bg-[#181816] text-[#FAF9F7] hover:bg-[#33322E] transition-colors cursor-pointer"
+                    className="w-full py-3 border border-[#181816] text-[#181816] text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Square className="w-3.5 h-3.5" />
-                    <span>{t.product.voiceStop}</span>
+                    <Square className="w-3.5 h-3.5 fill-current" />
+                    {t.hero.stopAudio}
                   </button>
                 ) : (
                   <button
                     type="button"
-                    disabled={isVoiceLoading}
-                    onClick={() => onPlayVoice(scriptToRead, voiceKey)}
-                    className="flex items-center gap-2 px-6 py-3.5 text-xs font-semibold bg-[#4F533A] text-[#FAF9F7] hover:bg-[#3E422D] transition-colors disabled:opacity-60 cursor-pointer"
+                    disabled={loadingVoiceId === `atelier-${selectedOilId}`}
+                    onClick={() => onPlayVoice(voiceTranscript, `atelier-${selectedOilId}`)}
+                    className="w-full py-3 bg-[#181816] text-[#FAF9F7] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {isVoiceLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                    {loadingVoiceId === `atelier-${selectedOilId}` ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        {t.atelier.narrationGenerating}
+                      </>
                     ) : (
-                      <Volume2 className="w-4 h-4" />
+                      <>
+                        <Volume2 className="w-3.5 h-3.5" />
+                        {t.atelier.narrationButton}
+                      </>
                     )}
-                    <span>
-                      {isVoiceLoading ? t.atelier.narrationGenerating : t.atelier.narrationButton}
-                    </span>
                   </button>
                 )}
               </div>
-              <div className="lg:col-span-7 p-6 bg-[#F2F0EC] border border-[#E4E0D8]">
-                <div className="text-xs font-mono text-[#5C5952] mb-2">
-                  {lang.toUpperCase()} · Spoken Transcript
-                </div>
-                <p className="font-display text-xl text-[#181816] leading-relaxed italic">
-                  “{scriptToRead}”
-                </p>
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </section>

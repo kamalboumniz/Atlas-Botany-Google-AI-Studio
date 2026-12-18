@@ -1,80 +1,54 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AtlasBotany Cooperative Botanical Oil Catalog API",
-    "version": "1.0.0",
-    "description": "Public read-only catalog and Schema.org structured data endpoints for AI agents, search engines, and wholesale buyers discovering AtlasBotany's 24 pure organic Moroccan oils.",
-    "contact": {
-      "name": "Cooperative AtlasBotany",
-      "email": "contact@atlasbotany.com",
-      "url": "https://atlasbotany.com"
-    }
+    "title": "AtlasBotany Preview Catalog API",
+    "version": "1.1.0-preview",
+    "description": "Pre-launch preview API for 24 Moroccan botanical oils and blends. Order and wholesale inquiry endpoints return HTTP 503 when webhook receivers are not configured."
   },
-  "servers": [
-    {
-      "url": "https://atlasbotany.com",
-      "description": "Production Cooperative Storefront"
-    }
-  ],
   "paths": {
     "/api/catalog.json": {
       "get": {
-        "operationId": "listOrganicOils",
-        "summary": "List and filter all 24 pure organic Moroccan oils",
+        "summary": "List preview catalog oils",
         "parameters": [
-          {
-            "name": "lang",
-            "in": "query",
-            "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"], "default": "en" }
-          },
-          {
-            "name": "category",
-            "in": "query",
-            "schema": { "type": "string", "enum": ["facial", "hair", "culinary", "essential"] }
-          },
-          {
-            "name": "q",
-            "in": "query",
-            "schema": { "type": "string" },
-            "description": "Search by oil name, INCI Latin name, region, keyword, or benefit."
-          }
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } },
+          { "name": "category", "in": "query", "schema": { "type": "string", "enum": ["all", "facial", "hair", "culinary", "essential"] } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } }
         ],
-        "responses": {
-          "200": {
-            "description": "Structured JSON list of organic Moroccan oils with pricing, INCI, origins, certifications, and Schema.org offers."
-          }
-        }
+        "responses": { "200": { "description": "Catalog preview payload" } }
       }
     },
     "/api/schema.json": {
       "get": {
-        "operationId": "getSchemaOrgGraph",
-        "summary": "Retrieve full Schema.org JSON-LD @graph for LocalBusiness, Store, Brand, WebSite, FAQPage, and 24 Product entities",
-        "parameters": [
-          {
-            "name": "lang",
-            "in": "query",
-            "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"], "default": "en" }
-          }
-        ],
+        "summary": "Schema.org JSON-LD @graph without unverified ratings or mismatched product images",
+        "responses": { "200": { "description": "JSON-LD graph" } }
+      }
+    },
+    "/api/products/{slug}.json": {
+      "get": {
+        "summary": "Single product Schema.org JSON-LD",
         "responses": {
-          "200": { "description": "Valid Schema.org JSON-LD @graph document." }
+          "200": { "description": "Product JSON-LD" },
+          "404": { "description": "Product not found" }
         }
       }
     },
-    "/api/geo": {
-      "get": {
-        "operationId": "getCooperativeProvenanceAndFaq",
-        "summary": "Retrieve Moroccan cooperative geolocation, certifications, wholesale export terms, and localized FAQ answers",
-        "parameters": [
-          {
-            "name": "lang",
-            "in": "query",
-            "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"], "default": "en" }
-          }
-        ],
+    "/api/order-inquiry": {
+      "post": {
+        "summary": "Submit an order inquiry (server-priced from catalog; returns 503 if ORDER_INQUIRY_WEBHOOK_URL is unset)",
         "responses": {
-          "200": { "description": "GEO provenance and FAQ payload." }
+          "200": { "description": "Inquiry accepted by configured webhook" },
+          "400": { "description": "Validation or stock error" },
+          "503": { "description": "Webhook backend not configured" }
+        }
+      }
+    },
+    "/api/wholesale-inquiry": {
+      "post": {
+        "summary": "Submit a wholesale inquiry (returns 503 if WHOLESALE_INQUIRY_WEBHOOK_URL is unset)",
+        "responses": {
+          "200": { "description": "Inquiry accepted by configured webhook" },
+          "400": { "description": "Validation error" },
+          "503": { "description": "Webhook backend not configured" }
         }
       }
     }
