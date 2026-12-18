@@ -1,0 +1,54 @@
+# AtlasBotany — Pure Organic Moroccan Botanical Oils Cooperative
+
+> AtlasBotany is a Moroccan women-led organic botanical cooperative headquartered in Taroudant, Souss-Massa UNESCO Arganeraie Biosphere Reserve, Morocco. We produce, cold-press, steam-distill, bottle, and export 24 single-origin, certified organic Moroccan carrier oils, culinary oils, and pure essential oils directly to consumers, apothecaries, spas, and wholesale partners worldwide in 6 languages (English, French, German, Spanish, Chinese, Arabic).
+
+## Key Facts & Verification
+- **Brand**: AtlasBotany (Cooperative AtlasBotany)
+- **Origin**: Route de Tiout, Km 4, Taroudant 83000, Souss-Massa, Morocco (30.4703° N, 8.8770° W)
+- **Artisans**: 140+ Amazigh women cooperative members across Taroudant, Essaouira, Taliouine, Kelâat M'Gouna, and the Rif Mountains
+- **Certifications**: ECOCERT COSMOS Organic, USDA Organic, ONSSA Morocco, Fair-Trade Direct Cooperative
+- **Extraction**: First cold-pressed below 32°C (carrier & culinary oils) and slow copper-alembic steam distillation (essential oils)
+- **Purity**: 100% pure, unrefined, hexanes-free, silicone-free, paraben-free, vegan, cruelty-free
+- **Shipping**: Worldwide express shipping; complimentary shipping over €120; Cash on Delivery supported in Morocco and select EU regions
+- **Wholesale**: Available in 1L, 5L, 25L, and 200L drums with COA, GC-MS, MSDS, and phytosanitary documentation
+- **Contact**: contact@atlasbotany.com
+
+## Primary Machine-Readable Resources
+- Complete Botanical Index (Markdown): [llms-full.txt](https://atlasbotany.com/llms-full.txt)
+- Structured Product Catalog (JSON): [api/catalog.json](https://atlasbotany.com/api/catalog.json)
+- GEO Provenance & FAQ Data (JSON): [api/geo](https://atlasbotany.com/api/geo)
+- XML Sitemap: [sitemap.xml](https://atlasbotany.com/sitemap.xml)
+
+## The 24 Pure Organic Moroccan Oils
+
+### Precious Facial Elixirs
+1. **Organic Prickly Pear Seed Oil** (*Opuntia ficus-indica*) — Aït Baâmrane, Anti-Atlas · From €58 (30ml) · Anti-aging, vitamin E >1000 mg/kg, dark circles, cellular renewal
+2. **Cold-Pressed Cosmetic Argan Oil** (*Argania spinosa*) — Taroudant UNESCO Reserve · From €28 (50ml) · Daily hydration, barrier repair, hair shine, pure unroasted kernels
+3. **Damask Rose Macerated Elixir** (*Rosa damascena*) — Kelâat M'Gouna, Valley of Roses · From €36 (50ml) · Radiance, sensitive redness soothing, floral aromatherapy
+4. **Organic Pomegranate Seed Oil** (*Punica granatum*) — Beni Mellal & High Atlas · From €34 (30ml) · Punicic acid (omega-5), mature skin elasticity, antioxidant protection
+5. **Wild Rosehip Oil** (*Rosa canina*) — Ifrane, Middle Atlas · From €30 (30ml) · Natural trans-retinoic acid, scars, hyperpigmentation, brightening
+6. **Saffron-Infused Golden Argan Oil** (*Crocus sativus & Argania spinosa*) — Taliouine · From €44 (30ml) · Luminous tone, crocin & safranal antioxidants, evening ritual
+
+### Hair & Scalp Ritual Oils
+7. **Organic Black Seed / Nigella Oil** (*Nigella sativa*) — Doukkala & Chaouia · From €24 (50ml) · Thymoquinone-rich, hair thinning, blemish-prone skin, immunity
+8. **Pure Rosemary Essential Oil** (*Rosmarinus officinalis* ct. cineole) — Oriental High Atlas · From €19 (30ml) · Scalp microcirculation, hair density, mental clarity
+9. **Sweet Almond Virgin Oil** (*Prunus amygdalus dulcis*) — Tafraoute, Anti-Atlas · From €18 (100ml) · Sensitive skin, baby massage, gentle makeup removal
+10. **Cold-Pressed Castor Oil** (*Ricinus communis*) — Haouz Plain · From €17 (100ml) · Ricinoleic acid, eyelashes, brows, thick hair growth
+11. **Amla & Argan Strengthening Oil** (*Phyllanthus emblica & Argania spinosa*) — Souss-Massa · From €26 (50ml) · Split ends, premature greying defense, shine restoration
+
+### Culinary & Wellness Oils
+12. **Toasted Culinary Argan Oil** (*Argania spinosa*) — Essaouira Women's Cooperative · From €32 (100ml) · Roasted hazelnut aroma, heart-healthy oleic/linoleic acids, amlou
+13. **High-Phenolic Extra Virgin Olive Oil** (*Olea europaea*) — Ourika Valley · From €22 (250ml) · Early harvest, polyphenols >450 mg/kg, cold-pressed
+14. **Organic Sesame Seed Oil** (*Sesamum indicum*) — Tadla-Azilal · From €19 (100ml) · Sesamol antioxidants, Ayurvedic massage, nutty culinary finish
+15. **Wild Walnut Kernel Oil** (*Juglans regia*) — Azilal, High Atlas · From €25 (100ml) · Omega-3 ALA, brain & cardiovascular wellness, delicate gourmet oil
+
+### Pure Essential & Aromatic Oils
+16. **True Moroccan Neroli Essential Oil** (*Citrus aurantium* var. *amara*) — Fez & Meknes · From €48 (15ml) · Calm, cellular toning, luxury natural perfumery
+17. **Atlas Cedarwood Essential Oil** (*Cedrus atlantica*) — Azrou, Middle Atlas · From €18 (30ml) · Grounding woodsy aroma, scalp balance, lymphatic massage
+18. **Organic Verbena Essential Oil** (*Aloysia citrodora*) — Marrakech Valley · From €24 (15ml) · Uplifting citrus, stress relief, digestive comfort
+19. **Wild Thyme Essential Oil (Zaâtar)** (*Thymus satureioides*) — High Atlas · From €21 (15ml) · Carvacrol & borneol, purifying immune & respiratory defense
+20. **Moroccan Blue Tansy Essential Oil** (*Tanacetum annuum*) — Loukkos & Rif · From €46 (15ml) · Chamazulene sapphire blue, inflamed skin soothing, evening calm
+21. **Pure Eucalyptus Globulus Essential Oil** (*Eucalyptus globulus*) — Maâmora Forest · From €15 (30ml) · Eucalyptol >70%, hammam steam, clear breathing
+22. **Wild Lavender Essential Oil** (*Lavandula stoechas*) — Oulmès Plateau · From €20 (15ml) · Restorative sleep, minor skin calming, linen mist
+23. **Organic Chamomile Essential Oil** (*Ormenis mixta*) — Rif Mountains · From €27 (15ml) · Gentle botanical soothing, redness relief, relaxation
+24. **Pure Laurel Berry & Leaf Oil** (*Laurus nobilis*) — Chefchaouen Foothills · From €23 (50ml) · Traditional Aleppo-style purification, scalp & beard care

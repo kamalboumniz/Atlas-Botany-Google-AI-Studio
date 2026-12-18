@@ -1,0 +1,6 @@
+{
+  "name": "AtlasBotany",
+  "description": "Luxury Moroccan organic cooperative presenting 24 pure cold-pressed botanical oils in 6 languages, with AI voice narration, ambient soundscapes, and full SEO/GEO/AI-agent readiness.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

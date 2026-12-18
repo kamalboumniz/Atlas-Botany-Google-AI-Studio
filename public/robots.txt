@@ -1,0 +1,41 @@
+# Robots.txt for AtlasBotany — Cooperative of Organic Moroccan Botanical Oils
+# Optimized for search engines, generative search (GEO), and AI shopping agents.
+
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /api/catalog
+Allow: /api/catalog.json
+Allow: /api/geo
+Disallow: /api/media/
+Disallow: /api/advisor
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://atlasbotany.com/sitemap.xml

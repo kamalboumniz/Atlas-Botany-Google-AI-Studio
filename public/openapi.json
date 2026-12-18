@@ -1,0 +1,82 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AtlasBotany Cooperative Botanical Oil Catalog API",
+    "version": "1.0.0",
+    "description": "Public read-only catalog and Schema.org structured data endpoints for AI agents, search engines, and wholesale buyers discovering AtlasBotany's 24 pure organic Moroccan oils.",
+    "contact": {
+      "name": "Cooperative AtlasBotany",
+      "email": "contact@atlasbotany.com",
+      "url": "https://atlasbotany.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://atlasbotany.com",
+      "description": "Production Cooperative Storefront"
+    }
+  ],
+  "paths": {
+    "/api/catalog.json": {
+      "get": {
+        "operationId": "listOrganicOils",
+        "summary": "List and filter all 24 pure organic Moroccan oils",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"], "default": "en" }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["facial", "hair", "culinary", "essential"] }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": { "type": "string" },
+            "description": "Search by oil name, INCI Latin name, region, keyword, or benefit."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Structured JSON list of organic Moroccan oils with pricing, INCI, origins, certifications, and Schema.org offers."
+          }
+        }
+      }
+    },
+    "/api/schema.json": {
+      "get": {
+        "operationId": "getSchemaOrgGraph",
+        "summary": "Retrieve full Schema.org JSON-LD @graph for LocalBusiness, Store, Brand, WebSite, FAQPage, and 24 Product entities",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"], "default": "en" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Valid Schema.org JSON-LD @graph document." }
+        }
+      }
+    },
+    "/api/geo": {
+      "get": {
+        "operationId": "getCooperativeProvenanceAndFaq",
+        "summary": "Retrieve Moroccan cooperative geolocation, certifications, wholesale export terms, and localized FAQ answers",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"], "default": "en" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "GEO provenance and FAQ payload." }
+        }
+      }
+    }
+  }
+}

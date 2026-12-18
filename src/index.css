@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", "Noto Serif SC", "Noto Naskh Arabic", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Noto Naskh Arabic", "PingFang SC", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: #FAF9F7;
+  --color-surface: #F2F0EC;
+  --color-ink: #181816;
+  --color-muted: #5C5952;
+  --color-line: #E4E0D8;
+  --color-olive: #4F533A;
+  --color-bronze: #82673C;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #FAF9F7;
+    color: #181816;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  html[dir="rtl"] body {
+    font-family: "Noto Naskh Arabic", "Plus Jakarta Sans", sans-serif;
+  }
+
+  html[dir="rtl"] .font-display,
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3 {
+    font-family: "Noto Naskh Arabic", "Cormorant Garamond", serif;
+    letter-spacing: 0 !important;
+  }
+
+  html[lang="zh"] body,
+  html[lang="zh"] .font-display {
+    font-family: "Noto Serif SC", "PingFang SC", "Cormorant Garamond", serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-text {
+  text-wrap: balance;
+}
+
+/* Custom restrained scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF9F7;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4CFC4;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A9A294;
+}
+
+/* Subtle cinema Ken Burns motion for video poster fallback */
+@keyframes atlas-ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: atlas-ken-burns 26s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns {
+    animation: none;
+  }
+}
