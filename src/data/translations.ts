@@ -283,7 +283,7 @@ export interface TranslationPack {
 
 export const TRANSLATIONS: Record<Language, TranslationPack> = {
   en: {
-    seoTitle: 'AtlasBotany – 24 Botanical Oils and Blends from Morocco (Preview)',
+    seoTitle: 'AtlasBotany – Liquid Gold of the Atlas. Crafted to Awaken Your Glow. (Preview)',
     seoDescription: 'Preview catalog of 24 Moroccan botanical carrier oils, culinary pressings, macerates, and essential oils. Batch documentation and checkout setup pending owner verification.',
     bannerPreview: 'Preview storefront — orders and wholesale inquiries require backend setup before launch. Reference prices in EUR.',
     common: {
@@ -315,7 +315,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Moroccan Botanical Catalog Preview',
-      title: 'Explore 24 botanical oils and blends from Morocco.',
+      title: 'Liquid Gold of the Atlas. Crafted to Awaken Your Glow.',
       subtitle: 'Single-ingredient carrier oils, culinary pressings, botanical macerates, and steam-distilled essential oils. Detailed specifications and supplier records are listed per item.',
       primaryCta: 'Explore the 24 oils',
       secondaryCta: 'Origins & process',
@@ -587,7 +587,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   fr: {
-    seoTitle: 'AtlasBotany – 24 huiles et mélanges botaniques du Maroc (Aperçu)',
+    seoTitle: 'AtlasBotany – L’Or Liquide de l’Atlas. Pensé pour Révéler Votre Éclat. (Aperçu)',
     seoDescription: 'Catalogue de prévisualisation de 24 huiles végétales, huiles alimentaires, macérats et huiles essentielles du Maroc. Certifications et paiement en cours de vérification.',
     bannerPreview: 'Boutique en aperçu — commandes et demandes pro nécessitent une configuration serveur avant lancement. Prix de référence en EUR.',
     common: {
@@ -619,7 +619,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Aperçu du catalogue botanique marocain',
-      title: 'Découvrez 24 huiles et mélanges botaniques du Maroc.',
+      title: 'L’Or Liquide de l’Atlas. Pensé pour Révéler Votre Éclat.',
       subtitle: 'Huiles végétales, huiles culinaires, macérats botaniques et huiles essentielles distillées à la vapeur. Les spécifications détaillées sont indiquées par produit.',
       primaryCta: 'Découvrir les 24 huiles',
       secondaryCta: 'Origines et procédé',
@@ -859,7 +859,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   de: {
-    seoTitle: 'AtlasBotany – 24 botanische Öle und Mischungen aus Marokko (Vorschau)',
+    seoTitle: 'AtlasBotany – Flüssiges Gold aus dem Atlas. Geschaffen für Ihr Strahlen. (Vorschau)',
     seoDescription: 'Vorschaukatalog mit 24 marokkanischen Trägerölen, Speiseölen, Mazeraten und ätherischen Ölen. Nachweise und Bezahlfunktion in Prüfung.',
     bannerPreview: 'Vorschau-Shop — Bestellungen und Großhandelsanfragen erfordern vor dem Start ein aktives Backend. Referenzpreise in EUR.',
     common: {
@@ -891,7 +891,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Vorschau des marokkanischen Katalogs',
-      title: 'Entdecken Sie 24 botanische Öle und Mischungen aus Marokko.',
+      title: 'Flüssiges Gold aus dem Atlas. Geschaffen für Ihr Strahlen.',
       subtitle: 'Pflanzliche Trägeröle, Speiseöle, Blütenmazerate und wasserdampfdestillierte ätherische Öle. Genaue Angaben finden Sie je Produkt.',
       primaryCta: 'Alle 24 Öle ansehen',
       secondaryCta: 'Herkunft & Verfahren',
@@ -1131,7 +1131,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   es: {
-    seoTitle: 'AtlasBotany – 24 aceites y mezclas botánicas de Marruecos (Vista previa)',
+    seoTitle: 'AtlasBotany – Oro Líquido del Atlas. Creado para Despertar tu Luz. (Vista previa)',
     seoDescription: 'Catálogo de vista previa de 24 aceites vegetales, aceites culinarios, macerados y aceites esenciales de Marruecos. Certificaciones y pagos en revisión.',
     bannerPreview: 'Tienda en vista previa — los pedidos y consultas mayoristas requieren un backend activo. Precios de referencia en EUR.',
     common: {
@@ -1163,7 +1163,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Vista previa del catálogo botánico marroquí',
-      title: 'Explora 24 aceites y mezclas botánicas de Marruecos.',
+      title: 'Oro Líquido del Atlas. Creado para Despertar tu Luz.',
       subtitle: 'Aceites portadores, aceites culinarios, macerados botánicos y aceites esenciales destilados al vapor. Cada ficha indica su formulación exacta.',
       primaryCta: 'Explorar los 24 aceites',
       secondaryCta: 'Nuestra historia',
@@ -1403,7 +1403,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   zh: {
-    seoTitle: 'AtlasBotany – 24款摩洛哥植物油及调配油（预览版）',
+    seoTitle: 'AtlasBotany – 阿特拉斯的液态黄金，唤醒您的自然光采。（预览版）',
     seoDescription: '预览AtlasBotany的24款摩洛哥基础油、膳食油、浸泡油及单方精油。认证文件与正式结账尚待核实与配置。',
     bannerPreview: '预览商店 — 正式下单与批发询盘需在上线前接入后端服务。基准价格单位为 EUR。',
     common: {
@@ -1435,7 +1435,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · 摩洛哥植物油目录预览',
-      title: '探索24款源自摩洛哥的植物油及调配油。',
+      title: '阿特拉斯的液态黄金，唤醒您的自然光采。',
       subtitle: '明确区分基础植物油、膳食油、花瓣浸泡油与蒸汽蒸馏单方精油，具体规格与原料说明见各商品详情。',
       primaryCta: '浏览24款产品',
       secondaryCta: '产地与工艺',
@@ -1675,7 +1675,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   ar: {
-    seoTitle: 'AtlasBotany – 24 زيتاً ومزيجاً نباتياً من المغرب (معاينة)',
+    seoTitle: 'AtlasBotany – ذهب الأطلس السائل. صُمّم ليوقظ إشراقتك. (معاينة)',
     seoDescription: 'دليل معاينة يضم 24 زيتاً نباتياً وزيتاً غذائياً ومنقوعاً وزيتاً عطرياً من المغرب. الشهادات والدفع قيد المراجعة قبل الإطلاق.',
     bannerPreview: 'متجر معاينة — تتطلب الطلبات وطلبات الجملة ربط خادم خلفي قبل الإطلاق. الأسعار المرجعية باليورو (EUR).',
     common: {
@@ -1707,7 +1707,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · معاينة الدليل النباتي المغربي',
-      title: 'استكشف 24 زيتاً ومزيجاً نباتياً من المغرب.',
+      title: 'ذهب الأطلس السائل. صُمّم ليوقظ إشراقتك.',
       subtitle: 'زيوت ناقلة، وزيوت غذائية، ومنقوعات نباتية، وزيوت عطرية مقطرة بالبخار. تُعرض التركيبة والمواصفات بوضوح في صفحة كل منتج.',
       primaryCta: 'استكشاف 24 زيتاً',
       secondaryCta: 'المصادر والعملية',

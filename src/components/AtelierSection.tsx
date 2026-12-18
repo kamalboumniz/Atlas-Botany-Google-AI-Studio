@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Film, Loader2, Music, Pause, Play, Square, Volume2 } from 'lucide-react';
-import { MEDIA_ASSETS } from '../data/assets';
+import { MEDIA_ASSETS, USER_ATTACHED_ASSETS } from '../data/assets';
 import { OILS } from '../data/oils';
 import { TRANSLATIONS } from '../data/translations';
 import type { Language } from '../types';
@@ -15,7 +15,12 @@ interface AtelierSectionProps {
   onStopVoice: () => void;
 }
 
-const SLIDE_KEYS: { src: string; captionByLang: Record<Language, string> }[] = [
+const SLIDE_KEYS: {
+  src: string;
+  fit?: 'cover' | 'contain';
+  conceptBadge?: Record<Language, string>;
+  captionByLang: Record<Language, string>;
+}[] = [
   {
     src: MEDIA_ASSETS.hero,
     captionByLang: {
@@ -47,6 +52,37 @@ const SLIDE_KEYS: { src: string; captionByLang: Record<Language, string> }[] = [
       es: '03 · Escena ilustrativa — fotografía documental y consentimiento pendientes',
       zh: '03 · 合作社示意场景 — 纪实摄影与肖像授权待确认',
       ar: '03 · مشهد توضيحي — الصور الوثائقية والموافقات قيد الانتظار',
+    },
+  },
+  {
+    src: USER_ATTACHED_ASSETS.courtyardShowcase,
+    captionByLang: {
+      en: '04 · AtlasBotany collection — Moroccan courtyard showcase',
+      fr: '04 · Collection AtlasBotany — mise en scène cour marocaine',
+      de: '04 · AtlasBotany-Kollektion — marokkanische Innenhofszene',
+      es: '04 · Colección AtlasBotany — patio marroquí',
+      zh: '04 · AtlasBotany 系列 — 摩洛哥庭院陈列',
+      ar: '04 · مجموعة أطلس بوتاني — عرض في فناء مغربي',
+    },
+  },
+  {
+    src: USER_ATTACHED_ASSETS.conceptMockup,
+    fit: 'contain',
+    conceptBadge: {
+      en: 'Design concept',
+      fr: 'Concept graphique',
+      de: 'Designkonzept',
+      es: 'Concepto de diseño',
+      zh: '视觉概念稿',
+      ar: 'تصور تصميمي',
+    },
+    captionByLang: {
+      en: '05 · Homepage design concept (static artwork, non-interactive preview)',
+      fr: '05 · Concept de page d’accueil (visuel statique non interactif)',
+      de: '05 · Startseiten-Designkonzept (statisches Vorschaubild)',
+      es: '05 · Concepto visual de portada (imagen estática no interactiva)',
+      zh: '05 · 首页视觉概念稿（静态示意图，非交互界面）',
+      ar: '05 · تصور تصميمي للصفحة الرئيسية (صورة ثابتة غير تفاعلية)',
     },
   },
 ];
@@ -190,11 +226,18 @@ export function AtelierSection({
               {videoUrl ? (
                 <video src={videoUrl} controls className="w-full h-full object-cover" />
               ) : (
-                <img
-                  src={currentSlide.src}
-                  alt={currentSlide.captionByLang[lang]}
-                  className="w-full h-full object-cover"
-                />
+                <>
+                  <img
+                    src={currentSlide.src}
+                    alt={currentSlide.captionByLang[lang]}
+                    className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#181816]' : 'object-cover'}`}
+                  />
+                  {currentSlide.conceptBadge && (
+                    <span className="absolute top-3 start-3 px-2.5 py-1 bg-[#181816]/85 text-[#FAF9F7] border border-[#FAF9F7]/25 font-mono text-[10px] uppercase tracking-[0.14em]">
+                      {currentSlide.conceptBadge[lang]}
+                    </span>
+                  )}
+                </>
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#181816]/85 via-[#181816]/45 to-transparent p-4 flex items-end justify-between gap-4">
                 <p className="text-xs text-[#FAF9F7] leading-snug max-w-xl">

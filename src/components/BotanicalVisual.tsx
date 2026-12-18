@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { REFERENCE_PACKSHOT_IDS, MEDIA_ASSETS } from '../data/assets';
+import { REFERENCE_PACKSHOT_IDS, MEDIA_ASSETS, SKU_BOTTLE_IMAGES } from '../data/assets';
 import { TRANSLATIONS } from '../data/translations';
 import type { Language, OilProduct } from '../types';
 
@@ -92,20 +92,20 @@ export function OilImageFrame({
   showIndex = true,
 }: OilImageFrameProps) {
   const [failed, setFailed] = useState(false);
-  const src = MEDIA_ASSETS[oil.imageArchetype];
   const hasRefPackshot = REFERENCE_PACKSHOT_IDS.has(oil.id);
+  const dedicatedSrc = SKU_BOTTLE_IMAGES[oil.id] || (hasRefPackshot ? MEDIA_ASSETS[oil.imageArchetype] : undefined);
   const t = TRANSLATIONS[lang];
 
-  if (hasRefPackshot && !failed && src) {
+  if (dedicatedSrc && !failed) {
     return (
       <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#EFECE6] ${className}`}>
         <img
-          src={src}
+          src={dedicatedSrc}
           alt={alt}
           referrerPolicy="no-referrer"
           loading="lazy"
           onError={() => setFailed(true)}
-          style={{ objectPosition: oil.imagePosition || '50% 50%' }}
+          style={{ objectPosition: hasRefPackshot ? oil.imagePosition || '50% 50%' : '50% 50%' }}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
         {showIndex && (
@@ -113,8 +113,8 @@ export function OilImageFrame({
             No. {oil.number}
           </div>
         )}
-        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#181816]/75 text-[#FAF9F7] text-[10px] tracking-wide">
-          {REF_SHOT_TAG[lang]}
+        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#181816]/72 text-[#FAF9F7] text-[10px] tracking-wide">
+          {hasRefPackshot ? REF_SHOT_TAG[lang] : PREVIEW_TAG[lang]}
         </div>
       </div>
     );

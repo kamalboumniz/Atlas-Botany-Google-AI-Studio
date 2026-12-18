@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { OILS, getStartingPriceEur } from './data/oils';
-import { MEDIA_ASSETS } from './data/assets';
+import { MEDIA_ASSETS, USER_ATTACHED_ASSETS } from './data/assets';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from './data/translations';
 import { buildAtlasBotanyJsonLd } from './utils/seoSchema';
 import { ambientEngine } from './utils/ambientAudio';
@@ -771,13 +771,31 @@ export default function App() {
           {/* Origins & Standards (Honest Framing) */}
           <section id="cooperative" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-[#E4E0D8]">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 space-y-4">
+                <figure className="bg-[#EFECE6] border border-[#E4E0D8] overflow-hidden">
+                  <img
+                    src={USER_ATTACHED_ASSETS.courtyardShowcase}
+                    alt={t.hero.imageAlt}
+                    loading="lazy"
+                    className="w-full aspect-[4/3] object-cover"
+                  />
+                  <figcaption className="px-4 py-2 bg-white border-t border-[#E4E0D8] text-[11px] text-[#5C584F]">
+                    {{
+                      en: 'AtlasBotany collection — Moroccan courtyard showcase',
+                      fr: 'Collection AtlasBotany — mise en scène cour marocaine',
+                      de: 'AtlasBotany-Kollektion — marokkanische Innenhofszene',
+                      es: 'Colección AtlasBotany — patio marroquí',
+                      zh: 'AtlasBotany 系列 — 摩洛哥庭院陈列',
+                      ar: 'مجموعة أطلس بوتاني — عرض في فناء مغربي',
+                    }[lang]}
+                  </figcaption>
+                </figure>
                 <figure className="bg-[#EFECE6] border border-[#E4E0D8] overflow-hidden">
                   <img
                     src={MEDIA_ASSETS.cooperative}
                     alt={t.cooperative.heading}
                     loading="lazy"
-                    className="w-full aspect-[4/3] object-cover"
+                    className="w-full aspect-[16/10] object-cover"
                   />
                   <figcaption className="px-4 py-2.5 bg-white border-t border-[#E4E0D8] text-[11px] text-[#5C584F]">
                     {t.cooperative.photoDisclosure}
