@@ -5,24 +5,47 @@ import {
   Globe,
   Heart,
   Menu,
-  MessageSquareText,
   Search,
   ShoppingBag,
+  SlidersHorizontal,
   Square,
   Volume2,
   X,
 } from 'lucide-react';
-import { OILS, getStartingPriceEur } from './data/oils';
-import { MEDIA_ASSETS, USER_ATTACHED_ASSETS } from './data/assets';
+import {
+  CATALOG,
+  CATALOG_BY_ID,
+  getActiveCollections,
+  getActiveUseAreas,
+  getCollectionMeta,
+  getSetSavingsEur,
+  getStartingPriceEur,
+  isOilProduct,
+  isSetProduct,
+  migrateCartItems,
+} from './data/catalog';
+import { CATALOG_TRANSLATIONS } from './data/translationsCatalog';
+import { MEDIA_ASSETS, ORIGIN_IMAGES, SKU_BOTTLE_IMAGES, USER_ATTACHED_ASSETS } from './data/assets';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from './data/translations';
 import { buildAtlasBotanyJsonLd } from './utils/seoSchema';
 import { ambientEngine } from './utils/ambientAudio';
 import { AtlasEmblem, OilImageFrame } from './components/BotanicalVisual';
+import { AccessibleDialog } from './components/AccessibleDialog';
+import { ShopMegaMenu } from './components/ShopMegaMenu';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { SavedDrawer } from './components/SavedDrawer';
 import { MobileMenuDrawer } from './components/MobileMenuDrawer';
-import type { CartItem, Currency, Language, OilCategory, OilProduct, PolicyId } from './types';
+import type {
+  CartItem,
+  CatalogProduct,
+  CollectionId,
+  Currency,
+  Language,
+  OilCategory,
+  PolicyId,
+  UseArea,
+} from './types';
 
 // Lazy-load optional sections and dialogs to reduce initial JS payload
 const AtelierSection = lazy(() =>
@@ -48,11 +71,40 @@ function parseLangFromUrl(): Language {
   return 'en';
 }
 
-function parseOilFromUrl(): OilProduct | null {
+const VALID_COLLECTIONS = new Set<string>(['oils', 'floral_waters', 'hammam', 'sets', 'accessories']);
+const VALID_USE_AREAS = new Set<string>(['face', 'hair', 'body']);
+
+function parseProductFromLocation(): CatalogProduct | null {
   if (typeof window === 'undefined') return null;
+  const hash = window.location.hash || '';
+  const prodMatch = hash.match(/^#\/product\/([^/?#]+)/);
+  if (prodMatch) {
+    const slug = decodeURIComponent(prodMatch[1]);
+    return CATALOG.find((p) => p.slug === slug || p.id === slug) || null;
+  }
   const slug = new URLSearchParams(window.location.search).get('oil');
   if (!slug) return null;
-  return OILS.find((o) => o.slug === slug || o.id === slug) || null;
+  return CATALOG.find((p) => p.slug === slug || p.id === slug) || null;
+}
+
+function parseCollectionFromHash(): CollectionId | 'all' {
+  if (typeof window === 'undefined') return 'all';
+  const hash = window.location.hash || '';
+  const match = hash.match(/^#\/shop\/([^/?#]+)/);
+  if (match && VALID_COLLECTIONS.has(match[1])) {
+    return match[1] as CollectionId;
+  }
+  return 'all';
+}
+
+function parseUseAreaFromHash(): UseArea | 'all' {
+  if (typeof window === 'undefined') return 'all';
+  const hash = window.location.hash || '';
+  const match = hash.match(/^#\/need\/([^/?#]+)/);
+  if (match && VALID_USE_AREAS.has(match[1])) {
+    return match[1] as UseArea;
+  }
+  return 'all';
 }
 
 function parseQueryFromUrl(): string {
@@ -84,7 +136,7 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem('atlasbotany_cart');
-      return raw ? JSON.parse(raw) : [];
+      return raw ? migrateCartItems(JSON.parse(raw)) : [];
     } catch {
       return [];
     }
@@ -100,11 +152,16 @@ export default function App() {
   });
 
   const [bannerVisible, setBannerVisible] = useState(true);
+  const [activeCollection, setActiveCollection] = useState<CollectionId | 'all'>(parseCollectionFromHash);
+  const [activeUseArea, setActiveUseArea] = useState<UseArea | 'all'>(parseUseAreaFromHash);
   const [activeCategory, setActiveCategory] = useState<OilCategory | 'all'>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'bestSeller' | 'new'>('all');
   const [searchQuery, setSearchQuery] = useState(parseQueryFromUrl);
   const [sortBy, setSortBy] = useState<'featured' | 'priceAsc' | 'priceDesc' | 'name'>('featured');
-  const [selectedOil, setSelectedOil] = useState<OilProduct | null>(parseOilFromUrl);
+  const [selectedOil, setSelectedOil] = useState<CatalogProduct | null>(parseProductFromLocation);
 
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -121,21 +178,27 @@ export default function App() {
   const [activeVoiceId, setActiveVoiceId] = useState<string | null>(null);
   const [loadingVoiceId, setLoadingVoiceId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
 
   const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
   const isRtl = lang === 'ar';
+  const activeCollections = useMemo(() => getActiveCollections(), []);
+  const activeUseAreas = useMemo(() => getActiveUseAreas(), []);
 
-  // Helper to sync URL cleanly without reloading
+  // Helper to sync URL cleanly without reloading (supports hash deep links)
   const syncUrl = useCallback(
-    (next: { lang?: Language; oil?: OilProduct | null; q?: string }, replace = false) => {
+    (
+      next: { lang?: Language; oil?: CatalogProduct | null; q?: string; hash?: string },
+      replace = false
+    ) => {
       if (typeof window === 'undefined') return;
       const params = new URLSearchParams(window.location.search);
       const nextLang = next.lang !== undefined ? next.lang : lang;
       params.set('lang', nextLang);
 
       if (next.oil !== undefined) {
-        if (next.oil) params.set('oil', next.oil.slug);
-        else params.delete('oil');
+        params.delete('oil');
       }
 
       if (next.q !== undefined) {
@@ -143,23 +206,42 @@ export default function App() {
         else params.delete('q');
       }
 
-      const nextUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
+      const nextHash = next.hash !== undefined ? next.hash : window.location.hash;
+      const nextUrl = `${window.location.pathname}?${params.toString()}${nextHash}`;
       if (replace) window.history.replaceState({}, '', nextUrl);
       else window.history.pushState({}, '', nextUrl);
     },
     [lang]
   );
 
-  // Popstate listener so Browser Back/Forward stays in sync with URL
+  // Popstate & hashchange listener so Browser Back/Forward stays in sync with modal & filters
   useEffect(() => {
-    const onPopState = () => {
+    const syncFromLocation = () => {
       setLang(parseLangFromUrl());
-      setSelectedOil(parseOilFromUrl());
+      setSelectedOil(parseProductFromLocation());
+      setActiveCollection(parseCollectionFromHash());
+      setActiveUseArea(parseUseAreaFromHash());
       setSearchQuery(parseQueryFromUrl());
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
+
+  // Close desktop mega-menu when clicking outside the header
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMegaOpen(false);
+      }
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    return () => window.removeEventListener('mousedown', onPointerDown);
+  }, [megaOpen]);
 
   // Persist cart, saved items, currency
   useEffect(() => {
@@ -194,7 +276,11 @@ export default function App() {
     const jsonScript = document.getElementById('atlasbotany-jsonld');
     if (jsonScript) {
       jsonScript.textContent = JSON.stringify(
-        buildAtlasBotanyJsonLd(lang, window.location.origin, selectedOil)
+        buildAtlasBotanyJsonLd(
+          lang,
+          window.location.origin,
+          selectedOil
+        )
       );
     }
   }, [lang, isRtl, selectedOil, t.seoTitle]);
@@ -204,14 +290,51 @@ export default function App() {
     syncUrl({ lang: nextLang }, false);
   };
 
-  const handleOpenOil = (oil: OilProduct) => {
-    setSelectedOil(oil);
-    syncUrl({ oil }, false);
+  const handleOpenProduct = (product: CatalogProduct) => {
+    setSelectedOil(product);
+    syncUrl({ oil: product, hash: `#/product/${encodeURIComponent(product.slug)}` }, false);
   };
 
   const handleCloseOil = () => {
     setSelectedOil(null);
-    syncUrl({ oil: null }, false);
+    const fallbackHash = activeCollection !== 'all' ? `#/shop/${activeCollection}` : '#collection';
+    syncUrl({ oil: null, hash: fallbackHash }, false);
+  };
+
+  const handleSelectCollection = (collection: CollectionId | 'all', scroll = true) => {
+    setActiveCollection(collection);
+    setFilterMode('all');
+    if (collection !== 'oils') setActiveCategory('all');
+    syncUrl({ hash: collection === 'all' ? '#collection' : `#/shop/${collection}` }, false);
+    if (scroll) {
+      window.setTimeout(() => {
+        document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+      }, 40);
+    }
+  };
+
+  const handleSelectUseArea = (area: UseArea | 'all', scroll = true) => {
+    setActiveUseArea(area);
+    setFilterMode('all');
+    if (area !== 'all') {
+      syncUrl({ hash: `#/need/${area}` }, false);
+      if (scroll) {
+        window.setTimeout(() => {
+          document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+        }, 40);
+      }
+    }
+  };
+
+  const handleSelectFilterMode = (mode: 'bestSeller' | 'new') => {
+    setActiveCollection('all');
+    setActiveUseArea('all');
+    setActiveCategory('all');
+    setFilterMode(mode);
+    syncUrl({ hash: '#collection' }, false);
+    window.setTimeout(() => {
+      document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+    }, 40);
   };
 
   const handleSearchChange = (value: string) => {
@@ -219,38 +342,45 @@ export default function App() {
     syncUrl({ q: value }, true);
   };
 
-  const toggleSave = (oilId: string) => {
+  const toggleSave = (productId: string) => {
     setSavedIds((prev) =>
-      prev.includes(oilId) ? prev.filter((id) => id !== oilId) : [...prev, oilId]
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
     );
   };
 
-  const addToCart = (oil: OilProduct, size: string, priceEur: number, openBag = false) => {
+  const addToCart = (
+    product: CatalogProduct,
+    size: string,
+    priceEur: number,
+    openBag = false,
+    quantity = 1
+  ) => {
+    const qty = Math.max(1, Math.min(50, Math.floor(quantity)));
     setCart((prev) => {
-      const idx = prev.findIndex((i) => i.oilId === oil.id && i.size === size);
+      const idx = prev.findIndex((i) => i.productId === product.id && i.size === size);
       if (idx >= 0) {
         return prev.map((item, i) =>
-          i === idx ? { ...item, quantity: Math.min(50, item.quantity + 1) } : item
+          i === idx ? { ...item, quantity: Math.min(50, item.quantity + qty) } : item
         );
       }
-      return [...prev, { oilId: oil.id, size, priceEur, quantity: 1 }];
+      return [...prev, { productId: product.id, size, priceEur, quantity: qty }];
     });
-    setLiveAnnouncement(`${oil.name[lang]} (${size}) — ${t.catalog.added}`);
+    setLiveAnnouncement(`${product.name[lang]} (${size}) — ${t.catalog.added}`);
     if (openBag) {
       setSelectedOil(null);
-      syncUrl({ oil: null }, true);
+      syncUrl({ oil: null, hash: '#collection' }, true);
       setBagOpen(true);
     } else {
-      setAddedCardId(oil.id);
+      setAddedCardId(product.id);
       window.setTimeout(() => setAddedCardId(null), 1400);
     }
   };
 
-  const updateCartQty = (oilId: string, size: string, delta: number) => {
+  const updateCartQty = (productId: string, size: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((item) =>
-          item.oilId === oilId && item.size === size
+          item.productId === productId && item.size === size
             ? { ...item, quantity: item.quantity + delta }
             : item
         )
@@ -258,8 +388,8 @@ export default function App() {
     );
   };
 
-  const removeCartItem = (oilId: string, size: string) => {
-    setCart((prev) => prev.filter((item) => !(item.oilId === oilId && item.size === size)));
+  const removeCartItem = (productId: string, size: string) => {
+    setCart((prev) => prev.filter((item) => !(item.productId === productId && item.size === size)));
   };
 
   const stopVoice = useCallback(() => {
@@ -317,25 +447,30 @@ export default function App() {
     }
   };
 
-  const filteredOils = useMemo(() => {
+  const filteredProducts = useMemo(() => {
     const needle = normalizeForSearch(searchQuery.trim());
-    const list = OILS.filter((oil) => {
-      if (activeCategory !== 'all' && oil.category !== activeCategory) return false;
+    const list = CATALOG.filter((product) => {
+      if (activeCollection !== 'all' && product.collection !== activeCollection) return false;
+      if (activeUseArea !== 'all' && !(product.useAreas || []).includes(activeUseArea)) return false;
+      if (filterMode === 'bestSeller' && !product.isBestSeller) return false;
+      if (filterMode === 'new' && !product.isNew) return false;
+      if (activeCollection === 'oils' && activeCategory !== 'all') {
+        if (!isOilProduct(product) || product.category !== activeCategory) return false;
+      }
       if (!needle) return true;
-      const haystack = normalizeForSearch(
-        [
-          oil.name[lang],
-          oil.name.en,
-          oil.inci,
-          oil.plantPart,
-          oil.region,
-          oil.subtitle[lang],
-          oil.description[lang],
-          t.formulationLabels[oil.formulationType],
-          ...oil.keywords,
-        ].join(' ')
-      );
-      return haystack.includes(needle);
+      const fields = [
+        product.name[lang],
+        product.name.en,
+        product.region,
+        product.subtitle[lang],
+        product.description[lang],
+        ct.collections[product.collection || 'oils'],
+        ...product.keywords,
+      ];
+      if (isOilProduct(product)) {
+        fields.push(product.inci, product.plantPart, t.formulationLabels[product.formulationType]);
+      }
+      return normalizeForSearch(fields.join(' ')).includes(needle);
     });
 
     const sorted = [...list];
@@ -344,9 +479,9 @@ export default function App() {
     else if (sortBy === 'name') sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
     else sorted.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
     return sorted;
-  }, [activeCategory, searchQuery, sortBy, lang, t.formulationLabels]);
+  }, [activeCollection, activeUseArea, activeCategory, filterMode, searchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
 
-  const savedOils = useMemo(() => OILS.filter((o) => savedIds.includes(o.id)), [savedIds]);
+  const savedOils = useMemo(() => CATALOG.filter((p) => savedIds.includes(p.id)), [savedIds]);
   const bagCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const categories: (OilCategory | 'all')[] = ['all', 'facial', 'hair', 'culinary', 'essential'];
@@ -382,8 +517,12 @@ export default function App() {
           </div>
         )}
 
-        {/* Strict 3-zone editorial Header with independent mobile Menu button */}
-        <header className="sticky top-0 z-30 bg-[#FAF9F7]/95 backdrop-blur-sm border-b border-[#E4E0D8]">
+        {/* Strict 3-zone editorial Header with 5 top-level nav items + Shop mega-menu */}
+        <header
+          ref={headerRef}
+          onMouseLeave={() => setMegaOpen(false)}
+          className="sticky top-0 z-30 bg-[#FAF9F7]/95 backdrop-blur-sm border-b border-[#E4E0D8]"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             {/* Zone 1: Mobile Menu + Brand Wordmark */}
             <div className="flex items-center gap-3 min-w-0 shrink-0">
@@ -410,24 +549,52 @@ export default function App() {
               </a>
             </div>
 
-            {/* Zone 2: Primary Desktop Nav */}
+            {/* Zone 2: Minimal 5-item Primary Desktop Nav */}
             <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
-              <a href="#collection" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
-                {t.nav.collection}
-              </a>
+              <button
+                type="button"
+                aria-expanded={megaOpen}
+                onMouseEnter={() => setMegaOpen(true)}
+                onClick={() => setMegaOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0 cursor-pointer py-2"
+              >
+                <span>{ct.nav.shop}</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${megaOpen ? 'rotate-180' : ''}`} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectCollection('sets')}
+                className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {ct.nav.rituals}
+              </button>
               <a href="#cooperative" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
-                {t.nav.cooperative}
+                {ct.nav.ourAtlas}
               </a>
               <a href="#atelier" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
-                {t.nav.atelier}
+                {ct.nav.journal}
               </a>
               <a href="#faq" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
-                {t.nav.faq}
+                {ct.nav.faq}
               </a>
             </nav>
 
             {/* Zone 3: Utility Controls */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+                  window.setTimeout(() => {
+                    document.getElementById('catalog-search-input')?.focus();
+                  }, 320);
+                }}
+                aria-label={ct.nav.searchPlaceholder}
+                className="p-2 text-[#181816] hover:bg-[#EFECE6] cursor-pointer hidden sm:inline-flex"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+
               <label className="hidden sm:flex items-center gap-1 border border-[#D7D2C7] bg-white px-2 py-1 text-xs">
                 <Globe className="w-3.5 h-3.5 text-[#6B675E]" aria-hidden="true" />
                 <span className="sr-only">{t.common.language}</span>
@@ -459,16 +626,6 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setAdvisorOpen(true)}
-                aria-label={t.nav.advisor}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs border border-[#D7D2C7] bg-white hover:border-[#181816] whitespace-nowrap cursor-pointer"
-              >
-                <MessageSquareText className="w-3.5 h-3.5 text-[#4F533A]" />
-                <span className="hidden xl:inline">{t.nav.advisor}</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setSavedOpen(true)}
                 aria-label={`${t.nav.saved} (${savedIds.length})`}
                 className="relative p-2 text-[#181816] hover:bg-[#EFECE6] cursor-pointer"
@@ -493,6 +650,20 @@ export default function App() {
               </button>
             </div>
           </div>
+
+          <ShopMegaMenu
+            open={megaOpen}
+            lang={lang}
+            currency={currency}
+            onClose={() => setMegaOpen(false)}
+            onSelectCollection={(col) => handleSelectCollection(col)}
+            onSelectUseArea={(area) => handleSelectUseArea(area)}
+            onSelectFilterMode={handleSelectFilterMode}
+            onOpenProduct={(id) => {
+              const found = CATALOG_BY_ID[id];
+              if (found) handleOpenProduct(found);
+            }}
+          />
         </header>
 
         <main id="main-content">
@@ -581,7 +752,73 @@ export default function App() {
             </div>
           </section>
 
-          {/* 24-Oil Collection */}
+          {/* NEW Section 2: Shop by ritual (4 clickable image tiles) */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-[#E4E0D8]">
+            <div className="mb-8">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[#4F533A] font-medium">
+                {ct.ritualTiles.kicker}
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#181816] mt-1">
+                {ct.ritualTiles.heading}
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {[
+                {
+                  key: 'face',
+                  title: ct.ritualTiles.faceTitle,
+                  sub: ct.ritualTiles.faceSub,
+                  img: SKU_BOTTLE_IMAGES['face-ritual-set'],
+                  onClick: () => handleSelectUseArea('face'),
+                },
+                {
+                  key: 'hair',
+                  title: ct.ritualTiles.hairTitle,
+                  sub: ct.ritualTiles.hairSub,
+                  img: SKU_BOTTLE_IMAGES['hair-ritual-set'],
+                  onClick: () => handleSelectUseArea('hair'),
+                },
+                {
+                  key: 'hammam',
+                  title: ct.ritualTiles.hammamTitle,
+                  sub: ct.ritualTiles.hammamSub,
+                  img: SKU_BOTTLE_IMAGES['hammam-ritual-box'],
+                  onClick: () => handleSelectCollection('hammam'),
+                },
+                {
+                  key: 'gifts',
+                  title: ct.ritualTiles.giftsTitle,
+                  sub: ct.ritualTiles.giftsSub,
+                  img: SKU_BOTTLE_IMAGES['gift-box'],
+                  onClick: () => handleSelectCollection('sets'),
+                },
+              ].map((tile) => (
+                <button
+                  key={tile.key}
+                  type="button"
+                  onClick={tile.onClick}
+                  className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors overflow-hidden cursor-pointer flex flex-col"
+                >
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#EFECE6]">
+                    <img
+                      src={tile.img}
+                      alt={tile.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="p-3.5 sm:p-4 space-y-1">
+                    <h3 className="font-display text-lg sm:text-xl font-medium text-[#181816] group-hover:text-[#4F533A] transition-colors">
+                      {tile.title}
+                    </h3>
+                    <p className="text-xs text-[#5C584F] line-clamp-1">{tile.sub}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* The Collection (all 5 active collections, config-driven) */}
           <section id="collection" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-[#E4E0D8]">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6">
               <div>
@@ -589,47 +826,65 @@ export default function App() {
                   {t.catalog.kicker}
                 </p>
                 <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181816] mt-1">
-                  {t.catalog.heading}
+                  {ct.catalogUi.heading}
                 </h2>
-                <p className="text-sm text-[#5C584F] mt-2 max-w-2xl">{t.catalog.subheading}</p>
+                <p className="text-sm text-[#5C584F] mt-2 max-w-2xl">{ct.catalogUi.subheading}</p>
               </div>
               {currency !== 'EUR' && (
                 <p className="text-[11px] text-[#6B675E]">{t.common.estimatedCurrencyNote}</p>
               )}
             </div>
 
-            {/* Category Tabs + Search + Sort */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#E4E0D8]">
-              <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
+            {/* Row 0: Need Segmented Control + Search/Filter bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
+              <div
+                role="group"
+                aria-label={ct.useAreas.label}
+                className="inline-flex items-center border border-[#D7D2C7] bg-white p-0.5 self-start overflow-x-auto max-w-full"
+              >
+                <span className="hidden sm:inline px-2.5 text-[10px] uppercase tracking-[0.14em] text-[#7D786E] whitespace-nowrap">
+                  {ct.useAreas.label}:
+                </span>
+                {(['all', ...activeUseAreas] as (UseArea | 'all')[]).map((area) => (
                   <button
-                    key={cat}
+                    key={area}
                     type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer ${
-                      activeCategory === cat
-                        ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
-                        : 'bg-white text-[#4A463E] border-[#D7D2C7] hover:border-[#181816]'
+                    onClick={() => handleSelectUseArea(area, false)}
+                    className={`px-3 py-1.5 text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                      activeUseArea === area
+                        ? 'bg-[#181816] text-[#FAF9F7]'
+                        : 'text-[#4A463E] hover:text-[#181816]'
                     }`}
                   >
-                    {t.catalog.categories[cat]}
+                    {ct.useAreas[area]}
                   </button>
                 ))}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2.5">
-                <div className="relative">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1 sm:flex-initial">
                   <Search className="w-4 h-4 text-[#7D786E] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
+                    id="catalog-search-input"
                     type="search"
                     value={searchQuery}
                     onChange={(e) => handleSearchChange(e.target.value)}
-                    placeholder={t.catalog.searchPlaceholder}
-                    aria-label={t.catalog.searchPlaceholder}
+                    placeholder={ct.nav.searchPlaceholder}
+                    aria-label={ct.nav.searchPlaceholder}
                     className="w-full sm:w-64 ps-9 pe-3 py-2 bg-white border border-[#D7D2C7] text-xs outline-none focus:border-[#181816]"
                   />
                 </div>
-                <label className="flex items-center gap-2 border border-[#D7D2C7] bg-white px-3 py-2 text-xs">
+                {/* Mobile-only Filter & sort button */}
+                <button
+                  type="button"
+                  onClick={() => setFilterSheetOpen(true)}
+                  className="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-[#D7D2C7] bg-white text-xs text-[#181816] whitespace-nowrap cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>{ct.catalogUi.filterAndSort}</span>
+                </button>
+                {/* Desktop sort */}
+                <label className="hidden sm:flex items-center gap-2 border border-[#D7D2C7] bg-white px-3 py-2 text-xs">
                   <span className="text-[#6B675E] whitespace-nowrap">{t.catalog.sortLabel}</span>
                   <select
                     value={sortBy}
@@ -645,19 +900,100 @@ export default function App() {
               </div>
             </div>
 
-            <div className="py-4 text-xs text-[#6B675E] font-mono tabular-nums">
-              {t.catalog.showingCount
-                .replace('{shown}', String(filteredOils.length))
-                .replace('{total}', String(OILS.length))}
+            {/* Row 1: Sticky horizontally scrollable collection chips */}
+            <div className="sticky top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-[#FAF9F7]/95 backdrop-blur-xs border-b border-[#E4E0D8]">
+              <div className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <button
+                  type="button"
+                  onClick={() => handleSelectCollection('all', false)}
+                  className={`snap-start shrink-0 px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                    activeCollection === 'all' && filterMode === 'all'
+                      ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
+                      : 'bg-white text-[#4A463E] border-[#D7D2C7] hover:border-[#181816]'
+                  }`}
+                >
+                  {ct.collections.all}
+                </button>
+                {activeCollections.map((col) => (
+                  <button
+                    key={col.id}
+                    type="button"
+                    onClick={() => handleSelectCollection(col.id, false)}
+                    className={`snap-start shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                      activeCollection === col.id
+                        ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
+                        : 'bg-white text-[#4A463E] border-[#D7D2C7] hover:border-[#181816]'
+                    }`}
+                  >
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: activeCollection === col.id ? '#FAF9F7' : col.accentColor }}
+                      aria-hidden="true"
+                    />
+                    <span>{ct.collections[col.id]}</span>
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {filteredOils.length === 0 ? (
+            {/* Row 2: Oils sub-filters (desktop only — on mobile inside Filter & sort sheet) */}
+            {activeCollection === 'oils' && (
+              <div className="hidden sm:flex flex-wrap items-center gap-2 pt-3">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
+                      activeCategory === cat
+                        ? 'bg-[#4F533A] text-[#FAF9F7] border-[#4F533A]'
+                        : 'bg-white text-[#4A463E] border-[#D7D2C7] hover:border-[#181816]'
+                    }`}
+                  >
+                    {t.catalog.categories[cat]}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B675E]">
+              <span className="font-mono tabular-nums">
+                {ct.catalogUi.resultsCount
+                  .replace('{shown}', String(filteredProducts.length))
+                  .replace('{total}', String(CATALOG.length))}
+              </span>
+              {(activeCollection !== 'all' ||
+                activeUseArea !== 'all' ||
+                activeCategory !== 'all' ||
+                filterMode !== 'all' ||
+                searchQuery.trim() !== '') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveCollection('all');
+                    setActiveUseArea('all');
+                    setActiveCategory('all');
+                    setFilterMode('all');
+                    handleSearchChange('');
+                    syncUrl({ hash: '#collection', q: '' }, false);
+                  }}
+                  className="text-[#4F533A] hover:text-[#181816] underline underline-offset-4 cursor-pointer"
+                >
+                  {t.catalog.clearFilters}
+                </button>
+              )}
+            </div>
+
+            {filteredProducts.length === 0 ? (
               <div className="py-16 text-center bg-white border border-[#E4E0D8]">
                 <p className="text-sm text-[#5C584F]">{t.catalog.noResults}</p>
                 <button
                   type="button"
                   onClick={() => {
+                    setActiveCollection('all');
+                    setActiveUseArea('all');
                     setActiveCategory('all');
+                    setFilterMode('all');
                     handleSearchChange('');
                   }}
                   className="mt-4 px-5 py-2 border border-[#181816] text-xs cursor-pointer"
@@ -666,17 +1002,31 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredOils.map((oil) => {
-                  const firstAvailable = oil.variants.find((v) => v.inStock);
-                  const minPrice = getStartingPriceEur(oil);
-                  const saved = savedIds.includes(oil.id);
-                  const href = `/?lang=${lang}&oil=${encodeURIComponent(oil.slug)}`;
-                  const isAdded = addedCardId === oil.id;
+              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+                {filteredProducts.map((product) => {
+                  const firstAvailable = product.variants.find((v) => v.inStock);
+                  const minPrice = getStartingPriceEur(product);
+                  const saved = savedIds.includes(product.id);
+                  const href = `?lang=${lang}#/product/${encodeURIComponent(product.slug)}`;
+                  const isAdded = addedCardId === product.id;
+                  const meta = getCollectionMeta(product.collection);
+                  const setSavings = isSetProduct(product) ? getSetSavingsEur(product) : 0;
+                  // Maximum 1 badge per card: priority Set savings -> New -> Best seller
+                  const badgeLabel =
+                    setSavings > 0
+                      ? ct.catalogUi.badgeSave.replace(
+                          '{amount}',
+                          formatPrice(setSavings, currency, lang)
+                        )
+                      : product.isNew
+                        ? ct.catalogUi.badgeNew
+                        : product.isBestSeller
+                          ? ct.catalogUi.badgeBestSeller
+                          : null;
 
                   return (
                     <article
-                      key={oil.id}
+                      key={product.id}
                       className="group bg-white border border-[#E4E0D8] flex flex-col justify-between transition-colors hover:border-[#B9B2A3]"
                     >
                       <div>
@@ -684,51 +1034,77 @@ export default function App() {
                           href={href}
                           onClick={(e) => {
                             e.preventDefault();
-                            handleOpenOil(oil);
+                            handleOpenProduct(product);
                           }}
-                          className="block"
+                          className="relative block"
                         >
-                          <OilImageFrame oil={oil} alt={oil.name[lang]} lang={lang} aspectClass="aspect-[4/3]" />
+                          <OilImageFrame
+                            oil={product}
+                            alt={product.name[lang]}
+                            lang={lang}
+                            aspectClass="aspect-[4/5]"
+                            showIndex={false}
+                          />
+                          {badgeLabel && (
+                            <span
+                              className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[10px] font-medium tracking-wide border ${
+                                setSavings > 0
+                                  ? 'bg-[#4F533A] text-[#FAF9F7] border-[#4F533A]'
+                                  : 'bg-[#FAF9F7]/94 text-[#181816] border-[#DFDBD2]'
+                              }`}
+                            >
+                              {badgeLabel}
+                            </span>
+                          )}
                         </a>
 
-                        <div className="p-4 space-y-2">
+                        <div className="p-3 sm:p-4 space-y-1.5">
                           <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.12em] text-[#6B675E]">
-                            <span>{t.formulationLabels[oil.formulationType]}</span>
+                            <span className="inline-flex items-center gap-1.5 truncate">
+                              <span
+                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                style={{ backgroundColor: meta.accentColor }}
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">
+                                {isOilProduct(product)
+                                  ? t.formulationLabels[product.formulationType]
+                                  : ct.collections[product.collection || 'oils']}
+                              </span>
+                            </span>
                             <button
                               type="button"
-                              onClick={() => toggleSave(oil.id)}
-                              aria-label={`${saved ? t.catalog.saved : t.catalog.save}: ${oil.name[lang]}`}
-                              className="p-1 -m-1 text-[#7D786E] hover:text-[#4F533A] cursor-pointer"
+                              onClick={() => toggleSave(product.id)}
+                              aria-label={`${saved ? t.catalog.saved : t.catalog.save}: ${product.name[lang]}`}
+                              className="p-1 -m-1 text-[#7D786E] hover:text-[#4F533A] cursor-pointer shrink-0"
                             >
                               <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-[#4F533A] text-[#4F533A]' : ''}`} />
                             </button>
                           </div>
 
-                          <h3 className="font-display text-xl font-medium text-[#181816] leading-snug">
+                          <h3 className="font-display text-lg sm:text-xl font-medium text-[#181816] leading-snug">
                             <a
                               href={href}
                               onClick={(e) => {
                                 e.preventDefault();
-                                handleOpenOil(oil);
+                                handleOpenProduct(product);
                               }}
                               className="hover:text-[#4F533A] transition-colors"
                             >
-                              {oil.name[lang]}
+                              {product.name[lang]}
                             </a>
                           </h3>
 
-                          <p className="font-mono text-[11px] text-[#7D786E] truncate">
-                            <bdi dir="ltr">{oil.inci}</bdi>
-                          </p>
-                          <p className="text-xs text-[#5C584F] line-clamp-2 leading-relaxed">
-                            {oil.subtitle[lang]}
+                          <p className="text-xs text-[#5C584F] line-clamp-1 leading-relaxed">
+                            {product.subtitle[lang]}
                           </p>
                         </div>
                       </div>
 
-                      <div className="px-4 pb-4 pt-3 border-t border-[#F0ECE4] flex items-center justify-between gap-2">
+                      <div className="px-3 pb-3 sm:px-4 sm:pb-4 pt-3 border-t border-[#F0ECE4] flex items-center justify-between gap-2">
                         <div>
-                          <div className="font-mono text-sm font-medium text-[#181816] tabular-nums">
+                          <div className="font-mono text-xs sm:text-sm font-medium text-[#181816] tabular-nums">
+                            <span className="text-[10px] font-sans text-[#6B675E] me-1">{ct.catalogUi.fromPrice}</span>
                             <bdi dir="ltr">{formatPrice(minPrice, currency, lang)}</bdi>
                           </div>
                           <div className={`text-[10px] ${firstAvailable ? 'text-[#4F533A]' : 'text-[#9A3A3A]'}`}>
@@ -736,30 +1112,18 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
-                          <a
-                            href={href}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handleOpenOil(oil);
-                            }}
-                            className="px-2.5 py-2 text-[11px] border border-[#D7D2C7] text-[#181816] hover:border-[#181816]"
-                          >
-                            {t.catalog.viewDetails}
-                          </a>
-                          <button
-                            type="button"
-                            disabled={!firstAvailable}
-                            onClick={() =>
-                              firstAvailable &&
-                              addToCart(oil, firstAvailable.size, firstAvailable.priceEur, false)
-                            }
-                            className="px-3 py-2 text-[11px] bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] disabled:bg-[#B8B3A7] disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer"
-                          >
-                            {isAdded ? <Check className="w-3 h-3" /> : null}
-                            <span>{isAdded ? t.catalog.added : t.catalog.quickAdd}</span>
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          disabled={!firstAvailable}
+                          onClick={() =>
+                            firstAvailable &&
+                            addToCart(product, firstAvailable.size, firstAvailable.priceEur, false)
+                          }
+                          className="px-2.5 sm:px-3 py-2 text-[11px] bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] disabled:bg-[#B8B3A7] disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer shrink-0"
+                        >
+                          {isAdded ? <Check className="w-3 h-3" /> : null}
+                          <span>{isAdded ? t.catalog.added : t.catalog.quickAdd}</span>
+                        </button>
                       </div>
                     </article>
                   );
@@ -768,7 +1132,71 @@ export default function App() {
             )}
           </section>
 
-          {/* Origins & Standards (Honest Framing) */}
+          {/* NEW Section 4: The Hammam Ritual (4-step editorial band) */}
+          <section className="w-full bg-[#F2EFE8] border-t border-[#E4E0D8]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div className="max-w-2xl">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-[#4F533A] font-medium">
+                    {ct.hammamBand.kicker}
+                  </p>
+                  <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181816] mt-2">
+                    {ct.hammamBand.heading}
+                  </h2>
+                  <p className="text-sm text-[#5C584F] mt-2.5 leading-relaxed">
+                    {ct.hammamBand.intro}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const box = CATALOG_BY_ID['hammam-ritual-box'];
+                    if (box) handleOpenProduct(box);
+                  }}
+                  className="self-start md:self-auto shrink-0 px-6 py-3 bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer"
+                >
+                  {ct.hammamBand.cta}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                {ct.hammamBand.steps.map((step) => {
+                  const target = CATALOG_BY_ID[step.productId];
+                  const thumb = SKU_BOTTLE_IMAGES[step.productId];
+                  return (
+                    <button
+                      key={step.number}
+                      type="button"
+                      onClick={() => target && handleOpenProduct(target)}
+                      className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors flex flex-col cursor-pointer"
+                    >
+                      <div className="aspect-[4/5] w-full overflow-hidden bg-[#EFECE6] relative">
+                        {thumb && (
+                          <img
+                            src={thumb}
+                            alt={step.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+                          />
+                        )}
+                        <span className="absolute top-2.5 start-2.5 px-2 py-0.5 bg-[#FAF9F7]/94 border border-[#DFDBD2] font-mono text-[11px] tabular-nums text-[#181816]">
+                          {step.number}
+                        </span>
+                      </div>
+                      <div className="p-3.5 sm:p-4 space-y-1 flex-1">
+                        <h3 className="font-display text-lg sm:text-xl font-medium text-[#181816] group-hover:text-[#4F533A] transition-colors">
+                          {step.title}
+                        </h3>
+                        <p className="text-xs text-[#5C584F] leading-relaxed">{step.text}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* Origins & Standards (Honest Framing) — extended with Our Atlas 3 landscapes */}
           <section id="cooperative" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-[#E4E0D8]">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-5 space-y-4">
@@ -826,6 +1254,58 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {/* Our Atlas: 3 Documentary Origin Cards */}
+            <div className="mt-16 pt-12 border-t border-[#E4E0D8]">
+              <div className="mb-8 max-w-2xl">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#4F533A] font-medium">
+                  {ct.ourAtlas.kicker}
+                </p>
+                <h3 className="font-display text-3xl sm:text-4xl font-medium text-[#181816] mt-1">
+                  {ct.ourAtlas.heading}
+                </h3>
+                <p className="text-sm text-[#5C584F] mt-2 leading-relaxed">
+                  {ct.ourAtlas.subheading}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {ct.ourAtlas.origins.map((origin, idx) => {
+                  const img =
+                    idx === 0
+                      ? ORIGIN_IMAGES.dades
+                      : idx === 1
+                        ? ORIGIN_IMAGES.moulouya
+                        : ORIGIN_IMAGES.argan;
+                  const target = CATALOG_BY_ID[origin.productId];
+                  return (
+                    <button
+                      key={origin.productId}
+                      type="button"
+                      onClick={() => target && handleOpenProduct(target)}
+                      className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors overflow-hidden flex flex-col cursor-pointer"
+                    >
+                      <div className="aspect-[3/2] w-full overflow-hidden bg-[#EFECE6]">
+                        <img
+                          src={img}
+                          alt={origin.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="p-4 sm:p-5 space-y-1.5 flex-1">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#82673C]">
+                          {origin.region}
+                        </p>
+                        <h4 className="font-display text-xl text-[#181816] group-hover:text-[#4F533A] transition-colors">
+                          {origin.title}
+                        </h4>
+                        <p className="text-xs text-[#5C584F] leading-relaxed">{origin.note}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </section>
 
           {/* Optional Lazy-Loaded Atelier */}
@@ -857,10 +1337,17 @@ export default function App() {
                 {t.faq.heading}
               </h2>
               <p className="text-sm text-[#5C584F] mt-2">{t.faq.subtitle}</p>
+              <button
+                type="button"
+                onClick={() => setAdvisorOpen(true)}
+                className="mt-4 inline-flex items-center px-4 py-2 text-xs border border-[#181816] bg-white text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
+              >
+                {t.nav.advisor}
+              </button>
             </div>
 
             <div className="divide-y divide-[#E4E0D8] border-y border-[#E4E0D8]">
-              {t.faq.items.map((item, idx) => {
+              {[...t.faq.items, ...ct.extraFaq].map((item, idx) => {
                 const open = openFaqIdx === idx;
                 return (
                   <div key={idx} className="bg-white">
@@ -903,12 +1390,25 @@ export default function App() {
 
               <div>
                 <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#C9B382] mb-3">
-                  {t.footer.colExplore}
+                  {ct.footerShopHeading}
                 </h3>
                 <ul className="space-y-2 text-xs text-[#D6D2C8]">
-                  <li><a href="#collection" className="hover:text-white">{t.nav.collection}</a></li>
-                  <li><a href="#cooperative" className="hover:text-white">{t.nav.cooperative}</a></li>
-                  <li><a href="#atelier" className="hover:text-white">{t.nav.atelier}</a></li>
+                  {activeCollections.map((col) => (
+                    <li key={col.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectCollection(col.id)}
+                        className="hover:text-white cursor-pointer"
+                      >
+                        {ct.collections[col.id]}
+                      </button>
+                    </li>
+                  ))}
+                  <li>
+                    <button type="button" onClick={() => setAdvisorOpen(true)} className="hover:text-white cursor-pointer">
+                      {t.nav.advisor}
+                    </button>
+                  </li>
                   <li>
                     <button type="button" onClick={() => setWholesaleOpen(true)} className="hover:text-white cursor-pointer">
                       {t.footer.wholesaleLink}
@@ -963,13 +1463,14 @@ export default function App() {
 
       {/* Accessible Dialogs & Drawers rendered outside inert #app-main-shell */}
       <ProductDetailModal
-        oil={selectedOil}
+        product={selectedOil}
         lang={lang}
         currency={currency}
         isSaved={selectedOil ? savedIds.includes(selectedOil.id) : false}
         onToggleSave={toggleSave}
         onClose={handleCloseOil}
         onAddToCart={addToCart}
+        onOpenProduct={handleOpenProduct}
       />
 
       <CartDrawer
@@ -981,16 +1482,18 @@ export default function App() {
         onUpdateQty={updateCartQty}
         onRemoveItem={removeCartItem}
         onClearCart={() => setCart([])}
+        onAddToCart={addToCart}
+        onOpenProduct={handleOpenProduct}
       />
 
       <SavedDrawer
         open={savedOpen}
         onClose={() => setSavedOpen(false)}
-        savedOils={savedOils}
+        savedItems={savedOils}
         lang={lang}
         currency={currency}
         onRemove={toggleSave}
-        onOpenOil={handleOpenOil}
+        onOpenProduct={(p) => handleOpenProduct(p)}
       />
 
       <MobileMenuDrawer
@@ -999,6 +1502,10 @@ export default function App() {
         lang={lang}
         currency={currency}
         savedCount={savedIds.length}
+        searchQuery={searchQuery}
+        onSearchChange={handleSearchChange}
+        onSelectCollection={(col) => handleSelectCollection(col)}
+        onSelectUseArea={(area) => handleSelectUseArea(area)}
         onChangeLang={handleChangeLang}
         onChangeCurrency={setCurrency}
         onOpenSaved={() => setSavedOpen(true)}
@@ -1007,9 +1514,85 @@ export default function App() {
         onOpenPolicy={(id) => setActivePolicy(id)}
       />
 
+      {/* Mobile Filter & Sort Sheet */}
+      <AccessibleDialog
+        open={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        variant="drawer-end"
+        maxWidthClass="max-w-xs"
+        ariaLabel={ct.catalogUi.filterAndSort}
+      >
+        <div className="px-5 py-4 bg-white border-b border-[#E4E0D8] flex items-center justify-between">
+          <h2 className="font-display text-2xl text-[#181816]">{ct.catalogUi.filterAndSort}</h2>
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(false)}
+            aria-label={t.common.close}
+            className="p-2 text-[#5C584F] hover:text-[#181816] cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+          <div className="space-y-2">
+            <label htmlFor="mobile-sort" className="text-[11px] uppercase tracking-[0.14em] text-[#6B675E] block">
+              {t.catalog.sortLabel}
+            </label>
+            <select
+              id="mobile-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-xs outline-none"
+            >
+              <option value="featured">{t.catalog.sortFeatured}</option>
+              <option value="priceAsc">{t.catalog.sortPriceAsc}</option>
+              <option value="priceDesc">{t.catalog.sortPriceDesc}</option>
+              <option value="name">{t.catalog.sortName}</option>
+            </select>
+          </div>
+          {activeCollection === 'oils' && (
+            <div className="space-y-2">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#6B675E]">
+                {ct.collections.oils}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {categories.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setActiveCategory(cat)}
+                    className={`px-3 py-2 text-xs border cursor-pointer ${
+                      activeCategory === cat
+                        ? 'bg-[#4F533A] text-[#FAF9F7] border-[#4F533A]'
+                        : 'bg-white text-[#4A463E] border-[#D7D2C7]'
+                    }`}
+                  >
+                    {t.catalog.categories[cat]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="p-5 bg-white border-t border-[#E4E0D8]">
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(false)}
+            className="w-full py-3 bg-[#181816] text-[#FAF9F7] text-xs uppercase tracking-[0.14em] cursor-pointer"
+          >
+            {ct.catalogUi.applyFilters} ({filteredProducts.length})
+          </button>
+        </div>
+      </AccessibleDialog>
+
       <Suspense fallback={null}>
         {advisorOpen && (
-          <AdvisorDrawer open={advisorOpen} onClose={() => setAdvisorOpen(false)} lang={lang} />
+          <AdvisorDrawer
+            open={advisorOpen}
+            onClose={() => setAdvisorOpen(false)}
+            lang={lang}
+            onOpenProduct={handleOpenProduct}
+          />
         )}
         {wholesaleOpen && (
           <WholesaleModal

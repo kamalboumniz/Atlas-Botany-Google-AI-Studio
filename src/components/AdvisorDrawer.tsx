@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Loader2, Send, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
+import { CATALOG } from '../data/catalog';
 import { TRANSLATIONS } from '../data/translations';
-import type { Language } from '../types';
+import type { CatalogProduct, Language } from '../types';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -13,14 +14,30 @@ interface AdvisorDrawerProps {
   open: boolean;
   onClose: () => void;
   lang: Language;
+  onOpenProduct?: (product: CatalogProduct) => void;
 }
 
-export function AdvisorDrawer({ open, onClose, lang }: AdvisorDrawerProps) {
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDrawerProps) {
   const t = TRANSLATIONS[lang];
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Build lookup of localized and English product names (longest first for clean matching)
+  const productMatchers = useMemo(() => {
+    const entries: { label: string; product: CatalogProduct }[] = [];
+    for (const p of CATALOG) {
+      const localName = p.name[lang];
+      if (localName && localName.length >= 4) entries.push({ label: localName, product: p });
+      if (lang !== 'en' && p.name.en.length >= 4) entries.push({ label: p.name.en, product: p });
+    }
+    return entries.sort((a, b) => b.label.length - a.label.length);
+  }, [lang]);
 
   const ask = async (prompt: string) => {
     const clean = prompt.trim();
@@ -49,6 +66,32 @@ export function AdvisorDrawer({ open, onClose, lang }: AdvisorDrawerProps) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const renderLinkedAnswer = (text: string) => {
+    if (!onOpenProduct || productMatchers.length === 0) return text;
+    const regex = new RegExp(
+      `(${productMatchers.map((m) => escapeRegExp(m.label)).join('|')})`,
+      'gi'
+    );
+    const parts = text.split(regex);
+    return parts.map((part, idx) => {
+      const found = productMatchers.find((m) => m.label.toLowerCase() === part.toLowerCase());
+      if (!found) return <React.Fragment key={idx}>{part}</React.Fragment>;
+      return (
+        <button
+          key={idx}
+          type="button"
+          onClick={() => {
+            onClose();
+            onOpenProduct(found.product);
+          }}
+          className="text-[#4F533A] font-medium underline underline-offset-2 hover:text-[#181816] cursor-pointer"
+        >
+          {part}
+        </button>
+      );
+    });
   };
 
   return (
@@ -105,7 +148,7 @@ export function AdvisorDrawer({ open, onClose, lang }: AdvisorDrawerProps) {
                 : 'bg-white text-[#181816] border border-[#E4E0D8] me-4'
             }`}
           >
-            {m.text}
+            {m.role === 'assistant' ? renderLinkedAnswer(m.text) : m.text}
           </div>
         ))}
 

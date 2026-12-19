@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  BadgeCheck,
   Check,
   Code2,
   Heart,
   Loader2,
+  Minus,
+  Plus,
   ShoppingBag,
   Square,
   Volume2,
@@ -13,38 +16,64 @@ import {
 import { AccessibleDialog } from './AccessibleDialog';
 import { OilImageFrame } from './BotanicalVisual';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from '../data/translations';
-import type { Currency, Language, OilProduct } from '../types';
+import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
+import {
+  CATALOG_BY_ID,
+  getCollectionMeta,
+  getCrossSellProducts,
+  getSetSavingsEur,
+  getSetValueEur,
+  getStartingPriceEur,
+  isOilProduct,
+  isSetProduct,
+} from '../data/catalog';
+import type { CatalogProduct, Currency, Language } from '../types';
+
+type DetailTab = 'description' | 'ritual' | 'origin' | 'safety';
 
 interface ProductDetailModalProps {
-  oil: OilProduct | null;
+  product: CatalogProduct | null;
   lang: Language;
   currency: Currency;
   isSaved: boolean;
-  onToggleSave: (oilId: string) => void;
+  onToggleSave: (productId: string) => void;
   onClose: () => void;
-  onAddToCart: (oil: OilProduct, size: string, priceEur: number, openBag?: boolean) => void;
+  onAddToCart: (
+    product: CatalogProduct,
+    size: string,
+    priceEur: number,
+    openBag?: boolean,
+    quantity?: number
+  ) => void;
+  onOpenProduct?: (product: CatalogProduct) => void;
 }
 
 export function ProductDetailModal({
-  oil,
+  product,
   lang,
   currency,
   isSaved,
   onToggleSave,
   onClose,
   onAddToCart,
+  onOpenProduct,
 }: ProductDetailModalProps) {
   const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
   const [selectedSize, setSelectedSize] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [activeTab, setActiveTab] = useState<DetailTab>('description');
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [voiceState, setVoiceState] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [voiceError, setVoiceError] = useState('');
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (oil) {
-      const firstAvailable = oil.variants.find((v) => v.inStock) || oil.variants[0];
+    if (product) {
+      const firstAvailable = product.variants.find((v) => v.inStock) || product.variants[0];
       setSelectedSize(firstAvailable.size);
+      setQuantity(1);
+      setActiveTab('description');
       setAddedFeedback(false);
       setVoiceError('');
       setVoiceState('idle');
@@ -55,7 +84,7 @@ export function ProductDetailModal({
         if (audioEl.src.startsWith('blob:')) URL.revokeObjectURL(audioEl.src);
       }
     };
-  }, [oil?.id]);
+  }, [product?.id]);
 
   const stopVoice = () => {
     if (audioEl) {
@@ -66,10 +95,22 @@ export function ProductDetailModal({
     setVoiceState('idle');
   };
 
-  if (!oil) return null;
+  if (!product) return null;
 
-  const activeVariant = oil.variants.find((v) => v.size === selectedSize) || oil.variants[0];
+  const isOil = isOilProduct(product);
+  const isSet = isSetProduct(product);
+  const collectionMeta = getCollectionMeta(product.collection);
+  const activeVariant = product.variants.find((v) => v.size === selectedSize) || product.variants[0];
   const isAvailable = activeVariant.inStock;
+  const setValueEur = isSet ? getSetValueEur(product) : 0;
+  const setSavingsEur = isSet ? getSetSavingsEur(product) : 0;
+  const crossSell = getCrossSellProducts(product, 3);
+  const hasInci = 'inci' in product && Boolean(product.inci);
+  const hasMaterial = 'material' in product && Boolean(product.material?.[lang]);
+  const hasCare = 'careInstructions' in product && Boolean(product.careInstructions?.[lang]);
+  const isNotForConsumption = 'notForConsumption' in product && product.notForConsumption === true;
+  const shelfLifeMonths = 'shelfLifeMonths' in product ? product.shelfLifeMonths : undefined;
+  const kindLabel = product.kind ? ct.productKinds[product.kind] : ct.collections[product.collection || 'oils'];
 
   const handlePlayVoice = async () => {
     if (voiceState === 'playing') {
@@ -80,7 +121,8 @@ export function ProductDetailModal({
     setVoiceError('');
     try {
       const bcp47 = LANGUAGES.find((l) => l.code === lang)?.bcp47 || 'en-US';
-      const narration = `${oil.name[lang]}. ${oil.inci}. ${oil.description[lang]} ${oil.safetyNote[lang]}`;
+      const inciPart = 'inci' in product && product.inci ? `${product.inci}. ` : '';
+      const narration = `${product.name[lang]}. ${inciPart}${product.description[lang]} ${product.safetyNote[lang]}`;
       const res = await fetch('/api/media/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -113,16 +155,30 @@ export function ProductDetailModal({
 
   const handleAdd = (openBag = false) => {
     if (!isAvailable) return;
-    onAddToCart(oil, activeVariant.size, activeVariant.priceEur, openBag);
+    onAddToCart(product, activeVariant.size, activeVariant.priceEur, openBag, quantity);
     if (!openBag) {
       setAddedFeedback(true);
       window.setTimeout(() => setAddedFeedback(false), 1600);
     }
   };
 
+  const handleSelectRelated = (item: CatalogProduct) => {
+    stopVoice();
+    if (onOpenProduct) {
+      onOpenProduct(item);
+    }
+  };
+
+  const tabs: { id: DetailTab; label: string }[] = [
+    { id: 'description', label: ct.catalogUi.tabs.description },
+    { id: 'ritual', label: ct.catalogUi.tabs.ritual },
+    { id: 'origin', label: ct.catalogUi.tabs.origin },
+    { id: 'safety', label: ct.catalogUi.tabs.safety },
+  ];
+
   return (
     <AccessibleDialog
-      open={Boolean(oil)}
+      open={Boolean(product)}
       onClose={() => {
         stopVoice();
         onClose();
@@ -130,274 +186,611 @@ export function ProductDetailModal({
       maxWidthClass="max-w-5xl"
       ariaLabelledBy="product-modal-title"
     >
-      <button
-        type="button"
-        onClick={() => {
-          stopVoice();
-          onClose();
-        }}
-        aria-label={t.common.close}
-        className="sticky top-3 float-end me-3 mt-3 z-20 p-2 bg-[#FAF9F7]/95 border border-[#E4E0D8] text-[#181816] hover:bg-white transition-colors cursor-pointer"
-      >
-        <X className="w-4 h-4" />
-      </button>
+      <div className="relative bg-[#FAF9F7]">
+        <button
+          type="button"
+          onClick={() => {
+            stopVoice();
+            onClose();
+          }}
+          aria-label={t.common.close}
+          className="sticky top-3 float-end me-3 mt-3 z-30 p-2 bg-[#FAF9F7]/95 border border-[#E4E0D8] text-[#181816] hover:bg-white transition-colors cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 clear-both -mt-10 lg:mt-0">
-        {/* Visual column */}
-        <div className="lg:col-span-5 bg-[#EFECE6] flex flex-col justify-between">
-          <div className="p-6 lg:p-8 flex-1 flex flex-col justify-center">
-            <OilImageFrame
-              oil={oil}
-              alt={oil.name[lang]}
-              lang={lang}
-              aspectClass="aspect-[4/4]"
-              className="border border-[#DFDBD2]"
-            />
-            {oil.photoNote && (
-              <p className="mt-3 text-[11px] leading-relaxed text-[#5C584F] bg-[#FAF9F7] border border-[#E4E0D8] p-2.5">
-                {oil.photoNote[lang]}
-              </p>
-            )}
-            <div className="mt-4 flex items-center justify-between text-xs text-[#6B675E]">
-              <span className="font-mono tabular-nums">
-                <bdi dir="ltr">SKU AB-{oil.number}-{activeVariant.size.replace(/\s+/g, '').toUpperCase()}</bdi>
-              </span>
-              <a
-                href={`/api/products/${encodeURIComponent(oil.slug)}.json?lang=${lang}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[#181816] underline-offset-4 hover:underline"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                {t.product.jsonLdLink}
-              </a>
-            </div>
-          </div>
-
-          <div className="px-6 py-4 border-t border-[#E4E0D8] bg-[#FAF9F7] flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[11px] uppercase tracking-[0.12em] text-[#6B675E]">
-                {t.product.voiceTitle}
-              </div>
-              {voiceError && <p className="text-[11px] text-[#9A3A3A] mt-0.5">{voiceError}</p>}
-            </div>
-            <button
-              type="button"
-              onClick={handlePlayVoice}
-              className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[#181816] bg-white text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
-            >
-              {voiceState === 'loading' ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  {t.product.voiceLoading}
-                </>
-              ) : voiceState === 'playing' ? (
-                <>
-                  <Square className="w-3 h-3 fill-current" />
-                  {t.product.voiceStop}
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-3.5 h-3.5" />
-                  {t.product.voicePlay}
-                </>
+        <div className="grid grid-cols-1 lg:grid-cols-12 clear-both -mt-10 lg:mt-0">
+          {/* Visual column */}
+          <div className="lg:col-span-5 bg-[#EFECE6] flex flex-col justify-between">
+            <div className="p-5 sm:p-6 lg:p-8 flex-1 flex flex-col justify-center">
+              <OilImageFrame
+                oil={product}
+                alt={product.name[lang]}
+                lang={lang}
+                aspectClass="aspect-[4/5]"
+                className="border border-[#DFDBD2]"
+              />
+              {product.photoNote && (
+                <p className="mt-3 text-[11px] leading-relaxed text-[#5C584F] bg-[#FAF9F7] border border-[#E4E0D8] p-2.5">
+                  {product.photoNote[lang]}
+                </p>
               )}
-            </button>
-          </div>
-        </div>
+              <div className="mt-4 flex items-center justify-between text-xs text-[#6B675E]">
+                <span className="font-mono tabular-nums">
+                  <bdi dir="ltr">SKU AB-{product.number}-{activeVariant.size.replace(/\s+/g, '').toUpperCase()}</bdi>
+                </span>
+                <a
+                  href={`/api/products/${encodeURIComponent(product.slug)}.json?lang=${lang}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-[#181816] underline-offset-4 hover:underline"
+                >
+                  <Code2 className="w-3.5 h-3.5" />
+                  {t.product.jsonLdLink}
+                </a>
+              </div>
+            </div>
 
-        {/* Decision-first details column: identity, type, INCI, size, stock, price, safety, delivery BEFORE story */}
-        <div className="lg:col-span-7 p-6 lg:p-10 space-y-5">
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#4F533A]">
-                No. {oil.number} · {t.formulationLabels[oil.formulationType]}
-              </span>
+            <div className="px-5 sm:px-6 py-4 border-t border-[#E4E0D8] bg-[#FAF9F7] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[11px] uppercase tracking-[0.12em] text-[#6B675E]">
+                  {t.product.voiceTitle}
+                </div>
+                {voiceError && <p className="text-[11px] text-[#9A3A3A] mt-0.5">{voiceError}</p>}
+              </div>
               <button
                 type="button"
-                onClick={() => onToggleSave(oil.id)}
-                className="inline-flex items-center gap-1.5 text-xs text-[#5C584F] hover:text-[#181816] cursor-pointer"
+                onClick={handlePlayVoice}
+                className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[#181816] bg-white text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
               >
-                <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#4F533A] text-[#4F533A]' : ''}`} />
-                {isSaved ? t.catalog.saved : t.catalog.save}
+                {voiceState === 'loading' ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    {t.product.voiceLoading}
+                  </>
+                ) : voiceState === 'playing' ? (
+                  <>
+                    <Square className="w-3 h-3 fill-current" />
+                    {t.product.voiceStop}
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5" />
+                    {t.product.voicePlay}
+                  </>
+                )}
               </button>
             </div>
-            <h2
-              id="product-modal-title"
-              className="font-display text-3xl sm:text-4xl font-medium text-[#181816] mt-1 leading-tight"
-            >
-              {oil.name[lang]}
-            </h2>
-            <p className="text-sm text-[#6B675E] mt-1">{oil.subtitle[lang]}</p>
           </div>
 
-          {/* Core technical identity */}
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white border border-[#E4E0D8] p-4">
+          {/* Decision-first details column */}
+          <div className="lg:col-span-7 p-5 sm:p-6 lg:p-10 space-y-5 pb-24 lg:pb-10">
             <div>
-              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.formulation}</dt>
-              <dd className="text-[#181816] font-medium mt-0.5">{t.formulationLabels[oil.formulationType]}</dd>
-            </div>
-            <div>
-              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.inci}</dt>
-              <dd className="font-mono text-[#181816] mt-0.5"><bdi dir="ltr">{oil.inci}</bdi></dd>
-            </div>
-            <div>
-              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.plantPart}</dt>
-              <dd className="text-[#181816] mt-0.5">{oil.plantPart}</dd>
-            </div>
-            <div>
-              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.extraction}</dt>
-              <dd className="text-[#181816] mt-0.5">{t.extractionLabels[oil.extractionKey]}</dd>
-            </div>
-            <div>
-              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.availability}</dt>
-              <dd className={`font-medium mt-0.5 ${isAvailable ? 'text-[#3F5132]' : 'text-[#9A3A3A]'}`}>
-                {isAvailable ? t.catalog.inStock : t.catalog.outOfStock}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.certifications}</dt>
-              <dd className="text-[#5C584F] mt-0.5">
-                {oil.certifications.length > 0 ? oil.certifications.join(' · ') : t.product.certPending}
-              </dd>
-            </div>
-          </dl>
-
-          {oil.verificationNote && (
-            <div className="bg-[#FFF7EA] border border-[#E6CDA4] p-3.5 text-xs text-[#6B4A1E] flex gap-2.5 leading-relaxed">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{oil.verificationNote[lang]}</span>
-            </div>
-          )}
-
-          {/* Size selector & price */}
-          <div className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[11px] uppercase tracking-[0.14em] text-[#6B675E]">
-                {t.product.selectSize}
-              </span>
-              <div className="text-end">
-                <span className="font-mono text-2xl font-medium text-[#181816] tabular-nums">
-                  <bdi dir="ltr">{formatPrice(activeVariant.priceEur, currency, lang)}</bdi>
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#4F533A]">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: collectionMeta.accentColor }}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    No. {product.number} · {isOil ? t.formulationLabels[product.formulationType] : kindLabel}
+                  </span>
                 </span>
+                <button
+                  type="button"
+                  onClick={() => onToggleSave(product.id)}
+                  className="inline-flex items-center gap-1.5 text-xs text-[#5C584F] hover:text-[#181816] cursor-pointer"
+                >
+                  <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#4F533A] text-[#4F533A]' : ''}`} />
+                  {isSaved ? t.catalog.saved : t.catalog.save}
+                </button>
+              </div>
+              <h2
+                id="product-modal-title"
+                className="font-display text-3xl sm:text-4xl font-medium text-[#181816] mt-1 leading-tight"
+              >
+                {product.name[lang]}
+              </h2>
+              <p className="text-sm text-[#6B675E] mt-1">{product.subtitle[lang]}</p>
+
+              {/* PDO badge shown strictly only when pdoVerified === true */}
+              {product.pdoVerified === true && (
+                <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F2F5ED] border border-[#C6D2B5] text-[11px] text-[#3B4C2B]">
+                  <BadgeCheck className="w-3.5 h-3.5" />
+                  <span>{ct.catalogUi.pdoBadge}</span>
+                </div>
+              )}
+              {product.id === 'damask-rose-water' && product.pdoVerified !== true && (
+                <p className="mt-2 text-[11px] text-[#6B4A1E]">{ct.catalogUi.pdoPending}</p>
+              )}
+            </div>
+
+            {/* Price & Set Savings Summary */}
+            <div className="flex flex-wrap items-baseline justify-between gap-3 border-y border-[#E4E0D8] py-3">
+              <div>
+                <div className="font-mono text-2xl font-medium text-[#181816] tabular-nums">
+                  <bdi dir="ltr">{formatPrice(activeVariant.priceEur, currency, lang)}</bdi>
+                </div>
                 {currency !== 'EUR' && (
                   <p className="text-[10px] text-[#7D786E]">{t.common.estimatedCurrencyNote}</p>
                 )}
               </div>
+              <div className="text-end">
+                <span className={`text-xs font-medium ${isAvailable ? 'text-[#3F5132]' : 'text-[#9A3A3A]'}`}>
+                  {isAvailable ? t.catalog.inStock : t.catalog.outOfStock}
+                </span>
+                {isSet && setValueEur > activeVariant.priceEur && (
+                  <div className="font-mono text-[11px] text-[#4F533A] mt-0.5 tabular-nums">
+                    {ct.catalogUi.valueLabel}{' '}
+                    <span className="line-through text-[#7D786E]">
+                      <bdi dir="ltr">{formatPrice(setValueEur, currency, lang)}</bdi>
+                    </span>{' '}
+                    · {ct.catalogUi.saveLabel}{' '}
+                    <bdi dir="ltr">{formatPrice(setSavingsEur, currency, lang)}</bdi>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {oil.variants.map((variant) => {
-                const active = variant.size === activeVariant.size;
+
+            {/* Variant pill selector */}
+            <div className="space-y-2">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#6B675E] block">
+                {t.product.selectSize}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {product.variants.map((variant) => {
+                  const active = variant.size === activeVariant.size;
+                  return (
+                    <button
+                      key={variant.size}
+                      type="button"
+                      onClick={() => setSelectedSize(variant.size)}
+                      aria-pressed={active}
+                      className={`px-4 py-2 text-xs font-mono border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
+                          : 'bg-white text-[#181816] border-[#D7D2C7] hover:border-[#181816]'
+                      } ${!variant.inStock ? 'opacity-60' : ''}`}
+                    >
+                      <bdi dir="ltr">{variant.size}</bdi> ·{' '}
+                      <bdi dir="ltr">{formatPrice(variant.priceEur, currency, lang)}</bdi>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Quantity + Desktop Primary Actions */}
+            <div className="hidden lg:flex items-center gap-2.5 pt-1">
+              <div className="inline-flex items-center border border-[#D7D2C7] bg-white">
+                <button
+                  type="button"
+                  aria-label={`${ct.catalogUi.quantity} -`}
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="p-3 text-[#4A463E] hover:text-[#181816] cursor-pointer"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="w-8 text-center font-mono text-xs tabular-nums" aria-live="polite">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  aria-label={`${ct.catalogUi.quantity} +`}
+                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                  className="p-3 text-[#4A463E] hover:text-[#181816] cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <button
+                type="button"
+                disabled={!isAvailable}
+                onClick={() => handleAdd(false)}
+                className="flex-1 px-5 py-3.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] disabled:bg-[#B8B3A7] disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                {addedFeedback ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    {t.catalog.added}
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-4 h-4" />
+                    {isAvailable ? t.product.addToBag : t.catalog.outOfStock}
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                disabled={!isAvailable}
+                onClick={() => handleAdd(true)}
+                className="px-5 py-3.5 border border-[#181816] bg-white text-[#181816] hover:bg-[#EFECE6] disabled:opacity-50 disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer"
+              >
+                {t.product.buyNow}
+              </button>
+            </div>
+
+            {product.verificationNote && (
+              <div className="bg-[#FFF7EA] border border-[#E6CDA4] p-3 text-xs text-[#6B4A1E] flex gap-2.5 leading-relaxed">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{product.verificationNote[lang]}</span>
+              </div>
+            )}
+
+            {/* Sets: What's inside */}
+            {isSet && (
+              <div className="border border-[#E4E0D8] bg-white p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#4F533A] font-medium">
+                    {ct.catalogUi.whatsInside}
+                  </h3>
+                  {setSavingsEur > 0 && (
+                    <span className="font-mono text-[11px] text-[#4F533A] tabular-nums">
+                      {ct.catalogUi.badgeSave.replace(
+                        '{amount}',
+                        formatPrice(setSavingsEur, currency, lang)
+                      )}
+                    </span>
+                  )}
+                </div>
+                <ul className="space-y-2.5">
+                  {product.components.map((comp) => {
+                    const compProduct = CATALOG_BY_ID[comp.productId];
+                    if (!compProduct) return null;
+                    const displayLabel = comp.displaySize || comp.size;
+                    return (
+                      <li key={`${comp.productId}-${comp.size}`}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectRelated(compProduct)}
+                          className="w-full flex items-center gap-3 text-start hover:bg-[#FAF9F7] p-1.5 -m-1.5 transition-colors cursor-pointer"
+                        >
+                          <div className="w-11 shrink-0 border border-[#E4E0D8]">
+                            <OilImageFrame
+                              oil={compProduct}
+                              alt={compProduct.name[lang]}
+                              lang={lang}
+                              aspectClass="aspect-[4/5]"
+                              showIndex={false}
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="font-display text-base text-[#181816] truncate">
+                              {compProduct.name[lang]}
+                            </div>
+                            <div className="font-mono text-[11px] text-[#6B675E] tabular-nums">
+                              {comp.quantity > 1 ? `${comp.quantity} × ` : ''}
+                              <bdi dir="ltr">{displayLabel}</bdi>
+                            </div>
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
+            {/* Accessible Tabs: Description · How to use · Origin · Safety & care */}
+            <div className="pt-2">
+              <div
+                role="tablist"
+                aria-label={product.name[lang]}
+                className="flex border-b border-[#E4E0D8] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {tabs.map((tab) => {
+                  const selected = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      id={`tab-${tab.id}`}
+                      role="tab"
+                      type="button"
+                      aria-selected={selected}
+                      aria-controls={`tabpanel-${tab.id}`}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`shrink-0 px-3.5 py-2.5 text-xs uppercase tracking-[0.11em] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                        selected
+                          ? 'border-[#181816] text-[#181816] font-medium'
+                          : 'border-transparent text-[#6B675E] hover:text-[#181816]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-4">
+                {activeTab === 'description' && (
+                  <div
+                    id="tabpanel-description"
+                    role="tabpanel"
+                    aria-labelledby="tab-description"
+                    className="space-y-4"
+                  >
+                    <p className="text-sm leading-relaxed text-[#4A463E]">{product.description[lang]}</p>
+
+                    {product.benefits[lang].length > 0 && (
+                      <div>
+                        <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#4F533A] font-medium mb-2">
+                          {t.product.benefitsTitle}
+                        </h3>
+                        <ul className="space-y-1.5">
+                          {product.benefits[lang].map((b, i) => (
+                            <li key={i} className="text-sm text-[#4A463E] flex items-start gap-2">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#4F533A] mt-2 shrink-0" />
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Oil technical fields (or minimal non-empty INCI / Material for non-oils) */}
+                    {(isOil || hasInci || hasMaterial) && (
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white border border-[#E4E0D8] p-4">
+                        {isOil && (
+                          <div>
+                            <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                              {t.product.formulation}
+                            </dt>
+                            <dd className="text-[#181816] font-medium mt-0.5">
+                              {t.formulationLabels[product.formulationType]}
+                            </dd>
+                          </div>
+                        )}
+                        {hasInci && (
+                          <div>
+                            <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                              {t.product.inci}
+                            </dt>
+                            <dd className="font-mono text-[#181816] mt-0.5">
+                              <bdi dir="ltr">{'inci' in product ? product.inci : ''}</bdi>
+                            </dd>
+                          </div>
+                        )}
+                        {isOil && (
+                          <>
+                            <div>
+                              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                                {t.product.plantPart}
+                              </dt>
+                              <dd className="text-[#181816] mt-0.5">{product.plantPart}</dd>
+                            </div>
+                            <div>
+                              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                                {t.product.extraction}
+                              </dt>
+                              <dd className="text-[#181816] mt-0.5">
+                                {t.extractionLabels[product.extractionKey]}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                                {t.product.certifications}
+                              </dt>
+                              <dd className="text-[#5C584F] mt-0.5">
+                                {product.certifications.length > 0
+                                  ? product.certifications.join(' · ')
+                                  : t.product.certPending}
+                              </dd>
+                            </div>
+                            {product.keyCompounds.length > 0 && (
+                              <div>
+                                <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                                  {ct.catalogUi.keyCompoundsLabel}
+                                </dt>
+                                <dd className="text-[#5C584F] mt-0.5">
+                                  {product.keyCompounds.join(', ')}
+                                </dd>
+                              </div>
+                            )}
+                          </>
+                        )}
+                        {!isOil && hasMaterial && 'material' in product && product.material && (
+                          <div className="sm:col-span-2">
+                            <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                              {ct.catalogUi.materialLabel}
+                            </dt>
+                            <dd className="text-[#181816] mt-0.5">{product.material[lang]}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    )}
+                  </div>
+                )}
+
+                {activeTab === 'ritual' && (
+                  <div
+                    id="tabpanel-ritual"
+                    role="tabpanel"
+                    aria-labelledby="tab-ritual"
+                    className="space-y-3"
+                  >
+                    <p className="text-sm leading-relaxed text-[#4A463E]">{product.ritual[lang]}</p>
+                    <p className="text-xs text-[#5C584F] leading-relaxed bg-[#F3F0E9] border border-[#E4E0D8] p-3">
+                      {t.product.deliveryInfo}
+                    </p>
+                  </div>
+                )}
+
+                {activeTab === 'origin' && (
+                  <div
+                    id="tabpanel-origin"
+                    role="tabpanel"
+                    aria-labelledby="tab-origin"
+                    className="space-y-3"
+                  >
+                    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-white border border-[#E4E0D8] p-4">
+                      <div>
+                        <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                          {t.product.origin}
+                        </dt>
+                        <dd className="text-[#181816] mt-0.5">
+                          {/pending supplier/i.test(product.region)
+                            ? ct.catalogUi.regionPending
+                            : product.region}
+                        </dd>
+                      </div>
+                      {isOil && product.harvestSeason && (
+                        <div>
+                          <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                            {t.product.harvest}
+                          </dt>
+                          <dd className="text-[#181816] mt-0.5">{product.harvestSeason}</dd>
+                        </div>
+                      )}
+                      {typeof shelfLifeMonths === 'number' && shelfLifeMonths > 0 && (
+                        <div>
+                          <dt className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">
+                            {t.product.shelfLife}
+                          </dt>
+                          <dd className="text-[#181816] mt-0.5 tabular-nums">
+                            {shelfLifeMonths} {t.product.months}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    {product.wholesaleAvailable && (
+                      <p className="text-[11px] text-[#7D786E]">{t.product.wholesaleNote}</p>
+                    )}
+                  </div>
+                )}
+
+                {activeTab === 'safety' && (
+                  <div
+                    id="tabpanel-safety"
+                    role="tabpanel"
+                    aria-labelledby="tab-safety"
+                    className="space-y-3"
+                  >
+                    <div
+                      className={`p-3.5 text-xs leading-relaxed border ${
+                        isNotForConsumption
+                          ? 'bg-[#FDF4F2] border-[#DFB5AD] text-[#6E2C24]'
+                          : 'bg-[#FDF4F2] border-[#E7C6C0] text-[#6E2C24]'
+                      }`}
+                    >
+                      <div className="font-semibold uppercase tracking-[0.1em] text-[10px] mb-1">
+                        {t.product.safetyTitle}
+                      </div>
+                      {product.safetyNote[lang]}
+                    </div>
+                    {hasCare && 'careInstructions' in product && product.careInstructions && (
+                      <div className="bg-white border border-[#E4E0D8] p-3.5 text-xs text-[#4A463E] leading-relaxed">
+                        <div className="font-semibold uppercase tracking-[0.1em] text-[10px] text-[#4F533A] mb-1">
+                          {ct.catalogUi.careTitle}
+                        </div>
+                        {product.careInstructions[lang]}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Cross-sell: Complete your ritual (max 3 related items, zero duplicates) */}
+        {crossSell.length > 0 && (
+          <div className="border-t border-[#E4E0D8] bg-[#F5F2EB] p-5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
+            <h3 className="font-display text-2xl font-medium text-[#181816] mb-4">
+              {ct.catalogUi.completeRitual}
+            </h3>
+            <div className="grid grid-cols-3 gap-3 sm:gap-5">
+              {crossSell.map((item) => {
+                const meta = getCollectionMeta(item.collection);
                 return (
                   <button
-                    key={variant.size}
+                    key={item.id}
                     type="button"
-                    onClick={() => setSelectedSize(variant.size)}
-                    className={`px-4 py-2 text-xs font-mono border transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
-                        : 'bg-white text-[#181816] border-[#D7D2C7] hover:border-[#181816]'
-                    } ${!variant.inStock ? 'opacity-60' : ''}`}
+                    onClick={() => handleSelectRelated(item)}
+                    className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors cursor-pointer flex flex-col"
                   >
-                    <bdi dir="ltr">{variant.size}</bdi> · <bdi dir="ltr">{formatPrice(variant.priceEur, currency, lang)}</bdi>
+                    <OilImageFrame
+                      oil={item}
+                      alt={item.name[lang]}
+                      lang={lang}
+                      aspectClass="aspect-[4/5]"
+                      showIndex={false}
+                    />
+                    <div className="p-2.5 sm:p-3 space-y-1 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.1em] text-[#6B675E]">
+                          <span
+                            className="w-1.5 h-1.5 rounded-full shrink-0"
+                            style={{ backgroundColor: meta.accentColor }}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">
+                            {ct.collections[item.collection || 'oils']}
+                          </span>
+                        </div>
+                        <div className="font-display text-sm sm:text-base text-[#181816] leading-snug line-clamp-2 mt-0.5">
+                          {item.name[lang]}
+                        </div>
+                      </div>
+                      <div className="font-mono text-[11px] text-[#4F533A] tabular-nums pt-1">
+                        <span className="font-sans text-[10px] text-[#6B675E] me-1">
+                          {ct.catalogUi.fromPrice}
+                        </span>
+                        <bdi dir="ltr">
+                          {formatPrice(getStartingPriceEur(item), currency, lang)}
+                        </bdi>
+                      </div>
+                    </div>
                   </button>
                 );
               })}
             </div>
           </div>
+        )}
 
-          {/* Primary Actions */}
-          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+        {/* Mobile sticky Add to bag bar */}
+        <div className="lg:hidden sticky bottom-0 inset-x-0 z-30 bg-[#FAF9F7]/96 backdrop-blur-xs border-t border-[#E4E0D8] px-4 py-3 flex items-center gap-2.5">
+          <div className="inline-flex items-center border border-[#D7D2C7] bg-white shrink-0">
             <button
               type="button"
-              disabled={!isAvailable}
-              onClick={() => handleAdd(false)}
-              className="flex-1 px-5 py-3.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] disabled:bg-[#B8B3A7] disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              aria-label={`${ct.catalogUi.quantity} -`}
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              className="p-2.5 text-[#4A463E]"
             >
-              {addedFeedback ? (
-                <>
-                  <Check className="w-4 h-4" />
-                  {t.catalog.added}
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="w-4 h-4" />
-                  {isAvailable ? t.product.addToBag : t.catalog.outOfStock}
-                </>
-              )}
+              <Minus className="w-3.5 h-3.5" />
             </button>
+            <span className="w-7 text-center font-mono text-xs tabular-nums">{quantity}</span>
             <button
               type="button"
-              disabled={!isAvailable}
-              onClick={() => handleAdd(true)}
-              className="px-5 py-3.5 border border-[#181816] bg-white text-[#181816] hover:bg-[#EFECE6] disabled:opacity-50 disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer"
+              aria-label={`${ct.catalogUi.quantity} +`}
+              onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+              className="p-2.5 text-[#4A463E]"
             >
-              {t.product.buyNow}
+              <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
-
-          {/* Safety & Delivery BEFORE marketing description */}
-          <div className="space-y-2.5">
-            <div className="bg-[#FDF4F2] border border-[#E7C6C0] p-3.5 text-xs text-[#6E2C24] leading-relaxed">
-              <div className="font-semibold uppercase tracking-[0.1em] text-[10px] mb-1">
-                {t.product.safetyTitle}
-              </div>
-              {oil.safetyNote[lang]}
-            </div>
-            <p className="text-xs text-[#5C584F] leading-relaxed bg-[#F3F0E9] border border-[#E4E0D8] p-3">
-              {t.product.deliveryInfo}
-            </p>
-          </div>
-
-          {/* Story / Description / Usage */}
-          <div className="border-t border-[#E4E0D8] pt-5 space-y-4">
-            <div>
-              <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#4F533A] font-medium mb-1.5">
-                {t.product.storyTitle}
-              </h3>
-              <p className="text-sm leading-relaxed text-[#4A463E]">{oil.description[lang]}</p>
-            </div>
-
-            <div>
-              <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#4F533A] font-medium mb-1.5">
-                {t.product.ritualTitle}
-              </h3>
-              <p className="text-sm leading-relaxed text-[#4A463E]">{oil.ritual[lang]}</p>
-            </div>
-
-            <div>
-              <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#4F533A] font-medium mb-2">
-                {t.product.benefitsTitle}
-              </h3>
-              <ul className="space-y-1.5">
-                {oil.benefits[lang].map((b, i) => (
-                  <li key={i} className="text-sm text-[#4A463E] flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#4F533A] mt-2 shrink-0" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-3 border-t border-[#ECE8DF]">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.origin}</div>
-                <div className="text-[#181816] mt-0.5">{oil.region}</div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.harvest}</div>
-                <div className="text-[#181816] mt-0.5">{oil.harvestSeason}</div>
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.12em] text-[#7D786E]">{t.product.shelfLife}</div>
-                <div className="text-[#181816] mt-0.5 tabular-nums">
-                  {oil.shelfLifeMonths} {t.product.months}
-                </div>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-[#7D786E]">{t.product.wholesaleNote}</p>
-          </div>
+          <button
+            type="button"
+            disabled={!isAvailable}
+            onClick={() => handleAdd(false)}
+            className="flex-1 px-4 py-3 bg-[#181816] text-[#FAF9F7] disabled:bg-[#B8B3A7] text-xs uppercase tracking-[0.12em] font-medium flex items-center justify-center gap-2"
+          >
+            {addedFeedback ? (
+              <>
+                <Check className="w-4 h-4" />
+                {t.catalog.added}
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-4 h-4" />
+                <span>
+                  {isAvailable ? t.product.addToBag : t.catalog.outOfStock} ·{' '}
+                  <bdi dir="ltr">{formatPrice(activeVariant.priceEur * quantity, currency, lang)}</bdi>
+                </span>
+              </>
+            )}
+          </button>
         </div>
       </div>
     </AccessibleDialog>

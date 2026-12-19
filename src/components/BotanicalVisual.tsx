@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { REFERENCE_PACKSHOT_IDS, MEDIA_ASSETS, SKU_BOTTLE_IMAGES } from '../data/assets';
 import { TRANSLATIONS } from '../data/translations';
-import type { Language, OilProduct } from '../types';
+import type { CatalogProduct, Language } from '../types';
 
 export function AtlasEmblem({ className = 'w-6 h-6' }: { className?: string }) {
   return (
@@ -75,7 +75,7 @@ const REF_SHOT_TAG: Record<Language, string> = {
 };
 
 interface OilImageFrameProps {
-  oil: OilProduct;
+  oil: CatalogProduct;
   alt: string;
   lang?: Language;
   aspectClass?: string;
@@ -93,7 +93,10 @@ export function OilImageFrame({
 }: OilImageFrameProps) {
   const [failed, setFailed] = useState(false);
   const hasRefPackshot = REFERENCE_PACKSHOT_IDS.has(oil.id);
-  const dedicatedSrc = SKU_BOTTLE_IMAGES[oil.id] || (hasRefPackshot ? MEDIA_ASSETS[oil.imageArchetype] : undefined);
+  const isOil = 'formulationType' in oil;
+  const dedicatedSrc =
+    SKU_BOTTLE_IMAGES[oil.id] ||
+    (hasRefPackshot || !isOil ? MEDIA_ASSETS[oil.imageArchetype] : undefined);
   const t = TRANSLATIONS[lang];
 
   if (dedicatedSrc && !failed) {
@@ -222,7 +225,7 @@ export function OilImageFrame({
                   {oil.name[lang]}
                 </div>
                 <div className="text-[7px] text-[#6B5A38] tracking-wide mt-0.5 uppercase">
-                  {t.formulationLabels[oil.formulationType]}
+                  {'formulationType' in oil ? t.formulationLabels[oil.formulationType] : oil.collection.replace('_', ' ')}
                 </div>
               </div>
             </div>

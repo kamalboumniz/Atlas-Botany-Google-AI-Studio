@@ -1,6 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
+import { CATALOG } from '../data/catalog';
+import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
 import { TRANSLATIONS } from '../data/translations';
 import type { Language } from '../types';
 
@@ -12,16 +14,29 @@ interface WholesaleModalProps {
 
 export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
   const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [country, setCountry] = useState('');
   const [volume, setVolume] = useState('5L – 25L');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [oils, setOils] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [reference, setReference] = useState<string | null>(null);
   const idempotencyKeyRef = useRef<string | null>(null);
+
+  const wholesaleProducts = useMemo(
+    () => CATALOG.filter((p) => p.wholesaleAvailable === true),
+    []
+  );
+
+  const toggleProduct = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const resetAndClose = () => {
     setErrorMsg('');
@@ -34,11 +49,17 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
     if (submitting) return;
     setErrorMsg('');
 
+    const selectedSummary = selectedIds
+      .map((id) => wholesaleProducts.find((p) => p.id === id)?.name.en)
+      .filter(Boolean)
+      .join(', ');
+    const combinedProducts = [selectedSummary, oils.trim()].filter(Boolean).join(' | ');
+
     if (
       company.trim().length < 2 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ||
       country.trim().length < 2 ||
-      !oils.trim()
+      !combinedProducts
     ) {
       setErrorMsg(t.wholesale.validationError);
       return;
@@ -64,7 +85,8 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
           email: email.trim(),
           country: country.trim(),
           volume,
-          oil: oils.trim(),
+          productIds: selectedIds,
+          oil: combinedProducts,
           notes: notes.trim(),
         }),
       });
@@ -195,17 +217,40 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
               </select>
             </div>
 
+            {/* Selectable catalog items where wholesaleAvailable === true */}
             <div>
-              <label htmlFor="ws-oils" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+              <span className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1.5">
                 {t.wholesale.oils} *
-              </label>
+              </span>
+              <div className="max-h-36 overflow-y-auto bg-white border border-[#D7D2C7] p-2.5 space-y-1.5">
+                {wholesaleProducts.map((p) => {
+                  const checked = selectedIds.includes(p.id);
+                  return (
+                    <label
+                      key={p.id}
+                      className="flex items-center gap-2 text-xs text-[#181816] cursor-pointer py-0.5"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleProduct(p.id)}
+                        className="accent-[#4F533A]"
+                      />
+                      <span className="truncate">{p.name[lang]}</span>
+                      <span className="text-[10px] text-[#7D786E] ms-auto shrink-0">
+                        {ct.collections[p.collection || 'oils']}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
               <textarea
                 id="ws-oils"
-                required
                 rows={2}
                 value={oils}
                 onChange={(e) => setOils(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816] resize-none"
+                placeholder={t.bag.notes}
+                className="mt-2 w-full px-3 py-2 bg-white border border-[#D7D2C7] text-xs outline-none focus:border-[#181816] resize-none"
               />
             </div>
 

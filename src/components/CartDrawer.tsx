@@ -12,10 +12,11 @@ import {
 } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { OilImageFrame } from './BotanicalVisual';
-import { OILS_BY_ID } from '../data/oils';
+import { CATALOG_BY_ID, getCrossSellProducts, isSetProduct } from '../data/catalog';
+import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
 import { formatPrice, TRANSLATIONS } from '../data/translations';
 import { calculateShippingEur, FREE_SHIPPING_THRESHOLD_EUR } from '../utils/commerce';
-import type { CartItem, Currency, Language, OrderInquiryForm, OrderInquiryReceipt } from '../types';
+import type { CartItem, CatalogProduct, Currency, Language, OrderInquiryForm, OrderInquiryReceipt } from '../types';
 
 interface CartDrawerProps {
   open: boolean;
@@ -23,9 +24,11 @@ interface CartDrawerProps {
   lang: Language;
   currency: Currency;
   onClose: () => void;
-  onUpdateQty: (oilId: string, size: string, delta: number) => void;
-  onRemoveItem: (oilId: string, size: string) => void;
+  onUpdateQty: (productId: string, size: string, delta: number) => void;
+  onRemoveItem: (productId: string, size: string) => void;
   onClearCart: () => void;
+  onAddToCart?: (product: CatalogProduct, size: string, priceEur: number, openBag?: boolean) => void;
+  onOpenProduct?: (product: CatalogProduct) => void;
 }
 
 const INITIAL_FORM: OrderInquiryForm = {
@@ -48,10 +51,14 @@ export function CartDrawer({
   onUpdateQty,
   onRemoveItem,
   onClearCart,
+  onAddToCart,
+  onOpenProduct,
 }: CartDrawerProps) {
   const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
   const [step, setStep] = useState<'bag' | 'inquiry' | 'confirmed'>('bag');
   const [form, setForm] = useState<OrderInquiryForm>(INITIAL_FORM);
+  const [giftMessage, setGiftMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState<OrderInquiryReceipt | null>(null);
@@ -62,6 +69,25 @@ export function CartDrawer({
   const totalEur = subtotalEur + shippingEur;
   const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD_EUR - subtotalEur);
   const progressPct = Math.min(100, (subtotalEur / FREE_SHIPPING_THRESHOLD_EUR) * 100);
+
+  const hasGiftBoxInCart = items.some((item) => {
+    const product = CATALOG_BY_ID[item.productId];
+    return Boolean(product && isSetProduct(product) && product.giftMessageAllowed);
+  });
+
+  const cartIds = new Set(items.map((i) => i.productId));
+  const ritualSuggestions: CatalogProduct[] = [];
+  for (const item of items) {
+    const base = CATALOG_BY_ID[item.productId];
+    if (!base) continue;
+    for (const rel of getCrossSellProducts(base, 3)) {
+      if (cartIds.has(rel.id) || ritualSuggestions.some((s) => s.id === rel.id)) continue;
+      if (!rel.variants.some((v) => v.inStock)) continue;
+      ritualSuggestions.push(rel);
+      if (ritualSuggestions.length >= 2) break;
+    }
+    if (ritualSuggestions.length >= 2) break;
+  }
 
   const handleClose = () => {
     setErrorMsg('');
@@ -100,9 +126,14 @@ export function CartDrawer({
           'Idempotency-Key': idempotencyKeyRef.current,
         },
         body: JSON.stringify({
-          customer: form,
+          customer: {
+            ...form,
+            ...(hasGiftBoxInCart && giftMessage.trim()
+              ? { giftMessage: giftMessage.trim().slice(0, 200) }
+              : {}),
+          },
           items: items.map((item) => ({
-            oilId: item.oilId,
+            productId: item.productId,
             size: item.size,
             quantity: item.quantity,
           })),
@@ -127,6 +158,7 @@ export function CartDrawer({
         customer: form,
       });
       idempotencyKeyRef.current = null;
+      setGiftMessage('');
       onClearCart();
       setStep('confirmed');
     } catch {
@@ -228,11 +260,11 @@ export function CartDrawer({
                 </div>
 
                 {items.map((item) => {
-                  const oil = OILS_BY_ID[item.oilId];
+                  const oil = CATALOG_BY_ID[item.productId];
                   if (!oil) return null;
                   return (
                     <div
-                      key={`${item.oilId}-${item.size}`}
+                      key={`${item.productId}-${item.size}`}
                       className="bg-white border border-[#E4E0D8] p-3 flex gap-3"
                     >
                       <div className="w-20 shrink-0">
@@ -252,7 +284,7 @@ export function CartDrawer({
                             </h3>
                             <button
                               type="button"
-                              onClick={() => onRemoveItem(item.oilId, item.size)}
+                              onClick={() => onRemoveItem(item.productId, item.size)}
                               aria-label={`${t.common.removeItem}: ${oil.name[lang]}`}
                               className="p-1 text-[#7D786E] hover:text-[#9A3A3A] cursor-pointer"
                             >
@@ -268,7 +300,7 @@ export function CartDrawer({
                           <div className="inline-flex items-center border border-[#D7D2C7]">
                             <button
                               type="button"
-                              onClick={() => onUpdateQty(item.oilId, item.size, -1)}
+                              onClick={() => onUpdateQty(item.productId, item.size, -1)}
                               aria-label={t.common.decreaseQty}
                               className="p-1.5 hover:bg-[#EFECE6] cursor-pointer"
                             >
@@ -279,7 +311,7 @@ export function CartDrawer({
                             </span>
                             <button
                               type="button"
-                              onClick={() => onUpdateQty(item.oilId, item.size, 1)}
+                              onClick={() => onUpdateQty(item.productId, item.size, 1)}
                               aria-label={t.common.increaseQty}
                               className="p-1.5 hover:bg-[#EFECE6] cursor-pointer"
                             >
@@ -296,6 +328,89 @@ export function CartDrawer({
                     </div>
                   );
                 })}
+
+                {/* Conditional Gift Message field (only when Gift Box is in cart) */}
+                {hasGiftBoxInCart && (
+                  <div className="bg-white border border-[#E4E0D8] p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="cart-gift-message"
+                        className="text-[11px] uppercase tracking-[0.12em] text-[#4F533A] font-medium"
+                      >
+                        {ct.cartExtra.giftMessageLabel}
+                      </label>
+                      <span className="font-mono text-[10px] text-[#7D786E] tabular-nums">
+                        {ct.cartExtra.giftMessageCounter.replace('{count}', String(giftMessage.length))}
+                      </span>
+                    </div>
+                    <textarea
+                      id="cart-gift-message"
+                      rows={2}
+                      maxLength={200}
+                      value={giftMessage}
+                      onChange={(e) => setGiftMessage(e.target.value.slice(0, 200))}
+                      placeholder={ct.cartExtra.giftMessagePlaceholder}
+                      className="w-full px-3 py-2 bg-[#FAF9F7] border border-[#D7D2C7] text-xs focus:border-[#181816] outline-none resize-none"
+                    />
+                  </div>
+                )}
+
+                {/* Add to your ritual cross-sell (max 2 items) */}
+                {ritualSuggestions.length > 0 && (
+                  <div className="pt-2 space-y-2.5">
+                    <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#6B675E] font-medium">
+                      {ct.cartExtra.addToRitual}
+                    </h3>
+                    <div className="space-y-2">
+                      {ritualSuggestions.map((sug) => {
+                        const firstVar = sug.variants.find((v) => v.inStock) || sug.variants[0];
+                        return (
+                          <div
+                            key={sug.id}
+                            className="bg-[#FAF9F7] border border-[#E4E0D8] p-2.5 flex items-center gap-3"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (onOpenProduct) {
+                                  onClose();
+                                  onOpenProduct(sug);
+                                }
+                              }}
+                              className="w-12 shrink-0 cursor-pointer"
+                            >
+                              <OilImageFrame
+                                oil={sug}
+                                alt={sug.name[lang]}
+                                lang={lang}
+                                aspectClass="aspect-[4/5]"
+                                showIndex={false}
+                              />
+                            </button>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-display text-base text-[#181816] truncate">
+                                {sug.name[lang]}
+                              </div>
+                              <div className="font-mono text-[11px] text-[#6B675E] tabular-nums">
+                                <bdi dir="ltr">{firstVar.size}</bdi> ·{' '}
+                                <bdi dir="ltr">{formatPrice(firstVar.priceEur, currency, lang)}</bdi>
+                              </div>
+                            </div>
+                            {onAddToCart && (
+                              <button
+                                type="button"
+                                onClick={() => onAddToCart(sug, firstVar.size, firstVar.priceEur, false)}
+                                className="px-2.5 py-1.5 text-[10px] uppercase tracking-wider bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] shrink-0 cursor-pointer"
+                              >
+                                {t.catalog.quickAdd}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </>

@@ -3,29 +3,31 @@ import { Heart, Trash2, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { OilImageFrame } from './BotanicalVisual';
 import { formatPrice, TRANSLATIONS } from '../data/translations';
-import { getStartingPriceEur } from '../data/oils';
-import type { Currency, Language, OilProduct } from '../types';
+import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
+import { getStartingPriceEur } from '../data/catalog';
+import type { CatalogProduct, Currency, Language } from '../types';
 
 interface SavedDrawerProps {
   open: boolean;
   onClose: () => void;
-  savedOils: OilProduct[];
+  savedItems: CatalogProduct[];
   lang: Language;
   currency: Currency;
-  onRemove: (oilId: string) => void;
-  onOpenOil: (oil: OilProduct) => void;
+  onRemove: (productId: string) => void;
+  onOpenProduct: (product: CatalogProduct) => void;
 }
 
 export function SavedDrawer({
   open,
   onClose,
-  savedOils,
+  savedItems,
   lang,
   currency,
   onRemove,
-  onOpenOil,
+  onOpenProduct,
 }: SavedDrawerProps) {
   const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
 
   return (
     <AccessibleDialog
@@ -41,7 +43,7 @@ export function SavedDrawer({
           <h2 id="saved-drawer-title" className="font-display text-2xl font-medium text-[#181816]">
             {t.saved.title}
           </h2>
-          <span className="font-mono text-xs text-[#6B675E] tabular-nums">({savedOils.length})</span>
+          <span className="font-mono text-xs text-[#6B675E] tabular-nums">({savedItems.length})</span>
         </div>
         <button
           type="button"
@@ -54,27 +56,37 @@ export function SavedDrawer({
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
-        {savedOils.length === 0 ? (
+        {savedItems.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-12">
             <Heart className="w-8 h-8 text-[#C5BFB2] mb-3" strokeWidth={1.4} />
             <h3 className="font-display text-2xl text-[#181816]">{t.saved.emptyTitle}</h3>
             <p className="text-sm text-[#6B675E] mt-2 max-w-xs">{t.saved.emptyBody}</p>
           </div>
         ) : (
-          savedOils.map((oil) => {
-            const href = `/?lang=${lang}&oil=${encodeURIComponent(oil.slug)}`;
+          savedItems.map((item) => {
+            const href = `?lang=${lang}#/product/${encodeURIComponent(item.slug)}`;
+            const secondaryLine =
+              'inci' in item && item.inci
+                ? item.inci
+                : ct.collections[item.collection || 'oils'];
             return (
-              <div key={oil.id} className="bg-white border border-[#E4E0D8] p-3 flex gap-3">
+              <div key={item.id} className="bg-white border border-[#E4E0D8] p-3 flex gap-3">
                 <a
                   href={href}
                   onClick={(e) => {
                     e.preventDefault();
                     onClose();
-                    onOpenOil(oil);
+                    onOpenProduct(item);
                   }}
                   className="w-20 shrink-0 block"
                 >
-                  <OilImageFrame oil={oil} alt={oil.name[lang]} lang={lang} aspectClass="aspect-square" showIndex={false} />
+                  <OilImageFrame
+                    oil={item}
+                    alt={item.name[lang]}
+                    lang={lang}
+                    aspectClass="aspect-[4/5]"
+                    showIndex={false}
+                  />
                 </a>
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                   <div>
@@ -83,19 +95,19 @@ export function SavedDrawer({
                       onClick={(e) => {
                         e.preventDefault();
                         onClose();
-                        onOpenOil(oil);
+                        onOpenProduct(item);
                       }}
                       className="font-display text-lg text-[#181816] hover:text-[#4F533A] leading-tight block truncate"
                     >
-                      {oil.name[lang]}
+                      {item.name[lang]}
                     </a>
                     <p className="text-[11px] font-mono text-[#6B675E] truncate mt-0.5">
-                      <bdi dir="ltr">{oil.inci}</bdi>
+                      <bdi dir={'inci' in item && item.inci ? 'ltr' : undefined}>{secondaryLine}</bdi>
                     </p>
                   </div>
                   <div className="flex items-center justify-between pt-2">
                     <span className="font-mono text-xs text-[#181816] tabular-nums">
-                      <bdi dir="ltr">{formatPrice(getStartingPriceEur(oil), currency, lang)}</bdi>
+                      <bdi dir="ltr">{formatPrice(getStartingPriceEur(item), currency, lang)}</bdi>
                     </span>
                     <div className="flex items-center gap-2">
                       <a
@@ -103,7 +115,7 @@ export function SavedDrawer({
                         onClick={(e) => {
                           e.preventDefault();
                           onClose();
-                          onOpenOil(oil);
+                          onOpenProduct(item);
                         }}
                         className="text-xs text-[#4F533A] hover:underline font-medium"
                       >
@@ -111,8 +123,8 @@ export function SavedDrawer({
                       </a>
                       <button
                         type="button"
-                        onClick={() => onRemove(oil.id)}
-                        aria-label={`${t.saved.remove}: ${oil.name[lang]}`}
+                        onClick={() => onRemove(item.id)}
+                        aria-label={`${t.saved.remove}: ${item.name[lang]}`}
                         className="p-1 text-[#7D786E] hover:text-[#9A3A3A] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

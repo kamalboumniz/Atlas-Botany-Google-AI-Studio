@@ -8,6 +8,10 @@ export const MEDIA_ASSETS: Record<ImageArchetype, string> = {
   botanical: '/src/assets/images/bottle_black_seed_labeled_1797622808346.jpg',
   blueTansy: '/src/assets/images/bottle_blue_tansy_labeled_1797622809228.jpg',
   cooperative: '/src/assets/images/cooperative_women_press_1797621955418.jpg',
+  floralWater: '/src/assets/images/damask_rose_water_1797641064357.jpg',
+  hammam: '/src/assets/images/rhassoul_clay_1797641065749.jpg',
+  accessory: '/src/assets/images/atlas_cedar_comb_1797641077306.jpg',
+  set: '/src/assets/images/hammam_ritual_box_set_v2_1797641108491.jpg',
 };
 
 /**
@@ -64,6 +68,35 @@ export const SKU_BOTTLE_IMAGES: Record<string, string> = {
   'wild-lavender': '/src/assets/images/lavender_bottle_1797632506169.jpg',
   'organic-chamomile': '/src/assets/images/chamomile_bottle_1797632506489.jpg',
   'laurel-berry-leaf': '/src/assets/images/laurel_bottle_1797632505761.jpg',
+  // Floral waters (blank glass, clear liquid)
+  'damask-rose-water': '/src/assets/images/damask_rose_water_1797641064357.jpg',
+  'orange-blossom-water': '/src/assets/images/orange_blossom_water_1797641063896.jpg',
+  // Hammam ritual
+  'rhassoul-clay': '/src/assets/images/rhassoul_clay_1797641065749.jpg',
+  'beldi-black-soap': '/src/assets/images/beldi_black_soap_1797641065942.jpg',
+  'kessa-exfoliating-glove': '/src/assets/images/kessa_exfoliating_glove_1797641066162.jpg',
+  // Accessories
+  'atlas-cedar-wood-comb': '/src/assets/images/atlas_cedar_comb_1797641077306.jpg',
+  'amber-glass-dropper-bottle': '/src/assets/images/amber_dropper_bottle_1797641078727.jpg',
+  'hammam-towel-fouta': '/src/assets/images/hammam_fouta_towels_1797641078814.jpg',
+  'dried-damask-rosebuds': '/src/assets/images/dried_damask_rosebuds_1797641079487.jpg',
+  // Curated ritual sets (exact included items only)
+  'hammam-ritual-box': '/src/assets/images/hammam_ritual_box_set_v2_1797641108491.jpg',
+  'oil-discovery-set': '/src/assets/images/oil_discovery_set_flatlay_1797641093168.jpg',
+  'face-ritual-set': '/src/assets/images/face_ritual_set_flatlay_1797641093123.jpg',
+  'hair-ritual-set': '/src/assets/images/hair_ritual_set_flatlay_1797641095445.jpg',
+  'gift-box': '/src/assets/images/gift_box_flatlay_1797641094977.jpg',
 };
+
+/**
+ * Documentary travel landscape photographs for the "Our Atlas" origin cards.
+ * Kept with honest context captions until on-location brand photography is available.
+ */
+export const ORIGIN_IMAGES = {
+  dades: '/src/assets/images/origin_dades_roses_1797671860922.jpg',
+  moulouya: '/src/assets/images/origin_moulouya_clay_1797671861651.jpg',
+  argan: '/src/assets/images/origin_atlas_argan_1797671862721.jpg',
+} as const;
+
 
 

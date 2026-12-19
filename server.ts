@@ -6,6 +6,15 @@ import { pathToFileURL } from 'url';
 import express, { type Request, type Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
 import { OILS } from './src/data/oils.ts';
+import {
+  CATALOG,
+  CATALOG_BY_ID,
+  getActiveCollections,
+  getActiveUseAreas,
+  getSetValueEur,
+  isOilProduct,
+  isSetProduct,
+} from './src/data/catalog.ts';
 import { TRANSLATIONS } from './src/data/translations.ts';
 import { priceOrderItems, FREE_SHIPPING_THRESHOLD_EUR, FLAT_SHIPPING_FEE_EUR } from './src/utils/commerce.ts';
 import { buildAtlasBotanyJsonLd, buildProductSchema } from './src/utils/seoSchema.ts';
@@ -283,6 +292,23 @@ export function createApp() {
       schemaGraphUrl: `${baseUrl}/api/schema.json?lang=${lang}`,
       llmsTxtUrl: `${baseUrl}/llms.txt`,
       oils: items,
+      productsCount: CATALOG.length,
+      collections: getActiveCollections(CATALOG).map((c) => c.id),
+      useAreas: getActiveUseAreas(CATALOG),
+      products: CATALOG.map((p) => ({
+        id: p.id,
+        number: p.number,
+        slug: p.slug,
+        kind: p.kind || 'oil',
+        collection: p.collection || 'oils',
+        useAreas: p.useAreas || [],
+        name: p.name[lang],
+        subtitle: p.subtitle[lang],
+        variants: p.variants,
+        wholesaleAvailable: Boolean(p.wholesaleAvailable),
+        ...(isSetProduct(p) ? { components: p.components, valueEur: getSetValueEur(p) } : {}),
+        verifiedPhoto: Boolean(p.verifiedPhoto),
+      })),
     });
   };
 
@@ -362,8 +388,10 @@ export function createApp() {
       return;
     }
 
-    // Recompute totals strictly on the server from authoritative catalog prices
-    const pricing = priceOrderItems(items, OILS);
+    const giftMessage = String(customer?.giftMessage || '').trim().slice(0, 200);
+
+    // Recompute totals strictly on the server from authoritative full CATALOG prices
+    const pricing = priceOrderItems(items, CATALOG);
     if (!pricing.valid) {
       res.status(400).json({ error: pricing.error || 'Invalid cart items.' });
       return;
@@ -393,7 +421,17 @@ export function createApp() {
       shippingEur: pricing.shippingEur,
       totalEur: pricing.totalEur,
       lines: pricing.lines,
-      customer: { fullName, email, phone, address, city, country, postalCode, notes },
+      customer: {
+        fullName,
+        email,
+        phone,
+        address,
+        city,
+        country,
+        postalCode,
+        notes,
+        ...(giftMessage ? { giftMessage } : {}),
+      },
     };
 
     try {
@@ -444,12 +482,30 @@ export function createApp() {
     const company = String(req.body?.company || '').trim();
     const email = String(req.body?.email || '').trim();
     const country = String(req.body?.country || '').trim();
+    const rawProductIds = Array.isArray(req.body?.productIds) ? req.body.productIds : [];
+    const validatedProductIds: string[] = [];
+    for (const rawId of rawProductIds) {
+      const id = String(rawId || '').trim();
+      const target = CATALOG_BY_ID[id];
+      if (!target || target.wholesaleAvailable !== true) {
+        res.status(400).json({ error: `Product "${id}" is not available for wholesale inquiry.` });
+        return;
+      }
+      if (!validatedProductIds.includes(id)) validatedProductIds.push(id);
+    }
+
     const oil = String(req.body?.oil || '').trim();
     const volume = String(req.body?.volume || '').trim();
     const notes = String(req.body?.notes || '').trim().slice(0, 1500);
 
-    if (company.length < 2 || !isValidEmail(email) || country.length < 2 || !oil || !volume) {
-      res.status(400).json({ error: 'Please complete company, valid email, country, oil, and estimated volume.' });
+    if (
+      company.length < 2 ||
+      !isValidEmail(email) ||
+      country.length < 2 ||
+      (!oil && validatedProductIds.length === 0) ||
+      !volume
+    ) {
+      res.status(400).json({ error: 'Please complete company, valid email, country, products, and estimated volume.' });
       return;
     }
 
@@ -470,7 +526,8 @@ export function createApp() {
       company,
       email,
       country,
-      oil,
+      productIds: validatedProductIds,
+      oil: oil || validatedProductIds.map((id) => CATALOG_BY_ID[id]?.name.en).join(', '),
       volume,
       notes,
     };
@@ -517,15 +574,23 @@ export function createApp() {
     }
 
     try {
-      const catalogContext = OILS.map(
-        (o) =>
-          `No.${o.number} ${o.name.en} | Type: ${o.formulationType} | INCI: ${o.inci} | Part: ${o.plantPart} | Price from €${o.variants[0].priceEur} (${o.variants[0].size}) | Safety: ${o.safetyNote.en}`
-      ).join('\n');
+      const catalogContext = CATALOG.filter((p) => p.variants.some((v) => v.inStock))
+        .map((p) => {
+          const firstVar = p.variants.find((v) => v.inStock) || p.variants[0];
+          const typeStr = isOilProduct(p) ? `oil (${p.formulationType})` : p.kind;
+          const inciStr = 'inci' in p && p.inci ? ` | INCI: ${p.inci}` : '';
+          const setStr = isSetProduct(p)
+            ? ` | Includes: ${p.components.map((c) => `${CATALOG_BY_ID[c.productId]?.name.en || c.productId} (${c.displaySize || c.size})`).join(', ')} (value €${getSetValueEur(p)})`
+            : '';
+          const areasStr = p.useAreas?.length ? ` | Uses: ${p.useAreas.join('/')}` : '';
+          return `No.${p.number} ${p.name.en} | Kind: ${typeStr}${areasStr}${inciStr}${setStr} | From €${firstVar.priceEur} (${firstVar.size}) | Region: ${p.region} | Safety: ${p.safetyNote.en}`;
+        })
+        .join('\n');
 
       const interaction = await ai.interactions.create(
         {
           model: 'gemini-helium',
-          system_instruction: `You are a cautious botanical catalog assistant for AtlasBotany (pre-launch preview). Answer concisely (under 160 words) strictly in language "${lang}". Do NOT invent organic certifications, lab percentages, reviews, or medical claims. Always clarify formulation type (carrier vs. macerate vs. essential oil) and dilution safety.\n\nCATALOG:\n${catalogContext}`,
+          system_instruction: `You are a cautious botanical catalog assistant for AtlasBotany (pre-launch preview). Answer concisely (under 160 words) strictly in language "${lang}". Recommend ONLY products listed below that are in stock, using their exact names so shoppers can click through. Do NOT invent organic certifications, PDO verification, lab percentages, reviews, or medical claims (never say cures, treats, heals, anti-aging, detox). Always remind shoppers to patch test before first use; clarify oil formulation type and dilution safety for essential oils; note that rhassoul clay is Middle Atlas (not High Atlas) and dried rosebuds/rhassoul are not for consumption.\n\nCATALOG:\n${catalogContext}`,
           input: question,
           generation_config: { thinking_level: 'low' },
           store: false,

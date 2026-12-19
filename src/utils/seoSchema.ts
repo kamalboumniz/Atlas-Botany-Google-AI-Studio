@@ -1,6 +1,7 @@
-import { OILS } from '../data/oils.ts';
+import { CATALOG, getActiveCollections, isOilProduct } from '../data/catalog.ts';
+import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog.ts';
 import { TRANSLATIONS } from '../data/translations.ts';
-import type { Language, OilProduct } from '../types.ts';
+import type { CatalogProduct, Language } from '../types.ts';
 
 const DEFAULT_BASE_URL = 'https://atlasbotany.com';
 
@@ -44,55 +45,118 @@ const CATEGORY_LABELS: Record<string, Record<Language, string>> = {
 };
 
 export function buildProductSchema(
-  oil: OilProduct,
+  product: CatalogProduct,
   lang: Language,
   baseUrl: string = DEFAULT_BASE_URL
 ) {
   const cleanBase = baseUrl.replace(/\/$/, '');
   const t = TRANSLATIONS[lang];
-  const prices = oil.variants.map((v) => v.priceEur);
+  const ct = CATALOG_TRANSLATIONS[lang];
+  const isOil = isOilProduct(product);
+  const prices = product.variants.map((v) => v.priceEur);
   const lowPrice = Math.min(...prices);
   const highPrice = Math.max(...prices);
-  const productUrl = `${cleanBase}/?lang=${lang}&oil=${encodeURIComponent(oil.slug)}`;
-  const hasAnyStock = oil.variants.some((v) => v.inStock);
+  const productUrl = `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(product.slug)}`;
+  const hasAnyStock = product.variants.some((v) => v.inStock);
 
   // CRITICAL: Only emit Product.image when the SKU has a verified matching photograph.
-  // Never assign another oil's labeled bottle image.
-  const verifiedImageRel = oil.verifiedPhoto ? VERIFIED_IMAGE_PATH_MAP[oil.imageArchetype] : undefined;
+  // Never emit generated/unverified preview renders as verified Product.image URLs.
+  const verifiedImageRel = product.verifiedPhoto
+    ? VERIFIED_IMAGE_PATH_MAP[product.imageArchetype]
+    : undefined;
+
+  const additionalProperty: Record<string, unknown>[] = [];
+  if (isOil) {
+    additionalProperty.push(
+      {
+        '@type': 'PropertyValue',
+        name: 'Formulation Type',
+        value: t.formulationLabels[product.formulationType],
+      },
+      {
+        '@type': 'PropertyValue',
+        name: 'INCI Botanical Name',
+        value: product.inci,
+      },
+      {
+        '@type': 'PropertyValue',
+        name: 'Plant Part',
+        value: product.plantPart,
+      },
+      {
+        '@type': 'PropertyValue',
+        name: 'Extraction Method',
+        value: t.extractionLabels[product.extractionKey],
+      }
+    );
+  } else {
+    additionalProperty.push({
+      '@type': 'PropertyValue',
+      name: 'Product Type',
+      value: ct.productKinds[product.kind || 'accessory'],
+    });
+    if ('inci' in product && product.inci) {
+      additionalProperty.push({
+        '@type': 'PropertyValue',
+        name: 'INCI Botanical Name',
+        value: product.inci,
+      });
+    }
+  }
+
+  additionalProperty.push(
+    {
+      '@type': 'PropertyValue',
+      name: 'Sourcing Region (pending verification)',
+      value: product.region,
+    },
+    {
+      '@type': 'PropertyValue',
+      name: 'Safety Notice',
+      value: product.safetyNote[lang],
+    },
+    {
+      '@type': 'PropertyValue',
+      name: 'Photo Verification Status',
+      value: product.verifiedPhoto ? 'Verified product photograph' : 'Pending verified batch photograph',
+    }
+  );
 
   const schema: Record<string, unknown> = {
     '@type': 'Product',
-    '@id': `${cleanBase}/#product-${oil.id}`,
-    name: oil.name[lang],
-    alternateName: oil.inci,
-    sku: `AB-${oil.number}-${oil.id.toUpperCase()}`,
-    mpn: `ATLAS-${oil.number}`,
-    category: CATEGORY_LABELS[oil.category]?.[lang] || oil.category,
+    '@id': `${cleanBase}/#product-${product.id}`,
+    name: product.name[lang],
+    ...('inci' in product && product.inci ? { alternateName: product.inci } : {}),
+    sku: `AB-${product.number}-${product.id.toUpperCase()}`,
+    mpn: `ATLAS-${product.number}`,
+    category: isOil
+      ? CATEGORY_LABELS[product.category]?.[lang] || product.category
+      : ct.collections[product.collection || 'oils'],
     url: productUrl,
     ...(verifiedImageRel ? { image: [`${cleanBase}${verifiedImageRel}`] } : {}),
-    description: oil.description[lang],
-    keywords: oil.keywords.join(', '),
+    description: product.description[lang],
+    keywords: product.keywords.join(', '),
     brand: {
       '@type': 'Brand',
       name: 'AtlasBotany',
       '@id': `${cleanBase}/#brand`,
     },
     offers:
-      oil.variants.length > 1
+      product.variants.length > 1
         ? {
             '@type': 'AggregateOffer',
             url: productUrl,
             priceCurrency: 'EUR',
             lowPrice: lowPrice.toFixed(2),
             highPrice: highPrice.toFixed(2),
-            offerCount: oil.variants.length,
+            offerCount: product.variants.length,
             availability: hasAnyStock
               ? 'https://schema.org/PreOrder'
               : 'https://schema.org/OutOfStock',
-            offers: oil.variants.map((variant) => ({
+            offers: product.variants.map((variant) => ({
               '@type': 'Offer',
-              sku: `AB-${oil.number}-${variant.size.replace(/\s+/g, '').toUpperCase()}`,
-              name: `${oil.name[lang]} — ${variant.size}`,
+              sku: `AB-${product.number}-${variant.size.replace(/\s+/g, '').toUpperCase()}`,
+              name: `${product.name[lang]} — ${variant.size}`,
               price: variant.priceEur.toFixed(2),
               priceCurrency: 'EUR',
               availability: variant.inStock
@@ -114,43 +178,7 @@ export function buildProductSchema(
             itemCondition: 'https://schema.org/NewCondition',
             seller: { '@id': `${cleanBase}/#organization` },
           },
-    additionalProperty: [
-      {
-        '@type': 'PropertyValue',
-        name: 'Formulation Type',
-        value: t.formulationLabels[oil.formulationType],
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'INCI Botanical Name',
-        value: oil.inci,
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Plant Part',
-        value: oil.plantPart,
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Sourcing Region (pending verification)',
-        value: `${oil.region}, Morocco`,
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Extraction Method',
-        value: t.extractionLabels[oil.extractionKey],
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Safety Notice',
-        value: oil.safetyNote[lang],
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Photo Verification Status',
-        value: oil.verifiedPhoto ? 'Verified product photograph' : 'Pending verified batch photograph',
-      },
-    ],
+    additionalProperty,
   };
 
   return schema;
@@ -159,10 +187,30 @@ export function buildProductSchema(
 export function buildAtlasBotanyJsonLd(
   lang: Language = 'en',
   baseUrl: string = DEFAULT_BASE_URL,
-  activeOil?: OilProduct | null
+  activeProduct?: CatalogProduct | null
 ) {
   const cleanBase = baseUrl.replace(/\/$/, '');
   const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
+  const activeCollections = getActiveCollections(CATALOG);
+
+  const collectionItemLists = activeCollections.map((col) => {
+    const colProducts = CATALOG.filter((p) => p.collection === col.id);
+    return {
+      '@type': 'ItemList',
+      '@id': `${cleanBase}/#collection-${col.id}`,
+      name: ct.collections[col.id],
+      description: ct.collections[`${col.id}Desc` as keyof typeof ct.collections] || '',
+      numberOfItems: colProducts.length,
+      url: `${cleanBase}/?lang=${lang}#/shop/${col.id}`,
+      itemListElement: colProducts.map((p, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(p.slug)}`,
+        name: p.name[lang],
+      })),
+    };
+  });
 
   const graph: Record<string, unknown>[] = [
     {
@@ -183,15 +231,13 @@ export function buildAtlasBotanyJsonLd(
       ],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: t.catalog.heading,
+        name: ct.catalogUi.heading,
         url: `${cleanBase}/api/catalog.json`,
-        numberOfItems: OILS.length,
-        itemListElement: [
-          { '@type': 'OfferCatalog', name: t.catalog.categories.facial },
-          { '@type': 'OfferCatalog', name: t.catalog.categories.hair },
-          { '@type': 'OfferCatalog', name: t.catalog.categories.culinary },
-          { '@type': 'OfferCatalog', name: t.catalog.categories.essential },
-        ],
+        numberOfItems: CATALOG.length,
+        itemListElement: activeCollections.map((col) => ({
+          '@type': 'OfferCatalog',
+          name: ct.collections[col.id],
+        })),
       },
       sameAs: ['https://atlasbotany.com'],
     },
@@ -229,16 +275,16 @@ export function buildAtlasBotanyJsonLd(
         {
           '@type': 'ListItem',
           position: 2,
-          name: t.catalog.heading,
+          name: ct.catalogUi.heading,
           item: `${cleanBase}/?lang=${lang}#collection`,
         },
-        ...(activeOil
+        ...(activeProduct
           ? [
               {
                 '@type': 'ListItem',
                 position: 3,
-                name: activeOil.name[lang],
-                item: `${cleanBase}/?lang=${lang}&oil=${encodeURIComponent(activeOil.slug)}`,
+                name: activeProduct.name[lang],
+                item: `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(activeProduct.slug)}`,
               },
             ]
           : []),
@@ -247,22 +293,23 @@ export function buildAtlasBotanyJsonLd(
     {
       '@type': 'ItemList',
       '@id': `${cleanBase}/#catalog-itemlist`,
-      name: t.catalog.heading,
-      description: t.catalog.subheading,
-      numberOfItems: OILS.length,
+      name: ct.catalogUi.heading,
+      description: ct.catalogUi.subheading,
+      numberOfItems: CATALOG.length,
       itemListOrder: 'https://schema.org/ItemListOrderAscending',
-      itemListElement: OILS.map((oil, index) => ({
+      itemListElement: CATALOG.map((item, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `${cleanBase}/?lang=${lang}&oil=${encodeURIComponent(oil.slug)}`,
-        item: buildProductSchema(oil, lang, cleanBase),
+        url: `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(item.slug)}`,
+        item: buildProductSchema(item, lang, cleanBase),
       })),
     },
+    ...collectionItemLists,
     {
       '@type': 'FAQPage',
       '@id': `${cleanBase}/#faq`,
       inLanguage: lang,
-      mainEntity: t.faq.items.map((item) => ({
+      mainEntity: [...t.faq.items, ...ct.extraFaq].map((item) => ({
         '@type': 'Question',
         name: item.q,
         acceptedAnswer: {

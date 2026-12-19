@@ -3,7 +3,18 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
 import { OILS } from '../src/data/oils.ts';
+import {
+  CATALOG,
+  getActiveCollections,
+  getCrossSellProducts,
+  getSetValueEur,
+  getStartingPriceEur,
+  isOilProduct,
+  isSetProduct,
+  migrateCartItems,
+} from '../src/data/catalog.ts';
 import { TRANSLATIONS } from '../src/data/translations.ts';
+import { CATALOG_TRANSLATIONS } from '../src/data/translationsCatalog.ts';
 import { buildAtlasBotanyJsonLd, buildProductSchema } from '../src/utils/seoSchema.ts';
 import { calculateShippingEur, priceOrderItems } from '../src/utils/commerce.ts';
 import { createApp, injectLocalizedHeadAndJsonLd } from '../server.ts';
@@ -23,13 +34,19 @@ function collectLeafKeys(obj, prefix = '') {
   return keys.sort();
 }
 
-test('all 6 translation packs have identical key sets', () => {
+test('all 6 translation packs and catalog extension packs have identical key sets', () => {
   const baseKeys = collectLeafKeys(TRANSLATIONS.en);
+  const catalogBaseKeys = collectLeafKeys(CATALOG_TRANSLATIONS.en);
   for (const lang of LANGS) {
     assert.deepEqual(
       collectLeafKeys(TRANSLATIONS[lang]),
       baseKeys,
       `Translation pack "${lang}" keys diverge from "en"`
+    );
+    assert.deepEqual(
+      collectLeafKeys(CATALOG_TRANSLATIONS[lang]),
+      catalogBaseKeys,
+      `Catalog translation pack "${lang}" keys diverge from "en"`
     );
   }
 });
@@ -65,6 +82,77 @@ test('all 24 SKUs are unique, honest, and fully localized without fake ratings o
   }
 });
 
+test('full 38-item catalog passes localization, pricing, compliance, set value, and cross-sell checks', () => {
+  assert.equal(CATALOG.length, 38);
+  const ids = new Set();
+  const slugs = new Set();
+  const numbers = new Set();
+
+  for (const item of CATALOG) {
+    assert.ok(!ids.has(item.id), `Duplicate catalog id: ${item.id}`);
+    assert.ok(!slugs.has(item.slug), `Duplicate catalog slug: ${item.slug}`);
+    assert.ok(!numbers.has(item.number), `Duplicate catalog number: ${item.number}`);
+    ids.add(item.id);
+    slugs.add(item.slug);
+    numbers.add(item.number);
+
+    assert.ok(item.variants.length > 0, `No variants on ${item.id}`);
+    for (const variant of item.variants) {
+      assert.ok(Number.isFinite(variant.priceEur) && variant.priceEur > 0, `Invalid price on ${item.id} ${variant.size}`);
+    }
+
+    assert.equal('rating' in item, false, `Fake rating on ${item.id}`);
+    assert.equal('reviewCount' in item, false, `Fake reviewCount on ${item.id}`);
+    assert.equal(item.verifiedPhoto, false, `Expected verifiedPhoto: false until real shoot for ${item.id}`);
+
+    // Every product has at least one useArea OR is a culinary/essential oil, accessory, or set
+    const isExemptOil = isOilProduct(item) && (item.category === 'culinary' || item.category === 'essential');
+    assert.ok(
+      (item.useAreas && item.useAreas.length > 0) ||
+        isExemptOil ||
+        item.collection === 'accessories' ||
+        item.collection === 'sets',
+      `Product ${item.id} missing useArea`
+    );
+
+    for (const lang of LANGS) {
+      assert.ok(item.name[lang]?.trim(), `Missing name.${lang} on ${item.id}`);
+      assert.ok(item.subtitle[lang]?.trim(), `Missing subtitle.${lang} on ${item.id}`);
+      assert.ok(item.description[lang]?.trim(), `Missing description.${lang} on ${item.id}`);
+      assert.ok(item.ritual[lang]?.trim(), `Missing ritual.${lang} on ${item.id}`);
+      assert.ok(item.safetyNote[lang]?.trim(), `Missing safetyNote.${lang} on ${item.id}`);
+      assert.ok(Array.isArray(item.benefits[lang]) && item.benefits[lang].length > 0, `Missing benefits.${lang} on ${item.id}`);
+    }
+
+    if (isSetProduct(item)) {
+      const value = getSetValueEur(item);
+      const price = getStartingPriceEur(item);
+      assert.ok(price < value, `Set ${item.id} price €${price} must be below component value €${value}`);
+    }
+
+    const crossSell = getCrossSellProducts(item, 3);
+    assert.ok(crossSell.length <= 3, `Cross-sell exceeded 3 on ${item.id}`);
+    const csIds = new Set(crossSell.map((c) => c.id));
+    assert.equal(csIds.size, crossSell.length, `Duplicate cross-sell item on ${item.id}`);
+    assert.ok(!csIds.has(item.id), `Self-reference in cross-sell on ${item.id}`);
+  }
+
+  // Specific compliance assertions
+  const rhassoul = CATALOG.find((p) => p.id === 'rhassoul-clay');
+  assert.ok(rhassoul.region.includes('Middle Atlas') && !rhassoul.region.includes('High Atlas'));
+  assert.equal(rhassoul.notForConsumption, true);
+
+  const rosebuds = CATALOG.find((p) => p.id === 'dried-damask-rosebuds');
+  assert.equal(rosebuds.notForConsumption, true);
+
+  const roseWater = CATALOG.find((p) => p.id === 'damask-rose-water');
+  assert.equal(roseWater.pdoVerified, false);
+
+  // Empty collections are automatically hidden
+  assert.deepEqual(getActiveCollections([]), []);
+  assert.equal(getActiveCollections(CATALOG).length, 5);
+});
+
 test('flagged audit product corrections are enforced', () => {
   const rose = OILS.find((o) => o.id === 'damask-rose-elixir');
   assert.equal(rose.formulationType, 'macerate');
@@ -84,39 +172,67 @@ test('flagged audit product corrections are enforced', () => {
   assert.ok(laurel.variants.every((v) => v.inStock === false));
 });
 
-test('Schema.org JSON-LD never emits mismatched Product.image URLs or fake aggregateRating', () => {
+test('Schema.org JSON-LD covers all 38 SKUs, per-collection ItemLists, and never leaks unverified images or ratings', () => {
   const graph = buildAtlasBotanyJsonLd('en', 'https://atlasbotany.com');
-  const itemList = graph['@graph'].find((n) => n['@type'] === 'ItemList');
-  assert.equal(itemList.itemListElement.length, 24);
+  const catalogList = graph['@graph'].find((n) => n['@id']?.endsWith('#catalog-itemlist'));
+  assert.equal(catalogList.itemListElement.length, 38);
 
-  for (const oil of OILS) {
-    const product = buildProductSchema(oil, 'en', 'https://atlasbotany.com');
-    assert.equal(product.aggregateRating, undefined, `aggregateRating leaked on ${oil.id}`);
-    if (!oil.verifiedPhoto) {
-      assert.equal(product.image, undefined, `Unverified Product.image emitted for ${oil.id}`);
+  const collectionLists = graph['@graph'].filter(
+    (n) => n['@type'] === 'ItemList' && n['@id']?.includes('#collection-')
+  );
+  assert.equal(collectionLists.length, 5);
+
+  const faqNode = graph['@graph'].find((n) => n['@type'] === 'FAQPage');
+  assert.equal(faqNode.mainEntity.length, TRANSLATIONS.en.faq.items.length + CATALOG_TRANSLATIONS.en.extraFaq.length);
+
+  for (const item of CATALOG) {
+    const product = buildProductSchema(item, 'en', 'https://atlasbotany.com');
+    assert.equal(product.aggregateRating, undefined, `aggregateRating leaked on ${item.id}`);
+    if (!item.verifiedPhoto) {
+      assert.equal(product.image, undefined, `Unverified Product.image emitted for ${item.id}`);
     }
   }
 });
 
-test('exact €120 free-shipping threshold and server-side pricing validation', () => {
+test('exact €120 free-shipping threshold, server-side catalog pricing, and legacy cart migration', () => {
   assert.equal(calculateShippingEur(0), 0);
   assert.equal(calculateShippingEur(119.99), 9.5);
   assert.equal(calculateShippingEur(120), 0);
   assert.equal(calculateShippingEur(120.01), 0);
 
-  // Tampered client price is completely ignored
+  // Tampered client price is completely ignored (legacy oilId format supported)
   const priced = priceOrderItems(
     [{ oilId: 'cosmetic-argan', size: '50 ml', quantity: 2, priceEur: 0.01 }],
-    OILS
+    CATALOG
   );
   assert.equal(priced.valid, true);
   assert.equal(priced.subtotalEur, 56);
   assert.equal(priced.shippingEur, 9.5);
   assert.equal(priced.totalEur, 65.5);
 
+  // Set pricing works server-side
+  const setPriced = priceOrderItems(
+    [{ productId: 'hammam-ritual-box', size: 'Complete Box', quantity: 1, priceEur: 1 }],
+    CATALOG
+  );
+  assert.equal(setPriced.valid, true);
+  assert.equal(setPriced.subtotalEur, 69);
+
+  // Unknown product ID & unknown size rejected
+  assert.equal(priceOrderItems([{ productId: 'not-a-real-sku', size: '50 ml', quantity: 1 }], CATALOG).valid, false);
+  assert.equal(priceOrderItems([{ productId: 'damask-rose-water', size: '999 ml', quantity: 1 }], CATALOG).valid, false);
+
   // Out-of-stock Laurel SKU is rejected server-side
-  const laurelCheck = priceOrderItems([{ oilId: 'laurel-berry-leaf', size: '50 ml', quantity: 1 }], OILS);
-  assert.equal(laurelCheck.valid, false);
+  assert.equal(priceOrderItems([{ oilId: 'laurel-berry-leaf', size: '50 ml', quantity: 1 }], CATALOG).valid, false);
+
+  // Legacy oilId localStorage carts migrate cleanly
+  const migrated = migrateCartItems([
+    { oilId: 'cosmetic-argan', size: '50 ml', quantity: 2, priceEur: 28 },
+    { productId: 'nonexistent', size: '10 ml', quantity: 1, priceEur: 5 },
+  ]);
+  assert.equal(migrated.length, 1);
+  assert.equal(migrated[0].productId, 'cosmetic-argan');
+  assert.equal(migrated[0].quantity, 2);
 });
 
 test('localized SSR head injection renders Arabic RTL, hreflang, and PREVIEW_NOINDEX', () => {
@@ -133,7 +249,7 @@ test('localized SSR head injection renders Arabic RTL, hreflang, and PREVIEW_NOI
   assert.match(rendered, /hreflang="x-default"/);
 });
 
-test('HTTP routes enforce honest 503 inquiry responses and real JSON 404s', async () => {
+test('HTTP routes enforce honest 503 inquiry responses, wholesale SKU checks, and real JSON 404s', async () => {
   const prevOrderHook = process.env.ORDER_INQUIRY_WEBHOOK_URL;
   const prevWsHook = process.env.WHOLESALE_INQUIRY_WEBHOOK_URL;
   delete process.env.ORDER_INQUIRY_WEBHOOK_URL;
@@ -151,6 +267,7 @@ test('HTTP routes enforce honest 503 inquiry responses and real JSON 404s', asyn
     const cat = await catRes.json();
     assert.equal(cat.status, 'preview');
     assert.equal(cat.count, 24);
+    assert.equal(cat.productsCount, 38);
     assert.equal(cat.oils[0].rating, undefined);
 
     const notFoundRes = await fetch(`${base}/api/does-not-exist`);
@@ -169,6 +286,21 @@ test('HTTP routes enforce honest 503 inquiry responses and real JSON 404s', asyn
     const orderBody = await orderRes.json();
     assert.equal(orderBody.code, 'INQUIRY_BACKEND_UNCONFIGURED');
 
+    // Non-wholesale accessory rejected by wholesale endpoint
+    const badWsRes = await fetch(`${base}/api/wholesale-inquiry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        company: 'Test Co',
+        email: 'trade@example.com',
+        country: 'Germany',
+        productIds: ['atlas-cedar-wood-comb'],
+        volume: '5L – 25L',
+      }),
+    });
+    assert.equal(badWsRes.status, 400);
+
+    // Valid wholesale-eligible SKU returns honest 503 when webhook unconfigured
     const wsRes = await fetch(`${base}/api/wholesale-inquiry`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -176,7 +308,7 @@ test('HTTP routes enforce honest 503 inquiry responses and real JSON 404s', asyn
         company: 'Test Co',
         email: 'trade@example.com',
         country: 'Germany',
-        oil: 'Cosmetic Argan Oil',
+        productIds: ['damask-rose-water', 'rhassoul-clay'],
         volume: '5L – 25L',
       }),
     });

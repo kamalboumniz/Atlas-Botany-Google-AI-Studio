@@ -1,15 +1,18 @@
-import type { OilProduct } from '../types.ts';
+import type { CatalogProduct } from '../types.ts';
 
 export const FREE_SHIPPING_THRESHOLD_EUR = 120;
 export const FLAT_SHIPPING_FEE_EUR = 9.5;
 
 export interface RequestedCartItem {
-  oilId: string;
+  productId?: string;
+  /** Legacy field accepted for backward compatibility. */
+  oilId?: string;
   size: string;
   quantity: number;
 }
 
 export interface PricedCartLine {
+  productId: string;
   oilId: string;
   sku: string;
   name: string;
@@ -39,7 +42,7 @@ export function calculateShippingEur(subtotalEur: number): number {
 
 export function priceOrderItems(
   requested: RequestedCartItem[],
-  catalog: OilProduct[]
+  catalog: CatalogProduct[]
 ): OrderPricingResult {
   if (!Array.isArray(requested) || requested.length === 0) {
     return { valid: false, error: 'Cart is empty.', lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
@@ -48,32 +51,32 @@ export function priceOrderItems(
     return { valid: false, error: 'Too many line items.', lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
   }
 
-  const byId = new Map(catalog.map((o) => [o.id, o]));
+  const byId = new Map(catalog.map((p) => [p.id, p]));
   const lines: PricedCartLine[] = [];
 
   for (const raw of requested) {
-    const oilId = String(raw?.oilId || '').trim();
+    const productId = String(raw?.productId || raw?.oilId || '').trim();
     const size = String(raw?.size || '').trim();
     const qty = Math.floor(Number(raw?.quantity));
 
-    if (!oilId || !size || !Number.isFinite(qty) || qty < 1 || qty > 50) {
-      return { valid: false, error: `Invalid item entry: ${oilId || 'unknown'}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
+    if (!productId || !size || !Number.isFinite(qty) || qty < 1 || qty > 50) {
+      return { valid: false, error: `Invalid item entry: ${productId || 'unknown'}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
     }
 
-    const oil = byId.get(oilId);
-    if (!oil) {
-      return { valid: false, error: `Unknown product: ${oilId}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
+    const product = byId.get(productId);
+    if (!product) {
+      return { valid: false, error: `Unknown product: ${productId}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
     }
 
-    const variant = oil.variants.find((v) => v.size === size);
+    const variant = product.variants.find((v) => v.size === size);
     if (!variant) {
-      return { valid: false, error: `Unknown size "${size}" for ${oil.name.en}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
+      return { valid: false, error: `Unknown size "${size}" for ${product.name.en}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
     }
 
     if (!variant.inStock) {
       return {
         valid: false,
-        error: `${oil.name.en} (${variant.size}) is currently paused or out of stock.`,
+        error: `${product.name.en} (${variant.size}) is currently paused or out of stock.`,
         lines: [],
         subtotalEur: 0,
         shippingEur: 0,
@@ -83,9 +86,10 @@ export function priceOrderItems(
 
     const lineTotalEur = roundMoney(variant.priceEur * qty);
     lines.push({
-      oilId: oil.id,
-      sku: `AB-${oil.number}-${variant.size.replace(/\s+/g, '').toUpperCase()}`,
-      name: oil.name.en,
+      productId: product.id,
+      oilId: product.id,
+      sku: `AB-${product.number}-${variant.size.replace(/\s+/g, '').toUpperCase()}`,
+      name: product.name.en,
       size: variant.size,
       unitPriceEur: variant.priceEur,
       quantity: qty,
@@ -99,3 +103,4 @@ export function priceOrderItems(
 
   return { valid: true, lines, subtotalEur, shippingEur, totalEur };
 }
+
