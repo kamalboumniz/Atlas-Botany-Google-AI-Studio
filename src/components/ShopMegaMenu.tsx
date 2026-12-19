@@ -2,15 +2,16 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CATALOG_BY_ID, getActiveCollections, getActiveUseAreas, getStartingPriceEur } from '../data/catalog';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
-import { MEDIA_ASSETS, SKU_BOTTLE_IMAGES } from '../data/assets';
+import { imageUrl, MEDIA_IMAGE_BASES, SKU_IMAGE_BASES } from '../data/assets';
 import { formatPrice } from '../data/translations';
 import type { CollectionId, Currency, Language, UseArea } from '../types';
 
 interface ShopMegaMenuProps {
   open: boolean;
+  focusFirstOnOpen?: boolean;
   lang: Language;
   currency: Currency;
-  onClose: () => void;
+  onClose: (returnFocus?: boolean) => void;
   onSelectCollection: (collection: CollectionId | 'all') => void;
   onSelectUseArea: (area: UseArea | 'all') => void;
   onSelectFilterMode: (mode: 'bestSeller' | 'new') => void;
@@ -18,15 +19,16 @@ interface ShopMegaMenuProps {
 }
 
 const COLLECTION_THUMB: Record<CollectionId, string> = {
-  oils: SKU_BOTTLE_IMAGES['cosmetic-argan'] || MEDIA_ASSETS.argan,
-  floral_waters: MEDIA_ASSETS.floralWater,
-  hammam: MEDIA_ASSETS.hammam,
-  sets: MEDIA_ASSETS.set,
-  accessories: MEDIA_ASSETS.accessory,
+  oils: imageUrl(SKU_IMAGE_BASES['cosmetic-argan'] || MEDIA_IMAGE_BASES.argan, 400, 'webp'),
+  floral_waters: imageUrl(MEDIA_IMAGE_BASES.floralWater, 400, 'webp'),
+  hammam: imageUrl(MEDIA_IMAGE_BASES.hammam, 400, 'webp'),
+  sets: imageUrl(MEDIA_IMAGE_BASES.set, 400, 'webp'),
+  accessories: imageUrl(MEDIA_IMAGE_BASES.accessory, 400, 'webp'),
 };
 
 export function ShopMegaMenu({
   open,
+  focusFirstOnOpen = false,
   lang,
   currency,
   onClose,
@@ -43,12 +45,19 @@ export function ShopMegaMenu({
 
   useEffect(() => {
     if (!open) return;
+    if (focusFirstOnOpen && panelRef.current) {
+      const firstFocusable = panelRef.current.querySelector<HTMLElement>('button, a');
+      firstFocusable?.focus();
+    }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose(true);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, focusFirstOnOpen, onClose]);
 
   if (!open) return null;
 
@@ -119,6 +128,9 @@ export function ShopMegaMenu({
                 <img
                   src={COLLECTION_THUMB[col.id]}
                   alt={ct.collections[col.id]}
+                  width={48}
+                  height={48}
+                  decoding="async"
                   className="w-12 h-12 object-cover bg-[#EFECE6] shrink-0"
                   loading="lazy"
                 />
@@ -158,8 +170,11 @@ export function ShopMegaMenu({
             >
               <div className="aspect-[16/10] bg-[#EFECE6] overflow-hidden">
                 <img
-                  src={MEDIA_ASSETS.set}
+                  src={imageUrl(MEDIA_IMAGE_BASES.set, 800, 'webp')}
                   alt={featuredBox.name[lang]}
+                  width={800}
+                  height={500}
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   loading="lazy"
                 />

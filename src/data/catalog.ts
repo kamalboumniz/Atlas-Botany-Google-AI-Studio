@@ -120,6 +120,18 @@ export function getSetSavingsEur(setProduct: SetProduct, byId: Record<string, Ca
 }
 
 /**
+ * Whole-euro rounded savings for customer-facing badges and summaries.
+ * Returns 0 when rounded saving is below €3 so negligible/negative badges are hidden.
+ */
+export function getDisplaySetSavingsEur(
+  setProduct: SetProduct,
+  byId: Record<string, CatalogProduct> = CATALOG_BY_ID
+): number {
+  const rounded = Math.round(getSetSavingsEur(setProduct, byId));
+  return rounded >= 3 ? rounded : 0;
+}
+
+/**
  * Migrates legacy localStorage cart entries ({ oilId, size, quantity, priceEur })
  * to normalized CartItem entries ({ productId, size, quantity, priceEur }).
  */
@@ -191,7 +203,6 @@ export function getCrossSellProducts(
   } else if (isSetProduct(product)) {
     const inside = new Set(product.components.map((c) => c.productId));
     candidateIds = [
-      'hammam-towel-fouta',
       'amber-glass-dropper-bottle',
       'damask-rose-water',
       'atlas-cedar-wood-comb',
@@ -201,8 +212,6 @@ export function getCrossSellProducts(
     candidateIds = ['amla-argan-hair', 'hair-ritual-set', 'rhassoul-clay'];
   } else if (product.id === 'amber-glass-dropper-bottle') {
     candidateIds = ['cosmetic-argan', 'prickly-pear-seed', 'oil-discovery-set'];
-  } else if (product.id === 'hammam-towel-fouta') {
-    candidateIds = ['hammam-ritual-box', 'beldi-black-soap', 'kessa-exfoliating-glove'];
   } else if (product.id === 'dried-damask-rosebuds') {
     candidateIds = ['damask-rose-water', 'gift-box', 'cosmetic-argan'];
   } else {

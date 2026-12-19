@@ -4,7 +4,7 @@ import { AccessibleDialog } from './AccessibleDialog';
 import { AtlasEmblem } from './BotanicalVisual';
 import { getActiveCollections, getActiveUseAreas } from '../data/catalog';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
-import { MEDIA_ASSETS, SKU_BOTTLE_IMAGES } from '../data/assets';
+import { imageUrl, MEDIA_IMAGE_BASES, SKU_IMAGE_BASES } from '../data/assets';
 import { LANGUAGES, TRANSLATIONS } from '../data/translations';
 import type { CollectionId, Currency, Language, PolicyId, UseArea } from '../types';
 
@@ -29,11 +29,11 @@ interface MobileMenuDrawerProps {
 const POLICY_IDS: PolicyId[] = ['contact', 'privacy', 'shipping', 'returns', 'terms'];
 
 const COLLECTION_THUMB: Record<CollectionId, string> = {
-  oils: SKU_BOTTLE_IMAGES['cosmetic-argan'] || MEDIA_ASSETS.argan,
-  floral_waters: MEDIA_ASSETS.floralWater,
-  hammam: MEDIA_ASSETS.hammam,
-  sets: MEDIA_ASSETS.set,
-  accessories: MEDIA_ASSETS.accessory,
+  oils: imageUrl(SKU_IMAGE_BASES['cosmetic-argan'] || MEDIA_IMAGE_BASES.argan, 400, 'webp'),
+  floral_waters: imageUrl(MEDIA_IMAGE_BASES.floralWater, 400, 'webp'),
+  hammam: imageUrl(MEDIA_IMAGE_BASES.hammam, 400, 'webp'),
+  sets: imageUrl(MEDIA_IMAGE_BASES.set, 400, 'webp'),
+  accessories: imageUrl(MEDIA_IMAGE_BASES.accessory, 400, 'webp'),
 };
 
 export function MobileMenuDrawer({
@@ -120,6 +120,9 @@ export function MobileMenuDrawer({
                   <img
                     src={COLLECTION_THUMB[col.id]}
                     alt=""
+                    width={40}
+                    height={40}
+                    decoding="async"
                     className="w-10 h-10 object-cover bg-[#EFECE6] shrink-0"
                     loading="lazy"
                   />

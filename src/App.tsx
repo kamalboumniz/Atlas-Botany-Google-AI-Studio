@@ -18,18 +18,19 @@ import {
   getActiveCollections,
   getActiveUseAreas,
   getCollectionMeta,
-  getSetSavingsEur,
+  getDisplaySetSavingsEur,
   getStartingPriceEur,
   isOilProduct,
   isSetProduct,
   migrateCartItems,
 } from './data/catalog';
 import { CATALOG_TRANSLATIONS } from './data/translationsCatalog';
-import { MEDIA_ASSETS, ORIGIN_IMAGES, SKU_BOTTLE_IMAGES, USER_ATTACHED_ASSETS } from './data/assets';
+import { MEDIA_IMAGE_BASES, ORIGIN_IMAGE_BASES, SKU_IMAGE_BASES, USER_ATTACHED_BASES } from './data/assets';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from './data/translations';
 import { buildAtlasBotanyJsonLd } from './utils/seoSchema';
+import { isShowOwnerNotesEnabled } from './utils/featureFlags';
 import { ambientEngine } from './utils/ambientAudio';
-import { AtlasEmblem, OilImageFrame } from './components/BotanicalVisual';
+import { AtlasEmblem, OilImageFrame, ResponsivePicture } from './components/BotanicalVisual';
 import { AccessibleDialog } from './components/AccessibleDialog';
 import { ShopMegaMenu } from './components/ShopMegaMenu';
 import { ProductDetailModal } from './components/ProductDetailModal';
@@ -145,7 +146,9 @@ export default function App() {
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem('atlasbotany_saved');
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((id): id is string => typeof id === 'string' && Boolean(CATALOG_BY_ID[id]));
     } catch {
       return [];
     }
@@ -158,9 +161,11 @@ export default function App() {
   const [filterMode, setFilterMode] = useState<'all' | 'bestSeller' | 'new'>('all');
   const [searchQuery, setSearchQuery] = useState(parseQueryFromUrl);
   const [sortBy, setSortBy] = useState<'featured' | 'priceAsc' | 'priceDesc' | 'name'>('featured');
+  const [visibleCount, setVisibleCount] = useState(12);
   const [selectedOil, setSelectedOil] = useState<CatalogProduct | null>(parseProductFromLocation);
 
   const [megaOpen, setMegaOpen] = useState(false);
+  const [megaFocusFirst, setMegaFocusFirst] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -179,10 +184,14 @@ export default function App() {
   const [loadingVoiceId, setLoadingVoiceId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const shopBtnRef = useRef<HTMLButtonElement | null>(null);
+  const hoverOpenedAtRef = useRef<number>(0);
+  const megaLeaveTimerRef = useRef<number | null>(null);
 
   const t = TRANSLATIONS[lang];
   const ct = CATALOG_TRANSLATIONS[lang];
   const isRtl = lang === 'ar';
+  const showOwnerNotes = isShowOwnerNotesEnabled();
   const activeCollections = useMemo(() => getActiveCollections(), []);
   const activeUseAreas = useMemo(() => getActiveUseAreas(), []);
 
@@ -214,14 +223,56 @@ export default function App() {
     [lang]
   );
 
+  const scrollToCollection = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    window.setTimeout(() => {
+      const target = document.getElementById('collection');
+      if (!target) return;
+      const offset = headerRef.current ? headerRef.current.getBoundingClientRect().height + 8 : 72;
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
+    }, 50);
+  }, []);
+
+  const closeMega = useCallback((returnFocus = false) => {
+    if (megaLeaveTimerRef.current) {
+      window.clearTimeout(megaLeaveTimerRef.current);
+      megaLeaveTimerRef.current = null;
+    }
+    setMegaOpen(false);
+    setMegaFocusFirst(false);
+    if (returnFocus) {
+      shopBtnRef.current?.focus();
+    }
+  }, []);
+
+  // Scroll to #collection on initial load if deep-linked to #/shop/... or #/need/...
+  useEffect(() => {
+    const hash = window.location.hash || '';
+    if (/^#\/(shop|need)\//.test(hash)) {
+      scrollToCollection();
+    }
+  }, [scrollToCollection]);
+
+  // Reset pagination whenever filters, search, or sort change
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [activeCollection, activeUseArea, activeCategory, filterMode, searchQuery, sortBy]);
+
   // Popstate & hashchange listener so Browser Back/Forward stays in sync with modal & filters
   useEffect(() => {
     const syncFromLocation = () => {
       setLang(parseLangFromUrl());
       setSelectedOil(parseProductFromLocation());
-      setActiveCollection(parseCollectionFromHash());
-      setActiveUseArea(parseUseAreaFromHash());
+      const nextCol = parseCollectionFromHash();
+      const nextArea = parseUseAreaFromHash();
+      setActiveCollection(nextCol);
+      setActiveUseArea(nextArea);
       setSearchQuery(parseQueryFromUrl());
+      if (/^#\/(shop|need)\//.test(window.location.hash || '')) {
+        scrollToCollection();
+      }
     };
     window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('hashchange', syncFromLocation);
@@ -229,19 +280,19 @@ export default function App() {
       window.removeEventListener('popstate', syncFromLocation);
       window.removeEventListener('hashchange', syncFromLocation);
     };
-  }, []);
+  }, [scrollToCollection]);
 
   // Close desktop mega-menu when clicking outside the header
   useEffect(() => {
     if (!megaOpen) return;
     const onPointerDown = (e: MouseEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setMegaOpen(false);
+        closeMega(false);
       }
     };
     window.addEventListener('mousedown', onPointerDown);
     return () => window.removeEventListener('mousedown', onPointerDown);
-  }, [megaOpen]);
+  }, [megaOpen, closeMega]);
 
   // Persist cart, saved items, currency
   useEffect(() => {
@@ -307,9 +358,7 @@ export default function App() {
     if (collection !== 'oils') setActiveCategory('all');
     syncUrl({ hash: collection === 'all' ? '#collection' : `#/shop/${collection}` }, false);
     if (scroll) {
-      window.setTimeout(() => {
-        document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-      }, 40);
+      scrollToCollection();
     }
   };
 
@@ -319,9 +368,7 @@ export default function App() {
     if (area !== 'all') {
       syncUrl({ hash: `#/need/${area}` }, false);
       if (scroll) {
-        window.setTimeout(() => {
-          document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-        }, 40);
+        scrollToCollection();
       }
     }
   };
@@ -332,9 +379,7 @@ export default function App() {
     setActiveCategory('all');
     setFilterMode(mode);
     syncUrl({ hash: '#collection' }, false);
-    window.setTimeout(() => {
-      document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-    }, 40);
+    scrollToCollection();
   };
 
   const handleSearchChange = (value: string) => {
@@ -520,7 +565,19 @@ export default function App() {
         {/* Strict 3-zone editorial Header with 5 top-level nav items + Shop mega-menu */}
         <header
           ref={headerRef}
-          onMouseLeave={() => setMegaOpen(false)}
+          onMouseEnter={() => {
+            if (megaLeaveTimerRef.current) {
+              window.clearTimeout(megaLeaveTimerRef.current);
+              megaLeaveTimerRef.current = null;
+            }
+          }}
+          onMouseLeave={() => {
+            if (megaLeaveTimerRef.current) window.clearTimeout(megaLeaveTimerRef.current);
+            megaLeaveTimerRef.current = window.setTimeout(() => {
+              setMegaOpen(false);
+              setMegaFocusFirst(false);
+            }, 150);
+          }}
           className="sticky top-0 z-30 bg-[#FAF9F7]/95 backdrop-blur-sm border-b border-[#E4E0D8]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
@@ -549,13 +606,44 @@ export default function App() {
               </a>
             </div>
 
-            {/* Zone 2: Minimal 5-item Primary Desktop Nav */}
+            {/* Zone 2: Minimal Primary Desktop Nav */}
             <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
               <button
+                ref={shopBtnRef}
                 type="button"
                 aria-expanded={megaOpen}
-                onMouseEnter={() => setMegaOpen(true)}
-                onClick={() => setMegaOpen((prev) => !prev)}
+                onMouseEnter={() => {
+                  if (megaLeaveTimerRef.current) {
+                    window.clearTimeout(megaLeaveTimerRef.current);
+                    megaLeaveTimerRef.current = null;
+                  }
+                  if (!megaOpen) {
+                    hoverOpenedAtRef.current = Date.now();
+                    setMegaFocusFirst(false);
+                    setMegaOpen(true);
+                  }
+                }}
+                onClick={() => {
+                  if (megaOpen && Date.now() - hoverOpenedAtRef.current < 300) {
+                    return;
+                  }
+                  if (megaOpen) {
+                    closeMega(false);
+                  } else {
+                    setMegaFocusFirst(false);
+                    setMegaOpen(true);
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setMegaFocusFirst(true);
+                    setMegaOpen(true);
+                  } else if (e.key === 'Escape' && megaOpen) {
+                    e.preventDefault();
+                    closeMega(true);
+                  }
+                }}
                 className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0 cursor-pointer py-2"
               >
                 <span>{ct.nav.shop}</span>
@@ -571,9 +659,11 @@ export default function App() {
               <a href="#cooperative" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
                 {ct.nav.ourAtlas}
               </a>
-              <a href="#atelier" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
-                {ct.nav.journal}
-              </a>
+              {showOwnerNotes && (
+                <a href="#atelier" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
+                  {ct.nav.journal}
+                </a>
+              )}
               <a href="#faq" className="text-xs uppercase tracking-[0.14em] text-[#4A463E] hover:text-[#181816] whitespace-nowrap shrink-0">
                 {ct.nav.faq}
               </a>
@@ -653,9 +743,10 @@ export default function App() {
 
           <ShopMegaMenu
             open={megaOpen}
+            focusFirstOnOpen={megaFocusFirst}
             lang={lang}
             currency={currency}
-            onClose={() => setMegaOpen(false)}
+            onClose={closeMega}
             onSelectCollection={(col) => handleSelectCollection(col)}
             onSelectUseArea={(area) => handleSelectUseArea(area)}
             onSelectFilterMode={handleSelectFilterMode}
@@ -716,19 +807,21 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Honest Fact Bar */}
+                {/* Honest Fact Bar (computed from CATALOG and COLLECTIONS) */}
                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[#E4E0D8]">
                   <div>
-                    <dt className="text-[10px] uppercase tracking-[0.14em] text-[#7D786E]">{t.stats.oilsLabel}</dt>
-                    <dd className="font-display text-2xl text-[#181816] mt-0.5 tabular-nums">{t.stats.oilsValue}</dd>
+                    <dt className="text-[10px] uppercase tracking-[0.14em] text-[#7D786E]">{ct.catalogUi.heroProductsLabel}</dt>
+                    <dd className="font-display text-2xl text-[#181816] mt-0.5 tabular-nums">
+                      {ct.catalogUi.heroProductsValue.replace('{count}', String(CATALOG.length))}
+                    </dd>
                   </div>
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-[0.14em] text-[#7D786E]">{t.stats.formulationsLabel}</dt>
-                    <dd className="font-display text-2xl text-[#181816] mt-0.5">{t.stats.formulationsValue}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-[0.14em] text-[#7D786E]">{t.stats.docsLabel}</dt>
-                    <dd className="font-display text-2xl text-[#181816] mt-0.5">{t.stats.docsValue}</dd>
+                  <div className="sm:col-span-2">
+                    <dt className="text-[10px] uppercase tracking-[0.14em] text-[#7D786E]">
+                      {ct.catalogUi.heroCollectionsLabel.replace('{count}', String(activeCollections.length))}
+                    </dt>
+                    <dd className="font-display text-lg text-[#181816] mt-0.5 leading-snug">
+                      {activeCollections.map((c) => ct.collections[c.id]).join(' · ')}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-[10px] uppercase tracking-[0.14em] text-[#7D786E]">{t.stats.languagesLabel}</dt>
@@ -739,13 +832,19 @@ export default function App() {
 
               <div className="lg:col-span-6">
                 <figure className="bg-[#EFECE6] border border-[#E4E0D8] overflow-hidden">
-                  <img
-                    src={MEDIA_ASSETS.hero}
-                    alt={t.hero.imageAlt}
-                    className="w-full aspect-[4/3] object-cover"
-                  />
+                  <div className="aspect-[4/3] w-full overflow-hidden">
+                    <ResponsivePicture
+                      base={MEDIA_IMAGE_BASES.hero}
+                      alt={t.hero.imageAlt}
+                      width={1200}
+                      height={896}
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      priority
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                   <figcaption className="px-4 py-2.5 bg-white border-t border-[#E4E0D8] text-[11px] text-[#5C584F]">
-                    {t.hero.imageCaption}
+                    {showOwnerNotes ? t.hero.imageCaption : ct.catalogUi.customerPhotoNote}
                   </figcaption>
                 </figure>
               </div>
@@ -768,28 +867,28 @@ export default function App() {
                   key: 'face',
                   title: ct.ritualTiles.faceTitle,
                   sub: ct.ritualTiles.faceSub,
-                  img: SKU_BOTTLE_IMAGES['face-ritual-set'],
+                  imgBase: SKU_IMAGE_BASES['face-ritual-set'],
                   onClick: () => handleSelectUseArea('face'),
                 },
                 {
                   key: 'hair',
                   title: ct.ritualTiles.hairTitle,
                   sub: ct.ritualTiles.hairSub,
-                  img: SKU_BOTTLE_IMAGES['hair-ritual-set'],
+                  imgBase: SKU_IMAGE_BASES['hair-ritual-set'],
                   onClick: () => handleSelectUseArea('hair'),
                 },
                 {
                   key: 'hammam',
                   title: ct.ritualTiles.hammamTitle,
                   sub: ct.ritualTiles.hammamSub,
-                  img: SKU_BOTTLE_IMAGES['hammam-ritual-box'],
+                  imgBase: SKU_IMAGE_BASES['hammam-ritual-box'],
                   onClick: () => handleSelectCollection('hammam'),
                 },
                 {
                   key: 'gifts',
                   title: ct.ritualTiles.giftsTitle,
                   sub: ct.ritualTiles.giftsSub,
-                  img: SKU_BOTTLE_IMAGES['gift-box'],
+                  imgBase: SKU_IMAGE_BASES['gift-box'],
                   onClick: () => handleSelectCollection('sets'),
                 },
               ].map((tile) => (
@@ -800,10 +899,12 @@ export default function App() {
                   className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors overflow-hidden cursor-pointer flex flex-col"
                 >
                   <div className="aspect-[4/5] w-full overflow-hidden bg-[#EFECE6]">
-                    <img
-                      src={tile.img}
+                    <ResponsivePicture
+                      base={tile.imgBase}
                       alt={tile.title}
-                      loading="lazy"
+                      width={800}
+                      height={1000}
+                      sizes="(max-width: 1024px) 50vw, 25vw"
                       className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
                     />
                   </div>
@@ -959,8 +1060,8 @@ export default function App() {
             <div className="py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B675E]">
               <span className="font-mono tabular-nums">
                 {ct.catalogUi.resultsCount
-                  .replace('{shown}', String(filteredProducts.length))
-                  .replace('{total}', String(CATALOG.length))}
+                  .replace('{shown}', String(Math.min(visibleCount, filteredProducts.length)))
+                  .replace('{total}', String(filteredProducts.length))}
               </span>
               {(activeCollection !== 'all' ||
                 activeUseArea !== 'all' ||
@@ -1002,21 +1103,22 @@ export default function App() {
                 </button>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-                {filteredProducts.map((product) => {
+                {filteredProducts.slice(0, visibleCount).map((product) => {
                   const firstAvailable = product.variants.find((v) => v.inStock);
                   const minPrice = getStartingPriceEur(product);
                   const saved = savedIds.includes(product.id);
                   const href = `?lang=${lang}#/product/${encodeURIComponent(product.slug)}`;
                   const isAdded = addedCardId === product.id;
                   const meta = getCollectionMeta(product.collection);
-                  const setSavings = isSetProduct(product) ? getSetSavingsEur(product) : 0;
-                  // Maximum 1 badge per card: priority Set savings -> New -> Best seller
+                  const setSavings = isSetProduct(product) ? getDisplaySetSavingsEur(product) : 0;
+                  // Maximum 1 badge per card: priority Set savings (>= €3) -> New -> Best seller
                   const badgeLabel =
-                    setSavings > 0
+                    setSavings >= 3
                       ? ct.catalogUi.badgeSave.replace(
                           '{amount}',
-                          formatPrice(setSavings, currency, lang)
+                          formatPrice(setSavings, currency, lang).replace(/\.00\b/, '')
                         )
                       : product.isNew
                         ? ct.catalogUi.badgeNew
@@ -1129,6 +1231,21 @@ export default function App() {
                   );
                 })}
               </div>
+              {filteredProducts.length > visibleCount && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 12)}
+                    className="px-7 py-3 border border-[#181816] bg-white text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer"
+                  >
+                    {ct.catalogUi.showMore.replace(
+                      '{remaining}',
+                      String(filteredProducts.length - visibleCount)
+                    )}
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </section>
 
@@ -1162,7 +1279,7 @@ export default function App() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {ct.hammamBand.steps.map((step) => {
                   const target = CATALOG_BY_ID[step.productId];
-                  const thumb = SKU_BOTTLE_IMAGES[step.productId];
+                  const thumbBase = SKU_IMAGE_BASES[step.productId];
                   return (
                     <button
                       key={step.number}
@@ -1171,11 +1288,13 @@ export default function App() {
                       className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors flex flex-col cursor-pointer"
                     >
                       <div className="aspect-[4/5] w-full overflow-hidden bg-[#EFECE6] relative">
-                        {thumb && (
-                          <img
-                            src={thumb}
+                        {thumbBase && (
+                          <ResponsivePicture
+                            base={thumbBase}
                             alt={step.title}
-                            loading="lazy"
+                            width={800}
+                            height={1000}
+                            sizes="(max-width: 1024px) 50vw, 25vw"
                             className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
                           />
                         )}
@@ -1201,12 +1320,16 @@ export default function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-5 space-y-4">
                 <figure className="bg-[#EFECE6] border border-[#E4E0D8] overflow-hidden">
-                  <img
-                    src={USER_ATTACHED_ASSETS.courtyardShowcase}
-                    alt={t.hero.imageAlt}
-                    loading="lazy"
-                    className="w-full aspect-[4/3] object-cover"
-                  />
+                  <div className="aspect-[4/3] w-full overflow-hidden">
+                    <ResponsivePicture
+                      base={USER_ATTACHED_BASES.courtyardShowcase}
+                      alt={t.hero.imageAlt}
+                      width={1200}
+                      height={670}
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                   <figcaption className="px-4 py-2 bg-white border-t border-[#E4E0D8] text-[11px] text-[#5C584F]">
                     {{
                       en: 'AtlasBotany collection — Moroccan courtyard showcase',
@@ -1219,12 +1342,16 @@ export default function App() {
                   </figcaption>
                 </figure>
                 <figure className="bg-[#EFECE6] border border-[#E4E0D8] overflow-hidden">
-                  <img
-                    src={MEDIA_ASSETS.cooperative}
-                    alt={t.cooperative.heading}
-                    loading="lazy"
-                    className="w-full aspect-[16/10] object-cover"
-                  />
+                  <div className="aspect-[16/10] w-full overflow-hidden">
+                    <ResponsivePicture
+                      base={MEDIA_IMAGE_BASES.cooperative}
+                      alt={t.cooperative.heading}
+                      width={1200}
+                      height={750}
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                   <figcaption className="px-4 py-2.5 bg-white border-t border-[#E4E0D8] text-[11px] text-[#5C584F]">
                     {t.cooperative.photoDisclosure}
                   </figcaption>
@@ -1270,12 +1397,12 @@ export default function App() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {ct.ourAtlas.origins.map((origin, idx) => {
-                  const img =
+                  const imgBase =
                     idx === 0
-                      ? ORIGIN_IMAGES.dades
+                      ? ORIGIN_IMAGE_BASES.dades
                       : idx === 1
-                        ? ORIGIN_IMAGES.moulouya
-                        : ORIGIN_IMAGES.argan;
+                        ? ORIGIN_IMAGE_BASES.moulouya
+                        : ORIGIN_IMAGE_BASES.argan;
                   const target = CATALOG_BY_ID[origin.productId];
                   return (
                     <button
@@ -1285,10 +1412,12 @@ export default function App() {
                       className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors overflow-hidden flex flex-col cursor-pointer"
                     >
                       <div className="aspect-[3/2] w-full overflow-hidden bg-[#EFECE6]">
-                        <img
-                          src={img}
+                        <ResponsivePicture
+                          base={imgBase}
                           alt={origin.title}
-                          loading="lazy"
+                          width={800}
+                          height={533}
+                          sizes="(max-width: 768px) 100vw, 33vw"
                           className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
                         />
                       </div>
@@ -1308,24 +1437,26 @@ export default function App() {
             </div>
           </section>
 
-          {/* Optional Lazy-Loaded Atelier */}
-          <Suspense
-            fallback={
-              <div className="py-16 text-center text-xs text-[#6B675E] border-y border-[#E4E0D8]">
-                {t.common.loading}
-              </div>
-            }
-          >
-            <AtelierSection
-              lang={lang}
-              ambientPlaying={ambientPlaying}
-              onToggleAmbient={handleToggleAmbient}
-              onPlayVoice={playVoice}
-              activeVoiceId={activeVoiceId}
-              loadingVoiceId={loadingVoiceId}
-              onStopVoice={stopVoice}
-            />
-          </Suspense>
+          {/* Optional Lazy-Loaded Atelier (hidden from customers when SHOW_OWNER_NOTES is false) */}
+          {showOwnerNotes && (
+            <Suspense
+              fallback={
+                <div className="py-16 text-center text-xs text-[#6B675E] border-y border-[#E4E0D8]">
+                  {t.common.loading}
+                </div>
+              }
+            >
+              <AtelierSection
+                lang={lang}
+                ambientPlaying={ambientPlaying}
+                onToggleAmbient={handleToggleAmbient}
+                onPlayVoice={playVoice}
+                activeVoiceId={activeVoiceId}
+                loadingVoiceId={loadingVoiceId}
+                onStopVoice={stopVoice}
+              />
+            </Suspense>
+          )}
 
           {/* Honest FAQ */}
           <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -1379,7 +1510,7 @@ export default function App() {
         {/* Footer with all 5 draft policy modals */}
         <footer className="bg-[#181816] text-[#FAF9F7] border-t border-[#2E2D28]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-[#2E2D28]">
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${showOwnerNotes ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-8 pb-10 border-b border-[#2E2D28]`}>
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <AtlasEmblem className="w-6 h-5 text-[#C9B382]" />
@@ -1436,21 +1567,23 @@ export default function App() {
                 </ul>
               </div>
 
-              <div>
-                <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#C9B382] mb-3">
-                  {t.footer.colAiGeo}
-                </h3>
-                <ul className="space-y-2 text-xs text-[#D6D2C8]">
-                  <li>
-                    <button type="button" onClick={() => setSchemaOpen(true)} className="hover:text-white cursor-pointer">
-                      {t.footer.aiDirectoryTitle}
-                    </button>
-                  </li>
-                  <li><a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="hover:text-white">/llms.txt</a></li>
-                  <li><a href="/api/catalog.json" target="_blank" rel="noopener noreferrer" className="hover:text-white">/api/catalog.json</a></li>
-                  <li><a href="/api/schema.json" target="_blank" rel="noopener noreferrer" className="hover:text-white">/api/schema.json</a></li>
-                </ul>
-              </div>
+              {showOwnerNotes && (
+                <div>
+                  <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#C9B382] mb-3">
+                    {t.footer.colAiGeo}
+                  </h3>
+                  <ul className="space-y-2 text-xs text-[#D6D2C8]">
+                    <li>
+                      <button type="button" onClick={() => setSchemaOpen(true)} className="hover:text-white cursor-pointer">
+                        {t.footer.aiDirectoryTitle}
+                      </button>
+                    </li>
+                    <li><a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="hover:text-white">/llms.txt</a></li>
+                    <li><a href="/api/catalog.json" target="_blank" rel="noopener noreferrer" className="hover:text-white">/api/catalog.json</a></li>
+                    <li><a href="/api/schema.json" target="_blank" rel="noopener noreferrer" className="hover:text-white">/api/schema.json</a></li>
+                  </ul>
+                </div>
+              )}
             </div>
 
             <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#9E998E]">

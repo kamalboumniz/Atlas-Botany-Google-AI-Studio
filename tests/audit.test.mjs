@@ -7,6 +7,7 @@ import {
   CATALOG,
   getActiveCollections,
   getCrossSellProducts,
+  getDisplaySetSavingsEur,
   getSetValueEur,
   getStartingPriceEur,
   isOilProduct,
@@ -82,8 +83,9 @@ test('all 24 SKUs are unique, honest, and fully localized without fake ratings o
   }
 });
 
-test('full 38-item catalog passes localization, pricing, compliance, set value, and cross-sell checks', () => {
-  assert.equal(CATALOG.length, 38);
+test('full 37-item catalog passes localization, pricing, compliance, set value, and cross-sell checks', () => {
+  assert.equal(CATALOG.length, 37);
+  assert.equal(CATALOG.some((p) => p.id === 'hammam-towel-fouta'), false, 'hammam-towel-fouta must be removed');
   const ids = new Set();
   const slugs = new Set();
   const numbers = new Set();
@@ -127,7 +129,17 @@ test('full 38-item catalog passes localization, pricing, compliance, set value, 
     if (isSetProduct(item)) {
       const value = getSetValueEur(item);
       const price = getStartingPriceEur(item);
-      assert.ok(price < value, `Set ${item.id} price €${price} must be below component value €${value}`);
+      const displaySavings = getDisplaySetSavingsEur(item);
+      if (item.id === 'hammam-ritual-box') {
+        assert.equal(value, 56, 'Hammam Ritual Box uses cosmetic-argan 30 ml (€16) => value €56');
+        assert.equal(displaySavings, 0, 'No savings badge shown when box price exceeds component value');
+      } else {
+        assert.ok(price < value, `Set ${item.id} price €${price} must be below component value €${value}`);
+        assert.equal(Number.isInteger(displaySavings), true, `Display savings must be whole euro on ${item.id}`);
+      }
+      if (item.id === 'oil-discovery-set') {
+        assert.equal(displaySavings, 5, 'Oil Discovery Set €4.93 saving rounds to whole €5');
+      }
     }
 
     const crossSell = getCrossSellProducts(item, 3);
@@ -172,10 +184,12 @@ test('flagged audit product corrections are enforced', () => {
   assert.ok(laurel.variants.every((v) => v.inStock === false));
 });
 
-test('Schema.org JSON-LD covers all 38 SKUs, per-collection ItemLists, and never leaks unverified images or ratings', () => {
+test('Schema.org JSON-LD covers all 37 SKUs, per-collection ItemLists, and never leaks unverified images, fouta, or ratings', () => {
   const graph = buildAtlasBotanyJsonLd('en', 'https://atlasbotany.com');
+  const serialized = JSON.stringify(graph);
+  assert.equal(serialized.includes('hammam-towel-fouta'), false, 'fouta must not appear in JSON-LD');
   const catalogList = graph['@graph'].find((n) => n['@id']?.endsWith('#catalog-itemlist'));
-  assert.equal(catalogList.itemListElement.length, 38);
+  assert.equal(catalogList.itemListElement.length, 37);
 
   const collectionLists = graph['@graph'].filter(
     (n) => n['@type'] === 'ItemList' && n['@id']?.includes('#collection-')
@@ -267,7 +281,8 @@ test('HTTP routes enforce honest 503 inquiry responses, wholesale SKU checks, an
     const cat = await catRes.json();
     assert.equal(cat.status, 'preview');
     assert.equal(cat.count, 24);
-    assert.equal(cat.productsCount, 38);
+    assert.equal(cat.productsCount, 37);
+    assert.equal(JSON.stringify(cat).includes('hammam-towel-fouta'), false, 'fouta must not appear in /api/catalog.json');
     assert.equal(cat.oils[0].rating, undefined);
 
     const notFoundRes = await fetch(`${base}/api/does-not-exist`);

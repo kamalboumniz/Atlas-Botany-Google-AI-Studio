@@ -82,6 +82,11 @@ export interface CatalogTranslationPack {
     regionPending: string;
     keyCompoundsLabel: string;
     materialLabel: string;
+    showMore: string;
+    customerPhotoNote: string;
+    heroProductsLabel: string;
+    heroProductsValue: string;
+    heroCollectionsLabel: string;
   };
   ritualTiles: {
     kicker: string;
@@ -145,12 +150,12 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       body: 'Body & Hammam',
       faceDesc: 'Botanical oils, hydrosols & clay masks',
       hairDesc: 'Scalp oils, rhassoul & cedar comb',
-      bodyDesc: 'Black soap, kessa, fouta & massage oils',
+      bodyDesc: 'Black soap, kessa, rhassoul & body oils',
     },
     collections: {
       all: 'All',
       oils: 'Oils',
-      oilsDesc: '24 Moroccan carrier, culinary & essential oils',
+      oilsDesc: 'Moroccan carrier, culinary & essential oils',
       floral_waters: 'Floral Waters',
       floral_watersDesc: 'Steam-distilled rose & orange blossom hydrosols',
       hammam: 'Hammam Ritual',
@@ -158,7 +163,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       sets: 'Sets & Gifts',
       setsDesc: 'Curated ritual boxes with built-in savings',
       accessories: 'Accessories',
-      accessoriesDesc: 'Cedar comb, amber dropper, fouta & rosebuds',
+      accessoriesDesc: 'Cedar comb, amber dropper & rosebuds',
     },
     productKinds: {
       oil: 'Botanical Oil',
@@ -195,6 +200,11 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       regionPending: 'Pending supplier confirmation',
       keyCompoundsLabel: 'Key compounds',
       materialLabel: 'Material',
+      showMore: 'Show more ({remaining} remaining)',
+      customerPhotoNote: 'Photo for illustration — final product photo coming soon.',
+      heroProductsLabel: 'Catalog',
+      heroProductsValue: '{count} products',
+      heroCollectionsLabel: '{count} collections',
     },
     ritualTiles: {
       kicker: 'Good by nature. Beautiful by ritual.',
@@ -283,12 +293,12 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       body: 'Corps & Hammam',
       faceDesc: 'Huiles, eaux florales & argile minérale',
       hairDesc: 'Huiles capillaires, rhassoul & peigne en cèdre',
-      bodyDesc: 'Savon noir, kessa, fouta & huiles corps',
+      bodyDesc: 'Savon noir, kessa, rhassoul & huiles corps',
     },
     collections: {
       all: 'Tout',
       oils: 'Huiles',
-      oilsDesc: '24 huiles végétales, culinaires et essentielles',
+      oilsDesc: 'Huiles végétales, culinaires et essentielles',
       floral_waters: 'Eaux Florales',
       floral_watersDesc: 'Hydrolats distillés de rose et fleur d’oranger',
       hammam: 'Rituel Hammam',
@@ -296,7 +306,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       sets: 'Coffrets & Cadeaux',
       setsDesc: 'Rituels composés avec économie intégrée',
       accessories: 'Accessoires',
-      accessoriesDesc: 'Peigne en cèdre, flacon pipette, fouta & boutons de rose',
+      accessoriesDesc: 'Peigne en cèdre, flacon pipette & boutons de rose',
     },
     productKinds: {
       oil: 'Huile végétale',
@@ -333,6 +343,11 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       regionPending: 'En attente de confirmation fournisseur',
       keyCompoundsLabel: 'Composés clés',
       materialLabel: 'Matière',
+      showMore: 'Afficher plus ({remaining} restants)',
+      customerPhotoNote: 'Photo illustrative — photo finale du produit à venir.',
+      heroProductsLabel: 'Catalogue',
+      heroProductsValue: '{count} produits',
+      heroCollectionsLabel: '{count} collections',
     },
     ritualTiles: {
       kicker: 'Bon par nature. Beau par rituel.',
@@ -421,12 +436,12 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       body: 'Körper & Hammam',
       faceDesc: 'Öle, Blütenwasser & Mineralerde',
       hairDesc: 'Haaröle, Rhassoul & Zedernkamm',
-      bodyDesc: 'Schwarze Seife, Kessa, Fouta & Körperöle',
+      bodyDesc: 'Schwarze Seife, Kessa, Rhassoul & Körperöle',
     },
     collections: {
       all: 'Alle',
       oils: 'Öle',
-      oilsDesc: '24 Träger-, Speise- & ätherische Öle',
+      oilsDesc: 'Träger-, Speise- & ätherische Öle',
       floral_waters: 'Blütenwasser',
       floral_watersDesc: 'Dampfdestilliertes Rosen- & Orangenblütenwasser',
       hammam: 'Hammam-Ritual',
@@ -434,7 +449,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       sets: 'Sets & Geschenke',
       setsDesc: 'Abgestimmte Ritualboxen mit Set-Vorteil',
       accessories: 'Accessoires',
-      accessoriesDesc: 'Zedernkamm, Pipettenflasche, Fouta & Rosenknospen',
+      accessoriesDesc: 'Zedernkamm, Pipettenflasche & Rosenknospen',
     },
     productKinds: {
       oil: 'Pflanzenöl',
@@ -471,6 +486,11 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       regionPending: 'Lieferantenbestätigung ausstehend',
       keyCompoundsLabel: 'Schlüsselkomponenten',
       materialLabel: 'Material',
+      showMore: 'Mehr anzeigen ({remaining} verbleibend)',
+      customerPhotoNote: 'Symbolbild — finales Produktfoto folgt bald.',
+      heroProductsLabel: 'Katalog',
+      heroProductsValue: '{count} Produkte',
+      heroCollectionsLabel: '{count} Kollektionen',
     },
     ritualTiles: {
       kicker: 'Gut von Natur aus. Schön im Ritual.',
@@ -559,12 +579,12 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       body: 'Cuerpo y Hammam',
       faceDesc: 'Aceites, aguas florales y arcilla mineral',
       hairDesc: 'Aceites capilares, rhassoul y peine de cedro',
-      bodyDesc: 'Jabón negro, kessa, fouta y aceites corporales',
+      bodyDesc: 'Jabón negro, kessa, rhassoul y aceites corporales',
     },
     collections: {
       all: 'Todo',
       oils: 'Aceites',
-      oilsDesc: '24 aceites portadores, culinarios y esenciales',
+      oilsDesc: 'Aceites portadores, culinarios y esenciales',
       floral_waters: 'Aguas Florales',
       floral_watersDesc: 'Hidrolatos de rosa y azahar destilados al vapor',
       hammam: 'Ritual Hammam',
@@ -572,7 +592,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       sets: 'Sets y Regalos',
       setsDesc: 'Cajas ritual con ahorro calculado automáticamente',
       accessories: 'Accesorios',
-      accessoriesDesc: 'Peine de cedro, gotero ámbar, fouta y capullos',
+      accessoriesDesc: 'Peine de cedro, gotero ámbar y capullos de rosa',
     },
     productKinds: {
       oil: 'Aceite botánico',
@@ -609,6 +629,11 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       regionPending: 'Pendiente de confirmación del proveedor',
       keyCompoundsLabel: 'Compuestos clave',
       materialLabel: 'Material',
+      showMore: 'Mostrar más ({remaining} restantes)',
+      customerPhotoNote: 'Foto ilustrativa — foto final del producto próximamente.',
+      heroProductsLabel: 'Catálogo',
+      heroProductsValue: '{count} productos',
+      heroCollectionsLabel: '{count} colecciones',
     },
     ritualTiles: {
       kicker: 'Bueno por naturaleza. Bello en el ritual.',
@@ -697,12 +722,12 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       body: '身体与浴',
       faceDesc: '植物油、花水纯露与矿物泥膜',
       hairDesc: '护发油、火山泥与雪松木梳',
-      bodyDesc: '黑皂、搓澡手套、棉巾与身体油',
+      bodyDesc: '黑皂、搓澡手套、火山泥与身体油',
     },
     collections: {
       all: '全部',
       oils: '植物油',
-      oilsDesc: '24款基础油、膳食油与单方精油',
+      oilsDesc: '摩洛哥基础油、膳食油与单方精油',
       floral_waters: '花水纯露',
       floral_watersDesc: '蒸馏大马士革玫瑰与橙花纯露',
       hammam: '摩洛哥浴',
@@ -710,7 +735,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       sets: '礼盒与套装',
       setsDesc: '精选搭配仪式盒，自动计算套装优惠',
       accessories: '护理器具',
-      accessoriesDesc: '雪松木梳、琥珀滴管瓶、纯棉浴巾与玫瑰花蕾',
+      accessoriesDesc: '雪松木梳、琥珀滴管瓶与干玫瑰花蕾',
     },
     productKinds: {
       oil: '植物油',
@@ -747,6 +772,11 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       regionPending: '待供应商确认',
       keyCompoundsLabel: '主要成分',
       materialLabel: '材质',
+      showMore: '显示更多（剩余 {remaining} 件）',
+      customerPhotoNote: '示意参考图 — 最终实物照片即将上线。',
+      heroProductsLabel: '目录',
+      heroProductsValue: '{count} 件商品',
+      heroCollectionsLabel: '{count} 个系列',
     },
     ritualTiles: {
       kicker: '顺应自然，成全日常仪式。',
@@ -835,12 +865,12 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       body: 'الجسم والحمام',
       faceDesc: 'زيوت، مياه زهرية وطين معدني',
       hairDesc: 'زيوت شعر، غاسول ومشط أرز',
-      bodyDesc: 'صابون بلدي، كيسة، فوطة وزيوت جسم',
+      bodyDesc: 'صابون بلدي، كيسة، غاسول وزيوت جسم',
     },
     collections: {
       all: 'الكل',
       oils: 'الزيوت',
-      oilsDesc: '24 زيتاً نباتياً وغذائياً وعطرياً',
+      oilsDesc: 'زيوت نباتية وغذائية وعطرية من المغرب',
       floral_waters: 'المياه الزهرية',
       floral_watersDesc: 'مقطرات الورد وزهر البرتقال بالبخار',
       hammam: 'طقس الحمام',
@@ -848,7 +878,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       sets: 'المجموعات والهدايا',
       setsDesc: 'صناديق طقوس متكاملة بوفر محسوب تلقائياً',
       accessories: 'الإكسسوارات',
-      accessoriesDesc: 'مشط أرز، قطارة عنبرية، فوطة وبراعم ورد',
+      accessoriesDesc: 'مشط أرز، قطارة عنبرية وبراعم ورد',
     },
     productKinds: {
       oil: 'زيت نباتي',
@@ -885,6 +915,11 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       regionPending: 'بانتظار تأكيد المورد',
       keyCompoundsLabel: 'المركبات الرئيسية',
       materialLabel: 'المادة',
+      showMore: 'عرض المزيد ({remaining} متبقية)',
+      customerPhotoNote: 'صورة توضيحية — صورة المنتج النهائية قريباً.',
+      heroProductsLabel: 'المجموعة',
+      heroProductsValue: '{count} منتجاً',
+      heroCollectionsLabel: '{count} مجموعات',
     },
     ritualTiles: {
       kicker: 'خير من الطبيعة. جمال في الطقس.',

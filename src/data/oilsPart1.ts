@@ -108,7 +108,16 @@ export const OILS_PART_1: OilProduct[] = [
     imagePosition: '50% 45%',
     accentSwatch: '#D4AC4A',
     featured: true,
+    verificationNote: {
+      en: '30 ml variant (€16) added for ritual sets — price pending owner confirmation.',
+      fr: 'Format 30 ml (16 €) ajouté pour les coffrets — prix en attente de confirmation.',
+      de: '30-ml-Größe (16 €) für Ritual-Sets ergänzt — Preis noch zu bestätigen.',
+      es: 'Tamaño de 30 ml (€16) añadido para sets — precio pendiente de confirmación.',
+      zh: '为礼盒新增 30 ml 规格（€16），价格待确认。',
+      ar: 'تمت إضافة حجم 30 مل (16 يورو) للمجموعات — السعر قيد التأكيد.',
+    },
     variants: [
+      { size: '30 ml', priceEur: 16, inStock: true },
       { size: '50 ml', priceEur: 28, inStock: true },
       { size: '100 ml', priceEur: 48, inStock: true },
       { size: '250 ml', priceEur: 98, inStock: true },

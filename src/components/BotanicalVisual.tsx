@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { REFERENCE_PACKSHOT_IDS, MEDIA_ASSETS, SKU_BOTTLE_IMAGES } from '../data/assets';
+import {
+  imageSrcSet,
+  imageUrl,
+  MEDIA_IMAGE_BASES,
+  REFERENCE_PACKSHOT_IDS,
+  SKU_IMAGE_BASES,
+} from '../data/assets';
 import { TRANSLATIONS } from '../data/translations';
 import type { CatalogProduct, Language } from '../types';
 
@@ -23,6 +29,66 @@ export function AtlasEmblem({ className = 'w-6 h-6' }: { className?: string }) {
       <path d="M24 30C33 30 40.5 26.5 43.5 21C37 20 29.5 24 24 30Z" />
       <path d="M18 32.5H30" />
     </svg>
+  );
+}
+
+interface ResponsivePictureProps {
+  base: string;
+  alt: string;
+  width: number;
+  height: number;
+  sizes: string;
+  className?: string;
+  priority?: boolean;
+  thumbnail?: boolean;
+  objectPosition?: string;
+  onError?: () => void;
+}
+
+export function ResponsivePicture({
+  base,
+  alt,
+  width,
+  height,
+  sizes,
+  className = 'w-full h-full object-cover',
+  priority = false,
+  thumbnail = false,
+  objectPosition,
+  onError,
+}: ResponsivePictureProps) {
+  if (thumbnail) {
+    return (
+      <img
+        src={imageUrl(base, 400, 'webp')}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        onError={onError}
+        style={objectPosition ? { objectPosition } : undefined}
+        className={className}
+      />
+    );
+  }
+  return (
+    <picture className="block w-full h-full">
+      <source type="image/avif" srcSet={imageSrcSet(base, 'avif')} sizes={sizes} />
+      <source type="image/webp" srcSet={imageSrcSet(base, 'webp')} sizes={sizes} />
+      <img
+        src={imageUrl(base, priority ? 1200 : 800, 'webp')}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+        onError={onError}
+        style={objectPosition ? { objectPosition } : undefined}
+        className={className}
+      />
+    </picture>
   );
 }
 
@@ -81,6 +147,10 @@ interface OilImageFrameProps {
   aspectClass?: string;
   className?: string;
   showIndex?: boolean;
+  showBadges?: boolean;
+  priority?: boolean;
+  thumbnail?: boolean;
+  sizes?: string;
 }
 
 export function OilImageFrame({
@@ -90,35 +160,44 @@ export function OilImageFrame({
   aspectClass = 'aspect-[4/3]',
   className = '',
   showIndex = true,
+  showBadges = true,
+  priority = false,
+  thumbnail = false,
+  sizes = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw',
 }: OilImageFrameProps) {
   const [failed, setFailed] = useState(false);
   const hasRefPackshot = REFERENCE_PACKSHOT_IDS.has(oil.id);
   const isOil = 'formulationType' in oil;
-  const dedicatedSrc =
-    SKU_BOTTLE_IMAGES[oil.id] ||
-    (hasRefPackshot || !isOil ? MEDIA_ASSETS[oil.imageArchetype] : undefined);
+  const dedicatedBase =
+    SKU_IMAGE_BASES[oil.id] ||
+    (hasRefPackshot || !isOil ? MEDIA_IMAGE_BASES[oil.imageArchetype] : undefined);
   const t = TRANSLATIONS[lang];
 
-  if (dedicatedSrc && !failed) {
+  if (dedicatedBase && !failed) {
     return (
       <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#EFECE6] ${className}`}>
-        <img
-          src={dedicatedSrc}
+        <ResponsivePicture
+          base={dedicatedBase}
           alt={alt}
-          referrerPolicy="no-referrer"
-          loading="lazy"
+          width={thumbnail ? 400 : 800}
+          height={thumbnail ? 500 : 1000}
+          sizes={sizes}
+          priority={priority}
+          thumbnail={thumbnail}
+          objectPosition={hasRefPackshot ? oil.imagePosition || '50% 50%' : '50% 50%'}
           onError={() => setFailed(true)}
-          style={{ objectPosition: hasRefPackshot ? oil.imagePosition || '50% 50%' : '50% 50%' }}
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
-        {showIndex && (
+        {showBadges && showIndex && (
           <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FAF9F7]/92 backdrop-blur-xs text-[#181816] border border-[#E4E0D8]/80 font-mono text-[11px] tabular-nums tracking-wide">
             No. {oil.number}
           </div>
         )}
-        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#181816]/72 text-[#FAF9F7] text-[10px] tracking-wide">
-          {hasRefPackshot ? REF_SHOT_TAG[lang] : PREVIEW_TAG[lang]}
-        </div>
+        {showBadges && (
+          <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#181816]/72 text-[#FAF9F7] text-[10px] tracking-wide">
+            {hasRefPackshot ? REF_SHOT_TAG[lang] : PREVIEW_TAG[lang]}
+          </div>
+        )}
       </div>
     );
   }
@@ -233,7 +312,7 @@ export function OilImageFrame({
         </div>
       </div>
 
-      {showIndex && (
+      {showBadges && showIndex && (
         <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FAF9F7]/92 backdrop-blur-xs text-[#181816] border border-[#E4E0D8]/80 font-mono text-[11px] tabular-nums tracking-wide flex items-center gap-1.5 z-20">
           <span
             className="w-2 h-2 rounded-full border border-black/15 shrink-0"
@@ -244,9 +323,11 @@ export function OilImageFrame({
         </div>
       )}
 
-      <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#FAF9F7]/90 border border-[#DFD8CA] text-[#5C584F] text-[10px] tracking-wide z-20">
-        {PREVIEW_TAG[lang]}
-      </div>
+      {showBadges && (
+        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#FAF9F7]/90 border border-[#DFD8CA] text-[#5C584F] text-[10px] tracking-wide z-20">
+          {PREVIEW_TAG[lang]}
+        </div>
+      )}
     </div>
   );
 }

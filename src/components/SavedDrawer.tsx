@@ -86,6 +86,8 @@ export function SavedDrawer({
                     lang={lang}
                     aspectClass="aspect-[4/5]"
                     showIndex={false}
+                    showBadges={false}
+                    thumbnail
                   />
                 </a>
                 <div className="flex-1 min-w-0 flex flex-col justify-between">

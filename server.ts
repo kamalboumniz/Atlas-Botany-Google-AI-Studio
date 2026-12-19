@@ -194,6 +194,16 @@ export function injectLocalizedHeadAndJsonLd(html: string, req: Request): string
     out = out.replace('</head>', `    ${jsonTag}\n  </head>`);
   }
 
+  const showOwnerNotes = process.env.SHOW_OWNER_NOTES === 'true';
+  out = out.replace(
+    /<script id="atlasbotany-flags">[\s\S]*?<\/script>\s*/i,
+    ''
+  );
+  out = out.replace(
+    '</head>',
+    `    <script id="atlasbotany-flags">window.__SHOW_OWNER_NOTES__=${showOwnerNotes ? 'true' : 'false'};</script>\n  </head>`
+  );
+
   return out;
 }
 

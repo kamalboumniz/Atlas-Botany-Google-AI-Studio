@@ -1,102 +1,135 @@
 import type { ImageArchetype } from '../types';
 
+export type ImageWidth = 400 | 800 | 1200;
+
+export function imageUrl(base: string, width: ImageWidth = 800, ext: 'webp' | 'avif' = 'webp'): string {
+  return `/images/${base}-${width}.${ext}`;
+}
+
+export function imageSrcSet(base: string, ext: 'webp' | 'avif'): string {
+  return `${imageUrl(base, 400, ext)} 400w, ${imageUrl(base, 800, ext)} 800w, ${imageUrl(base, 1200, ext)} 1200w`;
+}
+
+export const MEDIA_IMAGE_BASES: Record<ImageArchetype, string> = {
+  hero: 'hero-showcase',
+  argan: 'cosmetic-argan',
+  prickly: 'prickly-pear-seed',
+  rose: 'damask-rose-elixir',
+  botanical: 'nigella-black-seed',
+  blueTansy: 'blue-tansy',
+  cooperative: 'cooperative-press',
+  floralWater: 'damask-rose-water',
+  hammam: 'rhassoul-clay',
+  accessory: 'atlas-cedar-wood-comb',
+  set: 'hammam-ritual-box',
+};
+
 export const MEDIA_ASSETS: Record<ImageArchetype, string> = {
-  hero: '/src/assets/images/hero_atlasbotany_showcase_1797622805488.jpg',
-  argan: '/src/assets/images/bottle_argan_labeled_1797622806007.jpg',
-  prickly: '/src/assets/images/bottle_prickly_pear_labeled_1797622806297.jpg',
-  rose: '/src/assets/images/bottle_damask_rose_labeled_1797622807902.jpg',
-  botanical: '/src/assets/images/bottle_black_seed_labeled_1797622808346.jpg',
-  blueTansy: '/src/assets/images/bottle_blue_tansy_labeled_1797622809228.jpg',
-  cooperative: '/src/assets/images/cooperative_women_press_1797621955418.jpg',
-  floralWater: '/src/assets/images/damask_rose_water_1797641064357.jpg',
-  hammam: '/src/assets/images/rhassoul_clay_1797641065749.jpg',
-  accessory: '/src/assets/images/atlas_cedar_comb_1797641077306.jpg',
-  set: '/src/assets/images/hammam_ritual_box_set_v2_1797641108491.jpg',
+  hero: imageUrl('hero-showcase', 1200, 'webp'),
+  argan: imageUrl('cosmetic-argan', 800, 'webp'),
+  prickly: imageUrl('prickly-pear-seed', 800, 'webp'),
+  rose: imageUrl('damask-rose-elixir', 800, 'webp'),
+  botanical: imageUrl('nigella-black-seed', 800, 'webp'),
+  blueTansy: imageUrl('blue-tansy', 800, 'webp'),
+  cooperative: imageUrl('cooperative-press', 1200, 'webp'),
+  floralWater: imageUrl('damask-rose-water', 800, 'webp'),
+  hammam: imageUrl('rhassoul-clay', 800, 'webp'),
+  accessory: imageUrl('atlas-cedar-wood-comb', 800, 'webp'),
+  set: imageUrl('hammam-ritual-box', 800, 'webp'),
 };
 
 /**
  * Only SKUs whose existing photograph broadly matches the formulation are shown as a
  * labeled reference packshot in the UI.
- * Retired from automatic product rendering pending replacement photography:
- * - prickly-pear-seed (saturation too vivid; pending neutral-light sample shot)
- * - damask-rose-elixir (blush-pink liquid labeled "Damask Rose Oil" misrepresents macerate)
- * - nigella-black-seed (bottle prints "30 mL" vs catalog sizes 50/100/250 mL)
- * - blue-tansy (depicts blue daisy flowers instead of yellow Tanacetum annuum flowers)
  */
 export const REFERENCE_PACKSHOT_IDS = new Set<string>(['cosmetic-argan']);
 
-/**
- * Additional user-supplied hyperrealistic images kept alongside existing media.
- * - courtyardShowcase: clean Moroccan courtyard vessel collection photograph (no baked UI).
- * - conceptMockup: full homepage mockup screenshot (displayed exclusively as a labeled
- *   design concept slide in the Atelier slideshow so baked UI is never mistaken for live controls).
- */
+export const USER_ATTACHED_BASES = {
+  courtyardShowcase: 'courtyard-showcase',
+} as const;
+
 export const USER_ATTACHED_ASSETS = {
-  courtyardShowcase: '/assets/aistudio/file_00000000288081f5b362eff5248be17e_a1030ec6.png',
+  courtyardShowcase: imageUrl('courtyard-showcase', 1200, 'webp'),
   conceptMockup: '/assets/aistudio/file_000000009ff081f58d1dd5a7199a7c05_f8e1bf9c.png',
 } as const;
 
 /**
- * Dedicated hyperrealistic transparent-glass bottle photographs for all 24 SKUs.
- * - cosmetic-argan preserves the existing 100 mL reference packshot unchanged.
- * - The remaining 23 SKUs use consistent draped-silk / travertine studio renders
- *   with bold "ATLAS BOTANY" branding and exact oil names (no volume numbers or seals).
- * - Catalog records keep verifiedPhoto: false until neutral-light batch photography exists.
+ * Base names inside /public/images/ for all 37 catalog SKUs (each available in 400/800/1200w WebP + AVIF).
+ * All generated renders keep verifiedPhoto: false until real studio batch photography is supplied.
  */
-export const SKU_BOTTLE_IMAGES: Record<string, string> = {
-  'prickly-pear-seed': '/src/assets/images/prickly_pear_bottle_1797632420696.jpg',
-  'cosmetic-argan': '/src/assets/images/bottle_argan_labeled_1797622806007.jpg',
-  'damask-rose-elixir': '/src/assets/images/damask_rose_bottle_1797632421843.jpg',
-  'pomegranate-seed': '/src/assets/images/pomegranate_bottle_1797632422033.jpg',
-  'wild-rosehip': '/src/assets/images/rosehip_bottle_1797632421043.jpg',
-  'saffron-argan': '/src/assets/images/saffron_argan_bottle_1797632422653.jpg',
-  'nigella-black-seed': '/src/assets/images/black_seed_bottle_1797632423086.jpg',
-  'rosemary-essential': '/src/assets/images/rosemary_bottle_1797632464674.jpg',
-  'sweet-almond': '/src/assets/images/sweet_almond_bottle_1797632465474.jpg',
-  'castor-cold-pressed': '/src/assets/images/castor_bottle_1797632467352.jpg',
-  'amla-argan-hair': '/src/assets/images/amla_argan_bottle_1797632466937.jpg',
-  'culinary-argan': '/src/assets/images/culinary_argan_bottle_1797632467643.jpg',
-  'high-phenolic-olive': '/src/assets/images/olive_bottle_1797632467953.jpg',
-  'organic-sesame': '/src/assets/images/sesame_bottle_1797632487101.jpg',
-  'wild-walnut': '/src/assets/images/walnut_bottle_1797632486052.jpg',
-  'moroccan-neroli': '/src/assets/images/neroli_bottle_1797632486926.jpg',
-  'atlas-cedarwood': '/src/assets/images/cedarwood_bottle_1797632486437.jpg',
-  'organic-verbena': '/src/assets/images/verbena_bottle_1797632487956.jpg',
-  'wild-thyme-zaatar': '/src/assets/images/thyme_bottle_1797632487617.jpg',
-  'blue-tansy': '/src/assets/images/blue_tansy_bottle_1797632504500.jpg',
-  'eucalyptus-globulus': '/src/assets/images/eucalyptus_bottle_1797632505263.jpg',
-  'wild-lavender': '/src/assets/images/lavender_bottle_1797632506169.jpg',
-  'organic-chamomile': '/src/assets/images/chamomile_bottle_1797632506489.jpg',
-  'laurel-berry-leaf': '/src/assets/images/laurel_bottle_1797632505761.jpg',
-  // Floral waters (blank glass, clear liquid)
-  'damask-rose-water': '/src/assets/images/damask_rose_water_1797641064357.jpg',
-  'orange-blossom-water': '/src/assets/images/orange_blossom_water_1797641063896.jpg',
+export const SKU_IMAGE_BASES: Record<string, string> = {
+  'prickly-pear-seed': 'prickly-pear-seed',
+  'cosmetic-argan': 'cosmetic-argan',
+  'damask-rose-elixir': 'damask-rose-elixir',
+  'pomegranate-seed': 'pomegranate-seed',
+  'wild-rosehip': 'wild-rosehip',
+  'saffron-argan': 'saffron-argan',
+  'nigella-black-seed': 'nigella-black-seed',
+  'rosemary-essential': 'rosemary-essential',
+  'sweet-almond': 'sweet-almond',
+  'castor-cold-pressed': 'castor-cold-pressed',
+  'amla-argan-hair': 'amla-argan-hair',
+  'culinary-argan': 'culinary-argan',
+  'high-phenolic-olive': 'high-phenolic-olive',
+  'organic-sesame': 'organic-sesame',
+  'wild-walnut': 'wild-walnut',
+  'moroccan-neroli': 'moroccan-neroli',
+  'atlas-cedarwood': 'atlas-cedarwood',
+  'organic-verbena': 'organic-verbena',
+  'wild-thyme-zaatar': 'wild-thyme-zaatar',
+  'blue-tansy': 'blue-tansy',
+  'eucalyptus-globulus': 'eucalyptus-globulus',
+  'wild-lavender': 'wild-lavender',
+  'organic-chamomile': 'organic-chamomile',
+  'laurel-berry-leaf': 'laurel-berry-leaf',
+  // Floral waters
+  'damask-rose-water': 'damask-rose-water',
+  'orange-blossom-water': 'orange-blossom-water',
   // Hammam ritual
-  'rhassoul-clay': '/src/assets/images/rhassoul_clay_1797641065749.jpg',
-  'beldi-black-soap': '/src/assets/images/beldi_black_soap_1797641065942.jpg',
-  'kessa-exfoliating-glove': '/src/assets/images/kessa_exfoliating_glove_1797641066162.jpg',
+  'rhassoul-clay': 'rhassoul-clay',
+  'beldi-black-soap': 'beldi-black-soap',
+  'kessa-exfoliating-glove': 'kessa-exfoliating-glove',
   // Accessories
-  'atlas-cedar-wood-comb': '/src/assets/images/atlas_cedar_comb_1797641077306.jpg',
-  'amber-glass-dropper-bottle': '/src/assets/images/amber_dropper_bottle_1797641078727.jpg',
-  'hammam-towel-fouta': '/src/assets/images/hammam_fouta_towels_1797641078814.jpg',
-  'dried-damask-rosebuds': '/src/assets/images/dried_damask_rosebuds_1797641079487.jpg',
-  // Curated ritual sets (exact included items only)
-  'hammam-ritual-box': '/src/assets/images/hammam_ritual_box_set_v2_1797641108491.jpg',
-  'oil-discovery-set': '/src/assets/images/oil_discovery_set_flatlay_1797641093168.jpg',
-  'face-ritual-set': '/src/assets/images/face_ritual_set_flatlay_1797641093123.jpg',
-  'hair-ritual-set': '/src/assets/images/hair_ritual_set_flatlay_1797641095445.jpg',
-  'gift-box': '/src/assets/images/gift_box_flatlay_1797641094977.jpg',
+  'atlas-cedar-wood-comb': 'atlas-cedar-wood-comb',
+  'amber-glass-dropper-bottle': 'amber-glass-dropper-bottle',
+  'dried-damask-rosebuds': 'dried-damask-rosebuds',
+  // Curated ritual sets
+  'hammam-ritual-box': 'hammam-ritual-box',
+  'oil-discovery-set': 'oil-discovery-set',
+  'face-ritual-set': 'face-ritual-set',
+  'hair-ritual-set': 'hair-ritual-set',
+  'gift-box': 'gift-box',
+};
+
+export const SKU_BOTTLE_IMAGES: Record<string, string> = Object.fromEntries(
+  Object.entries(SKU_IMAGE_BASES).map(([id, base]) => [id, imageUrl(base, 800, 'webp')])
+);
+
+/**
+ * Extra macro texture and ritual/in-use gallery shots for the 8 new non-oil SKUs (product modal only).
+ */
+export const EXTRA_GALLERY_BASES: Record<string, { macro: string; ritual: string }> = {
+  'damask-rose-water': { macro: 'damask-rose-water_macro', ritual: 'damask-rose-water_ritual' },
+  'orange-blossom-water': { macro: 'orange-blossom-water_macro', ritual: 'orange-blossom-water_ritual' },
+  'rhassoul-clay': { macro: 'rhassoul-clay_macro', ritual: 'rhassoul-clay_ritual' },
+  'beldi-black-soap': { macro: 'beldi-black-soap_macro', ritual: 'beldi-black-soap_ritual' },
+  'kessa-exfoliating-glove': { macro: 'kessa-exfoliating-glove_macro', ritual: 'kessa-exfoliating-glove_ritual' },
+  'atlas-cedar-wood-comb': { macro: 'atlas-cedar-wood-comb_macro', ritual: 'atlas-cedar-wood-comb_ritual' },
+  'amber-glass-dropper-bottle': { macro: 'amber-glass-dropper-bottle_macro', ritual: 'amber-glass-dropper-bottle_ritual' },
+  'dried-damask-rosebuds': { macro: 'dried-damask-rosebuds_macro', ritual: 'dried-damask-rosebuds_ritual' },
 };
 
 /**
  * Documentary travel landscape photographs for the "Our Atlas" origin cards.
- * Kept with honest context captions until on-location brand photography is available.
  */
-export const ORIGIN_IMAGES = {
-  dades: '/src/assets/images/origin_dades_roses_1797671860922.jpg',
-  moulouya: '/src/assets/images/origin_moulouya_clay_1797671861651.jpg',
-  argan: '/src/assets/images/origin_atlas_argan_1797671862721.jpg',
+export const ORIGIN_IMAGE_BASES = {
+  dades: 'origin-dades',
+  moulouya: 'origin-moulouya',
+  argan: 'origin-argan',
 } as const;
 
-
-
+export const ORIGIN_IMAGES = {
+  dades: imageUrl('origin-dades', 800, 'webp'),
+  moulouya: imageUrl('origin-moulouya', 800, 'webp'),
+  argan: imageUrl('origin-argan', 800, 'webp'),
+} as const;

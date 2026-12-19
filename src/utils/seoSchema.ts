@@ -6,7 +6,7 @@ import type { CatalogProduct, Language } from '../types.ts';
 const DEFAULT_BASE_URL = 'https://atlasbotany.com';
 
 const VERIFIED_IMAGE_PATH_MAP: Record<string, string> = {
-  argan: '/src/assets/images/bottle_argan_labeled_1797622806007.jpg',
+  argan: '/images/cosmetic-argan-1200.webp',
 };
 
 const CATEGORY_LABELS: Record<string, Record<Language, string>> = {

@@ -274,6 +274,8 @@ export function CartDrawer({
                           lang={lang}
                           aspectClass="aspect-square"
                           showIndex={false}
+                          showBadges={false}
+                          thumbnail
                         />
                       </div>
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
@@ -385,6 +387,8 @@ export function CartDrawer({
                                 lang={lang}
                                 aspectClass="aspect-[4/5]"
                                 showIndex={false}
+                                showBadges={false}
+                                thumbnail
                               />
                             </button>
                             <div className="flex-1 min-w-0">

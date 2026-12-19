@@ -283,8 +283,8 @@ export interface TranslationPack {
 
 export const TRANSLATIONS: Record<Language, TranslationPack> = {
   en: {
-    seoTitle: 'AtlasBotany – Liquid Gold of the Atlas. Crafted to Awaken Your Glow. (Preview)',
-    seoDescription: 'Preview catalog of 24 Moroccan botanical carrier oils, culinary pressings, macerates, and essential oils. Batch documentation and checkout setup pending owner verification.',
+    seoTitle: 'AtlasBotany – Good by nature. Beautiful by ritual.',
+    seoDescription: 'Botanical oils, floral waters, hammam rituals, gift sets, and natural accessories from Morocco — simple, honest and close to nature.',
     bannerPreview: 'Preview storefront — orders and wholesale inquiries require backend setup before launch. Reference prices in EUR.',
     common: {
       close: 'Close dialog',
@@ -315,9 +315,9 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Moroccan Botanical Catalog Preview',
-      title: 'Liquid Gold of the Atlas. Crafted to Awaken Your Glow.',
-      subtitle: 'Single-ingredient carrier oils, culinary pressings, botanical macerates, and steam-distilled essential oils. Detailed specifications and supplier records are listed per item.',
-      primaryCta: 'Explore the 24 oils',
+      title: 'Good by nature. Beautiful by ritual.',
+      subtitle: 'Botanical oils, floral waters and hammam rituals from Morocco — simple, honest and close to nature.',
+      primaryCta: 'Explore the collection',
       secondaryCta: 'Origins & process',
       listenStory: 'Listen to overview',
       stopAudio: 'Stop audio',
@@ -355,7 +355,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       noResults: 'No catalog items match your search.',
       clearFilters: 'Reset filters',
       categories: {
-        all: 'All 24',
+        all: 'All oils',
         facial: 'Facial oils & macerates',
         hair: 'Hair & scalp',
         culinary: 'Culinary',
@@ -477,7 +477,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       heading: 'Frequently asked questions.',
       subtitle: 'Honest, current answers reflecting what is confirmed and what awaits owner documentation.',
       items: [
-        { q: 'Are all 24 AtlasBotany products pure cold-pressed oils?', a: 'No. The catalog separates cold-pressed carrier oils, toasted culinary oil, oil macerates (such as damask rose petals infused in argan oil), and steam-distilled essential oils. Each product page states its formulation type.' },
+        { q: 'What does AtlasBotany sell?', a: 'AtlasBotany offers Moroccan botanical oils (carrier, culinary, macerates, and essential oils), steam-distilled floral waters, hammam essentials (rhassoul clay, beldi black soap, and kessa glove), curated ritual sets, and simple natural accessories such as an Atlas cedar comb, refillable amber dropper bottle, and bath rosebuds.' },
         { q: 'Are payments or live orders active on this preview?', a: 'No. This preview uses a server-backed order-inquiry endpoint and does not charge cards or confirm shipments. Confirmation appears only after a real backend receiver accepts the inquiry.' },
         { q: 'What is the difference between cosmetic and toasted culinary argan oil?', a: 'Cosmetic argan oil is pressed from raw, unroasted kernels with a mild scent and lighter hue. Culinary argan oil is lightly roasted before pressing for a deeper color and toasted flavor.' },
         { q: 'Are certifications like ECOCERT, USDA, or ONSSA verified here?', a: 'Not yet in this repository. Certificate numbers and laboratory COAs/GC-MS files must be provided and confirmed by the owner before claiming them publicly.' },
@@ -488,7 +488,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       title: 'Your bag',
       previewBanner: 'Preview mode — no payment is collected here. Submit an inquiry only when a backend receiver is connected.',
       emptyTitle: 'Your bag is empty.',
-      emptyBody: 'Browse the 24 botanical oils, macerates, and essential oils to build a selection.',
+      emptyBody: 'Browse our oils, floral waters, hammam essentials, and ritual sets to build a selection.',
       browseOils: 'Explore collection',
       subtotal: 'Subtotal (EUR)',
       shipping: 'Estimated shipping',
@@ -587,8 +587,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   fr: {
-    seoTitle: 'AtlasBotany – L’Or Liquide de l’Atlas. Pensé pour Révéler Votre Éclat. (Aperçu)',
-    seoDescription: 'Catalogue de prévisualisation de 24 huiles végétales, huiles alimentaires, macérats et huiles essentielles du Maroc. Certifications et paiement en cours de vérification.',
+    seoTitle: 'AtlasBotany – Bon par nature. Beau par rituel.',
+    seoDescription: 'Huiles botaniques, eaux florales, soins hammam, coffrets et accessoires naturels du Maroc — simples, sincères et proches de la nature.',
     bannerPreview: 'Boutique en aperçu — commandes et demandes pro nécessitent une configuration serveur avant lancement. Prix de référence en EUR.',
     common: {
       close: 'Fermer la fenêtre',
@@ -619,9 +619,9 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Aperçu du catalogue botanique marocain',
-      title: 'L’Or Liquide de l’Atlas. Pensé pour Révéler Votre Éclat.',
-      subtitle: 'Huiles végétales, huiles culinaires, macérats botaniques et huiles essentielles distillées à la vapeur. Les spécifications détaillées sont indiquées par produit.',
-      primaryCta: 'Découvrir les 24 huiles',
+      title: 'Bon par nature. Beau par rituel.',
+      subtitle: 'Huiles botaniques, eaux florales et rituels hammam du Maroc — simples, sincères et proches de la nature.',
+      primaryCta: 'Découvrir la collection',
       secondaryCta: 'Origines et procédé',
       listenStory: 'Écouter la présentation',
       stopAudio: 'Arrêter l’audio',
@@ -659,7 +659,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       noResults: 'Aucun produit ne correspond à votre recherche.',
       clearFilters: 'Réinitialiser les filtres',
       categories: {
-        all: 'Tout (24)',
+        all: 'Toutes',
         facial: 'Huiles visage & macérats',
         hair: 'Cheveux & cuir chevelu',
         culinary: 'Culinaire',
@@ -781,7 +781,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       heading: 'Questions fréquentes.',
       subtitle: 'Réponses transparentes distinguant ce qui est confirmé et ce qui attend validation.',
       items: [
-        { q: 'Les 24 produits sont-ils tous des huiles pures pressées à froid ?', a: 'Non. Le catalogue sépare huiles végétales pressées à froid, huile alimentaire torréfiée, macérats huileux et huiles essentielles distillées à la vapeur.' },
+        { q: 'Que propose AtlasBotany ?', a: 'AtlasBotany réunit des huiles botaniques du Maroc (végétales, culinaires, macérats et essentielles), des eaux florales distillées, des soins hammam (rhassoul, savon noir beldi, gant kessa), des coffrets rituels et des accessoires naturels.' },
         { q: 'Les paiements sont-ils actifs sur cet aperçu ?', a: 'Non. Cet aperçu utilise une demande de commande côté serveur sans débit ni confirmation d’expédition simulée.' },
         { q: 'Quelle différence entre argan cosmétique et culinaire ?', a: 'L’argan cosmétique est pressé à partir d’amandons crus (teinte claire, odeur douce). L’argan alimentaire est légèrement torréfié pour un goût prononcé.' },
         { q: 'Les certificats ECOCERT, USDA ou ONSSA sont-ils vérifiés ici ?', a: 'Pas encore dans ce dépôt. Les certificats et analyses COA/GC-MS devront être validés avant affichage public.' },
@@ -792,7 +792,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       title: 'Votre panier',
       previewBanner: 'Mode aperçu — aucun paiement n’est encaissé ici.',
       emptyTitle: 'Votre panier est vide.',
-      emptyBody: 'Explorez nos 24 références pour composer votre sélection.',
+      emptyBody: 'Explorez nos huiles, eaux florales, soins hammam et coffrets pour composer votre sélection.',
       browseOils: 'Explorer le catalogue',
       subtotal: 'Sous-total (EUR)',
       shipping: 'Livraison estimée',
@@ -859,8 +859,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   de: {
-    seoTitle: 'AtlasBotany – Flüssiges Gold aus dem Atlas. Geschaffen für Ihr Strahlen. (Vorschau)',
-    seoDescription: 'Vorschaukatalog mit 24 marokkanischen Trägerölen, Speiseölen, Mazeraten und ätherischen Ölen. Nachweise und Bezahlfunktion in Prüfung.',
+    seoTitle: 'AtlasBotany – Gut von Natur aus. Schön im Ritual.',
+    seoDescription: 'Botanische Öle, Blütenwasser, Hammam-Rituale, Sets und natürliche Accessoires aus Marokko – schlicht, ehrlich und naturnah.',
     bannerPreview: 'Vorschau-Shop — Bestellungen und Großhandelsanfragen erfordern vor dem Start ein aktives Backend. Referenzpreise in EUR.',
     common: {
       close: 'Dialog schließen',
@@ -891,9 +891,9 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Vorschau des marokkanischen Katalogs',
-      title: 'Flüssiges Gold aus dem Atlas. Geschaffen für Ihr Strahlen.',
-      subtitle: 'Pflanzliche Trägeröle, Speiseöle, Blütenmazerate und wasserdampfdestillierte ätherische Öle. Genaue Angaben finden Sie je Produkt.',
-      primaryCta: 'Alle 24 Öle ansehen',
+      title: 'Gut von Natur aus. Schön im Ritual.',
+      subtitle: 'Botanische Öle, Blütenwasser und Hammam-Rituale aus Marokko – schlicht, ehrlich und naturnah.',
+      primaryCta: 'Kollektion entdecken',
       secondaryCta: 'Herkunft & Verfahren',
       listenStory: 'Überblick anhören',
       stopAudio: 'Audio stoppen',
@@ -931,7 +931,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       noResults: 'Keine Produkte entsprechen Ihrer Suche.',
       clearFilters: 'Filter zurücksetzen',
       categories: {
-        all: 'Alle 24',
+        all: 'Alle Öle',
         facial: 'Gesichtsöle & Mazerate',
         hair: 'Haar & Kopfhaut',
         culinary: 'Küche',
@@ -1053,7 +1053,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       heading: 'Häufig gestellte Fragen.',
       subtitle: 'Transparente Hinweise zu bestätigten und noch offenen Angaben.',
       items: [
-        { q: 'Sind alle 24 Produkte reine kaltgepresste Öle?', a: 'Nein. Der Katalog unterscheidet Trägeröle, geröstetes Speiseöl, Ölmazerate und wasserdampfdestillierte ätherische Öle.' },
+        { q: 'Was bietet AtlasBotany an?', a: 'AtlasBotany führt marokkanische Pflanzenöle (Träger-, Speise-, Mazerat- und ätherische Öle), dampfdestillierte Blütenwasser, Hammam-Pflege (Rhassoul, Beldi-Seife, Kessa-Handschuh), abgestimmte Ritual-Sets sowie schlichte Natur-Accessoires.' },
         { q: 'Sind Zahlungen in dieser Vorschau aktiv?', a: 'Nein. Es erfolgt keine Abbuchung; Bestellungen können erst mit aktivem Backend verarbeitet werden.' },
         { q: 'Unterschied kosmetisches und kulinarisches Arganöl?', a: 'Kosmetisches Öl wird aus ungerösteten Kernen gepresst; Speiseöl wird vorher leicht geröstet.' },
         { q: 'Sind ECOCERT-, USDA- oder ONSSA-Zertifikate hier bestätigt?', a: 'Noch nicht. Dokumente müssen vor öffentlicher Ausweisung hinterlegt werden.' },
@@ -1064,7 +1064,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       title: 'Ihr Warenkorb',
       previewBanner: 'Vorschaumodus — es erfolgt keine Zahlung.',
       emptyTitle: 'Ihr Warenkorb ist leer.',
-      emptyBody: 'Wählen Sie Produkte aus den 24 Katalogeinträgen.',
+      emptyBody: 'Entdecken Sie unsere Öle, Blütenwasser, Hammam-Pflege und Ritual-Sets.',
       browseOils: 'Kollektion ansehen',
       subtotal: 'Zwischensumme (EUR)',
       shipping: 'Geschätzter Versand',
@@ -1131,8 +1131,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   es: {
-    seoTitle: 'AtlasBotany – Oro Líquido del Atlas. Creado para Despertar tu Luz. (Vista previa)',
-    seoDescription: 'Catálogo de vista previa de 24 aceites vegetales, aceites culinarios, macerados y aceites esenciales de Marruecos. Certificaciones y pagos en revisión.',
+    seoTitle: 'AtlasBotany – Bueno por naturaleza. Bello en el ritual.',
+    seoDescription: 'Aceites botánicos, aguas florales, rituales de hammam, sets y accesorios naturales de Marruecos — simples, honestos y cercanos a la naturaleza.',
     bannerPreview: 'Tienda en vista previa — los pedidos y consultas mayoristas requieren un backend activo. Precios de referencia en EUR.',
     common: {
       close: 'Cerrar ventana',
@@ -1163,9 +1163,9 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · Vista previa del catálogo botánico marroquí',
-      title: 'Oro Líquido del Atlas. Creado para Despertar tu Luz.',
-      subtitle: 'Aceites portadores, aceites culinarios, macerados botánicos y aceites esenciales destilados al vapor. Cada ficha indica su formulación exacta.',
-      primaryCta: 'Explorar los 24 aceites',
+      title: 'Bueno por naturaleza. Bello en el ritual.',
+      subtitle: 'Aceites botánicos, aguas florales y rituales de hammam de Marruecos — simples, honestos y cercanos a la naturaleza.',
+      primaryCta: 'Explorar la colección',
       secondaryCta: 'Nuestra historia',
       listenStory: 'Escuchar resumen',
       stopAudio: 'Detener audio',
@@ -1203,7 +1203,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       noResults: 'Ningún producto coincide con tu búsqueda.',
       clearFilters: 'Restablecer filtros',
       categories: {
-        all: 'Todos (24)',
+        all: 'Todos',
         facial: 'Aceites faciales y macerados',
         hair: 'Cabello y cuero cabelludo',
         culinary: 'Culinario',
@@ -1325,7 +1325,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       heading: 'Preguntas frecuentes.',
       subtitle: 'Respuestas claras sobre lo confirmado y lo pendiente.',
       items: [
-        { q: '¿Son los 24 productos aceites prensados en frío?', a: 'No. Se distinguen aceites portadores, aceite culinario tostado, macerados y aceites esenciales destilados al vapor.' },
+        { q: '¿Qué vende AtlasBotany?', a: 'AtlasBotany ofrece aceites botánicos marroquíes (portadores, culinarios, macerados y esenciales), aguas florales destiladas al vapor, esenciales de hammam (arcilla rhassoul, jabón negro beldi y guante kessa), sets rituales y accesorios naturales.' },
         { q: '¿Están activos los pagos?', a: 'No. Esta vista previa envía consultas al servidor sin cobrar ni simular confirmaciones.' },
         { q: '¿Diferencia entre argán cosmético y culinario?', a: 'El cosmético se prensa de semillas crudas; el culinario se tuesta ligeramente.' },
         { q: '¿Están verificados ECOCERT, USDA u ONSSA?', a: 'Todavía no en este repositorio. Deben adjuntarse antes de anunciarlos.' },
@@ -1336,7 +1336,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       title: 'Tu bolsa',
       previewBanner: 'Modo vista previa — no se realiza ningún cobro.',
       emptyTitle: 'Tu bolsa está vacía.',
-      emptyBody: 'Explora las 24 referencias del catálogo.',
+      emptyBody: 'Explora nuestros aceites, aguas florales, hammam y sets para crear tu selección.',
       browseOils: 'Explorar colección',
       subtotal: 'Subtotal (EUR)',
       shipping: 'Envío estimado',
@@ -1403,8 +1403,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   zh: {
-    seoTitle: 'AtlasBotany – 阿特拉斯的液态黄金，唤醒您的自然光采。（预览版）',
-    seoDescription: '预览AtlasBotany的24款摩洛哥基础油、膳食油、浸泡油及单方精油。认证文件与正式结账尚待核实与配置。',
+    seoTitle: 'AtlasBotany – 顺应自然，成全日常仪式。',
+    seoDescription: '来自摩洛哥的植物油、花水纯露、摩洛哥浴护理、礼盒套装与天然器具——简朴、诚实、贴近自然。',
     bannerPreview: '预览商店 — 正式下单与批发询盘需在上线前接入后端服务。基准价格单位为 EUR。',
     common: {
       close: '关闭对话框',
@@ -1435,9 +1435,9 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · 摩洛哥植物油目录预览',
-      title: '阿特拉斯的液态黄金，唤醒您的自然光采。',
-      subtitle: '明确区分基础植物油、膳食油、花瓣浸泡油与蒸汽蒸馏单方精油，具体规格与原料说明见各商品详情。',
-      primaryCta: '浏览24款产品',
+      title: '顺应自然，成全日常仪式。',
+      subtitle: '来自摩洛哥的植物油、花水纯露与摩洛哥浴仪式——简朴、诚实、贴近自然。',
+      primaryCta: '探索全系列',
       secondaryCta: '产地与工艺',
       listenStory: '收听简介',
       stopAudio: '停止播放',
@@ -1475,7 +1475,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       noResults: '未找到匹配的产品。',
       clearFilters: '重置筛选',
       categories: {
-        all: '全部 24 款',
+        all: '全部油类',
         facial: '面部油与浸泡油',
         hair: '护发与头皮',
         culinary: '膳食',
@@ -1597,7 +1597,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       heading: '常见问题。',
       subtitle: '如实区分已确认信息与尚待审核事项。',
       items: [
-        { q: '24款产品都是纯冷压植物油吗？', a: '不是。目录明确区分冷压基础油、烘焙膳食油、油浸泡油与蒸汽蒸馏单方精油。' },
+        { q: 'AtlasBotany 出售哪些产品？', a: 'AtlasBotany 提供摩洛哥植物油（基础油、膳食油、浸泡油与单方精油）、蒸馏花水纯露、摩洛哥浴护理（火山泥、黑皂、搓澡手套）、精选仪式礼盒及天然护理器具。' },
         { q: '当前预览版支持真实付款吗？', a: '不支持。提交仅作为订购询盘发往服务端，未连接真实接收端时不会提示成功。' },
         { q: '护肤阿甘油与食用阿甘油有何区别？', a: '护肤型由生果仁冷压而成；食用型经轻度烘焙，风味更浓郁。' },
         { q: 'ECOCERT、USDA 或 ONSSA 认证已核验吗？', a: '当前仓库尚未核验，上线前须由业务所有者提供正式文件。' },
@@ -1608,7 +1608,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       title: '购物袋',
       previewBanner: '预览模式 — 当前不收取任何款项。',
       emptyTitle: '购物袋为空。',
-      emptyBody: '浏览24款产品以添加心仪商品。',
+      emptyBody: '浏览我们的植物油、纯露、摩洛哥浴好物与仪式套装以添加心仪商品。',
       browseOils: '浏览全系列',
       subtotal: '小计 (EUR)',
       shipping: '预估运费',
@@ -1675,8 +1675,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   ar: {
-    seoTitle: 'AtlasBotany – ذهب الأطلس السائل. صُمّم ليوقظ إشراقتك. (معاينة)',
-    seoDescription: 'دليل معاينة يضم 24 زيتاً نباتياً وزيتاً غذائياً ومنقوعاً وزيتاً عطرياً من المغرب. الشهادات والدفع قيد المراجعة قبل الإطلاق.',
+    seoTitle: 'AtlasBotany – خير من الطبيعة. جمال في الطقس.',
+    seoDescription: 'زيوت نباتية ومياه زهرية وطقوس الحمام المغربي ومجموعات هدايا وإكسسوارات طبيعية من المغرب — بسيطة وصادقة وقريبة من الطبيعة.',
     bannerPreview: 'متجر معاينة — تتطلب الطلبات وطلبات الجملة ربط خادم خلفي قبل الإطلاق. الأسعار المرجعية باليورو (EUR).',
     common: {
       close: 'إغلاق النافذة',
@@ -1707,9 +1707,9 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     hero: {
       kicker: 'AtlasBotany · معاينة الدليل النباتي المغربي',
-      title: 'ذهب الأطلس السائل. صُمّم ليوقظ إشراقتك.',
-      subtitle: 'زيوت ناقلة، وزيوت غذائية، ومنقوعات نباتية، وزيوت عطرية مقطرة بالبخار. تُعرض التركيبة والمواصفات بوضوح في صفحة كل منتج.',
-      primaryCta: 'استكشاف 24 زيتاً',
+      title: 'خير من الطبيعة. جمال في الطقس.',
+      subtitle: 'زيوت نباتية ومياه زهرية وطقوس الحمام من المغرب — بسيطة وصادقة وقريبة من الطبيعة.',
+      primaryCta: 'استكشف المجموعة',
       secondaryCta: 'المصادر والعملية',
       listenStory: 'استماع إلى الملخص',
       stopAudio: 'إيقاف الصوت',
@@ -1747,7 +1747,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       noResults: 'لا توجد منتجات مطابقة لبحثك.',
       clearFilters: 'إعادة ضبط البحث',
       categories: {
-        all: 'الكل (24)',
+        all: 'كل الزيوت',
         facial: 'زيوت الوجه والمنقوعات',
         hair: 'الشعر وفروة الرأس',
         culinary: 'الطبخ',
@@ -1869,7 +1869,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       heading: 'الأسئلة الشائعة.',
       subtitle: 'إجابات واضحة تفصل بين المؤكد وما ينتظر التوثيق.',
       items: [
-        { q: 'هل جميع المنتجات الـ 24 زيوت نقية معصورة على البارد؟', a: 'لا. يميز الدليل بين الزيوت الناقلة، والزيت الغذائي المحمص، والمنقوعات الزيتية، والزيوت العطرية المقطرة بالبخار.' },
+        { q: 'ماذا تبيع AtlasBotany؟', a: 'تقدّم AtlasBotany زيوتاً نباتية مغربية (ناقلة وغذائية ومنقوعات وعطرية)، ومياهاً زهرية مقطرة بالبخار، ومستلزمات الحمام المغربي (طين الغاسول والصابون البلدي وقفاز الكيسة)، ومجموعات طقوس مختارة، وإكسسوارات طبيعية بسيطة.' },
         { q: 'هل المدفوعات مفعّلة في هذه المعاينة؟', a: 'لا. تُرسل الطلبات كاستفسارات إلى الخادم فقط دون أي خصم مالي أو تأكيد وهمي.' },
         { q: 'ما الفرق بين الأركان التجميلي والغذائي؟', a: 'التجميلي يُعصر من حبات نيئة غير محمصة، أما الغذائي فيُحمص قليلاً قبل العصر.' },
         { q: 'هل تم التحقق من شهادات ECOCERT أو USDA أو ONSSA هنا؟', a: 'ليس بعد في هذا المستودع. يجب تقديم الشهادات الرسمية قبل إعلانها.' },
@@ -1880,7 +1880,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       title: 'سلة التسوق',
       previewBanner: 'وضع المعاينة — لا يتم تحصيل أي مبلغ هنا.',
       emptyTitle: 'سلتك فارغة حالياً.',
-      emptyBody: 'تصفح 24 منتجاً لإضافة اختياراتك.',
+      emptyBody: 'تصفح زيوتنا ومياهنا الزهرية ومستلزمات الحمام والمجموعات لإضافة اختياراتك.',
       browseOils: 'استكشاف المجموعة',
       subtotal: 'المجموع الفرعي (EUR)',
       shipping: 'الشحن التقديري',

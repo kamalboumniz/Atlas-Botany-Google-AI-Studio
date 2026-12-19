@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BadgeCheck,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Heart,
   Loader2,
@@ -14,22 +16,33 @@ import {
   X,
 } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
-import { OilImageFrame } from './BotanicalVisual';
+import { OilImageFrame, ResponsivePicture } from './BotanicalVisual';
+import { EXTRA_GALLERY_BASES, imageUrl, SKU_IMAGE_BASES } from '../data/assets';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from '../data/translations';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
 import {
   CATALOG_BY_ID,
   getCollectionMeta,
   getCrossSellProducts,
-  getSetSavingsEur,
+  getDisplaySetSavingsEur,
   getSetValueEur,
   getStartingPriceEur,
   isOilProduct,
   isSetProduct,
 } from '../data/catalog';
+import { isShowOwnerNotesEnabled } from '../utils/featureFlags';
 import type { CatalogProduct, Currency, Language } from '../types';
 
 type DetailTab = 'description' | 'ritual' | 'origin' | 'safety';
+
+const GALLERY_LABELS: Record<Language, { packshot: string; macro: string; ritual: string; prev: string; next: string }> = {
+  en: { packshot: 'Bottle view', macro: 'Texture close-up', ritual: 'In use', prev: 'Previous image', next: 'Next image' },
+  fr: { packshot: 'Vue produit', macro: 'Gros plan texture', ritual: 'En usage', prev: 'Image précédente', next: 'Image suivante' },
+  de: { packshot: 'Produktansicht', macro: 'Textur-Detail', ritual: 'Anwendung', prev: 'Vorheriges Bild', next: 'Nächstes Bild' },
+  es: { packshot: 'Vista producto', macro: 'Detalle textura', ritual: 'En uso', prev: 'Imagen anterior', next: 'Siguiente imagen' },
+  zh: { packshot: '产品主图', macro: '质地微距', ritual: '使用场景', prev: '上一张', next: '下一张' },
+  ar: { packshot: 'صورة المنتج', macro: 'تفاصيل القوام', ritual: 'أثناء الاستخدام', prev: 'الصورة السابقة', next: 'الصورة التالية' },
+};
 
 interface ProductDetailModalProps {
   product: CatalogProduct | null;
@@ -67,6 +80,8 @@ export function ProductDetailModal({
   const [voiceState, setVoiceState] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [voiceError, setVoiceError] = useState('');
   const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
+  const [galleryIdx, setGalleryIdx] = useState(0);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (product) {
@@ -77,6 +92,8 @@ export function ProductDetailModal({
       setAddedFeedback(false);
       setVoiceError('');
       setVoiceState('idle');
+      setGalleryIdx(0);
+      if (carouselRef.current) carouselRef.current.scrollTo({ left: 0 });
     }
     return () => {
       if (audioEl) {
@@ -103,7 +120,8 @@ export function ProductDetailModal({
   const activeVariant = product.variants.find((v) => v.size === selectedSize) || product.variants[0];
   const isAvailable = activeVariant.inStock;
   const setValueEur = isSet ? getSetValueEur(product) : 0;
-  const setSavingsEur = isSet ? getSetSavingsEur(product) : 0;
+  const setSavingsEur = isSet ? getDisplaySetSavingsEur(product) : 0;
+  const showOwnerNotes = isShowOwnerNotesEnabled();
   const crossSell = getCrossSellProducts(product, 3);
   const hasInci = 'inci' in product && Boolean(product.inci);
   const hasMaterial = 'material' in product && Boolean(product.material?.[lang]);
@@ -111,6 +129,30 @@ export function ProductDetailModal({
   const isNotForConsumption = 'notForConsumption' in product && product.notForConsumption === true;
   const shelfLifeMonths = 'shelfLifeMonths' in product ? product.shelfLifeMonths : undefined;
   const kindLabel = product.kind ? ct.productKinds[product.kind] : ct.collections[product.collection || 'oils'];
+  const gl = GALLERY_LABELS[lang];
+  const extraGallery = EXTRA_GALLERY_BASES[product.id];
+  const mainBase = SKU_IMAGE_BASES[product.id];
+  const gallerySlides =
+    extraGallery && mainBase
+      ? [
+          { base: mainBase, label: gl.packshot, alt: product.name[lang] },
+          { base: extraGallery.macro, label: gl.macro, alt: `${product.name[lang]} — ${gl.macro}` },
+          { base: extraGallery.ritual, label: gl.ritual, alt: `${product.name[lang]} — ${gl.ritual}` },
+        ]
+      : null;
+
+  const goToGallerySlide = (idx: number) => {
+    if (!gallerySlides) return;
+    const clamped = Math.max(0, Math.min(gallerySlides.length - 1, idx));
+    setGalleryIdx(clamped);
+    if (carouselRef.current) {
+      const width = carouselRef.current.clientWidth;
+      carouselRef.current.scrollTo({
+        left: clamped * width * (lang === 'ar' ? -1 : 1),
+        behavior: 'smooth',
+      });
+    }
+  };
 
   const handlePlayVoice = async () => {
     if (voiceState === 'playing') {
@@ -203,31 +245,139 @@ export function ProductDetailModal({
           {/* Visual column */}
           <div className="lg:col-span-5 bg-[#EFECE6] flex flex-col justify-between">
             <div className="p-5 sm:p-6 lg:p-8 flex-1 flex flex-col justify-center">
-              <OilImageFrame
-                oil={product}
-                alt={product.name[lang]}
-                lang={lang}
-                aspectClass="aspect-[4/5]"
-                className="border border-[#DFDBD2]"
-              />
-              {product.photoNote && (
+              {gallerySlides ? (
+                <div className="space-y-3">
+                  {/* Desktop active slide */}
+                  <div className="hidden sm:block relative aspect-[4/5] w-full overflow-hidden bg-[#EFECE6] border border-[#DFDBD2]">
+                    <ResponsivePicture
+                      base={gallerySlides[galleryIdx].base}
+                      alt={gallerySlides[galleryIdx].alt}
+                      width={800}
+                      height={1000}
+                      sizes="(max-width: 1024px) 90vw, 420px"
+                      priority={galleryIdx === 0}
+                    />
+                    <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FAF9F7]/92 backdrop-blur-xs text-[#181816] border border-[#E4E0D8]/80 font-mono text-[11px] tabular-nums tracking-wide">
+                      No. {product.number}
+                    </div>
+                  </div>
+                  {/* Mobile touch swipe scroll-snap gallery */}
+                  <div className="sm:hidden relative border border-[#DFDBD2] bg-[#EFECE6]">
+                    <div
+                      ref={carouselRef}
+                      onScroll={(e) => {
+                        const el = e.currentTarget;
+                        if (el.clientWidth > 0) {
+                          const nextIdx = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
+                          if (nextIdx !== galleryIdx && nextIdx >= 0 && nextIdx < gallerySlides.length) {
+                            setGalleryIdx(nextIdx);
+                          }
+                        }
+                      }}
+                      className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                    >
+                      {gallerySlides.map((slide, idx) => (
+                        <div key={slide.base} className="w-full shrink-0 snap-center aspect-[4/5] relative overflow-hidden">
+                          <ResponsivePicture
+                            base={slide.base}
+                            alt={slide.alt}
+                            width={800}
+                            height={1000}
+                            sizes="100vw"
+                            priority={idx === 0}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={gl.prev}
+                      onClick={() => goToGallerySlide(galleryIdx - 1)}
+                      disabled={galleryIdx === 0}
+                      className="absolute start-2 top-1/2 -translate-y-1/2 p-1.5 bg-[#FAF9F7]/90 border border-[#D7D2C7] text-[#181816] disabled:opacity-35 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={gl.next}
+                      onClick={() => goToGallerySlide(galleryIdx + 1)}
+                      disabled={galleryIdx === gallerySlides.length - 1}
+                      className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 bg-[#FAF9F7]/90 border border-[#D7D2C7] text-[#181816] disabled:opacity-35 cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                    </button>
+                    <div className="absolute bottom-2.5 inset-x-0 flex justify-center gap-1.5 pointer-events-none">
+                      {gallerySlides.map((slide, idx) => (
+                        <span
+                          key={slide.base}
+                          className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                            idx === galleryIdx ? 'bg-[#181816]' : 'bg-[#FAF9F7]/80 border border-[#181816]/30'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  {/* Thumbnail strip (desktop + tablet) */}
+                  <div className="hidden sm:grid grid-cols-3 gap-2.5">
+                    {gallerySlides.map((slide, idx) => (
+                      <button
+                        key={slide.base}
+                        type="button"
+                        onClick={() => goToGallerySlide(idx)}
+                        aria-label={slide.label}
+                        aria-pressed={idx === galleryIdx}
+                        className={`relative aspect-[4/5] overflow-hidden border transition-colors cursor-pointer bg-[#EFECE6] ${
+                          idx === galleryIdx
+                            ? 'border-[#181816] ring-1 ring-[#181816]'
+                            : 'border-[#DFDBD2] opacity-80 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={imageUrl(slide.base, 400, 'webp')}
+                          alt={slide.label}
+                          width={400}
+                          height={500}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <OilImageFrame
+                  oil={product}
+                  alt={product.name[lang]}
+                  lang={lang}
+                  aspectClass="aspect-[4/5]"
+                  sizes="(max-width: 1024px) 90vw, 420px"
+                  className="border border-[#DFDBD2]"
+                />
+              )}
+              {(showOwnerNotes ? product.photoNote?.[lang] : ct.catalogUi.customerPhotoNote) && (
                 <p className="mt-3 text-[11px] leading-relaxed text-[#5C584F] bg-[#FAF9F7] border border-[#E4E0D8] p-2.5">
-                  {product.photoNote[lang]}
+                  {showOwnerNotes && product.photoNote
+                    ? product.photoNote[lang]
+                    : ct.catalogUi.customerPhotoNote}
                 </p>
               )}
               <div className="mt-4 flex items-center justify-between text-xs text-[#6B675E]">
                 <span className="font-mono tabular-nums">
                   <bdi dir="ltr">SKU AB-{product.number}-{activeVariant.size.replace(/\s+/g, '').toUpperCase()}</bdi>
                 </span>
-                <a
-                  href={`/api/products/${encodeURIComponent(product.slug)}.json?lang=${lang}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-[#181816] underline-offset-4 hover:underline"
-                >
-                  <Code2 className="w-3.5 h-3.5" />
-                  {t.product.jsonLdLink}
-                </a>
+                {showOwnerNotes && (
+                  <a
+                    href={`/api/products/${encodeURIComponent(product.slug)}.json?lang=${lang}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 hover:text-[#181816] underline-offset-4 hover:underline"
+                  >
+                    <Code2 className="w-3.5 h-3.5" />
+                    {t.product.jsonLdLink}
+                  </a>
+                )}
               </div>
             </div>
 
@@ -320,14 +470,14 @@ export function ProductDetailModal({
                 <span className={`text-xs font-medium ${isAvailable ? 'text-[#3F5132]' : 'text-[#9A3A3A]'}`}>
                   {isAvailable ? t.catalog.inStock : t.catalog.outOfStock}
                 </span>
-                {isSet && setValueEur > activeVariant.priceEur && (
+                {isSet && setSavingsEur >= 3 && (
                   <div className="font-mono text-[11px] text-[#4F533A] mt-0.5 tabular-nums">
                     {ct.catalogUi.valueLabel}{' '}
                     <span className="line-through text-[#7D786E]">
-                      <bdi dir="ltr">{formatPrice(setValueEur, currency, lang)}</bdi>
+                      <bdi dir="ltr">{formatPrice(Math.round(setValueEur), currency, lang)}</bdi>
                     </span>{' '}
                     · {ct.catalogUi.saveLabel}{' '}
-                    <bdi dir="ltr">{formatPrice(setSavingsEur, currency, lang)}</bdi>
+                    <bdi dir="ltr">{formatPrice(setSavingsEur, currency, lang).replace(/\.00\b/, '')}</bdi>
                   </div>
                 )}
               </div>
@@ -412,7 +562,7 @@ export function ProductDetailModal({
               </button>
             </div>
 
-            {product.verificationNote && (
+            {showOwnerNotes && product.verificationNote && (
               <div className="bg-[#FFF7EA] border border-[#E6CDA4] p-3 text-xs text-[#6B4A1E] flex gap-2.5 leading-relaxed">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{product.verificationNote[lang]}</span>
@@ -426,11 +576,11 @@ export function ProductDetailModal({
                   <h3 className="text-[11px] uppercase tracking-[0.14em] text-[#4F533A] font-medium">
                     {ct.catalogUi.whatsInside}
                   </h3>
-                  {setSavingsEur > 0 && (
+                  {setSavingsEur >= 3 && (
                     <span className="font-mono text-[11px] text-[#4F533A] tabular-nums">
                       {ct.catalogUi.badgeSave.replace(
                         '{amount}',
-                        formatPrice(setSavingsEur, currency, lang)
+                        formatPrice(setSavingsEur, currency, lang).replace(/\.00\b/, '')
                       )}
                     </span>
                   )}
@@ -440,6 +590,10 @@ export function ProductDetailModal({
                     const compProduct = CATALOG_BY_ID[comp.productId];
                     if (!compProduct) return null;
                     const displayLabel = comp.displaySize || comp.size;
+                    const compVariant = compProduct.variants.find((v) => v.size === comp.size);
+                    const compStandalonePrice = compVariant
+                      ? compVariant.priceEur * comp.quantity * (comp.shareRatio ?? 1)
+                      : 0;
                     return (
                       <li key={`${comp.productId}-${comp.size}`}>
                         <button
@@ -454,6 +608,8 @@ export function ProductDetailModal({
                               lang={lang}
                               aspectClass="aspect-[4/5]"
                               showIndex={false}
+                              showBadges={false}
+                              thumbnail
                             />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -465,6 +621,13 @@ export function ProductDetailModal({
                               <bdi dir="ltr">{displayLabel}</bdi>
                             </div>
                           </div>
+                          {compStandalonePrice > 0 && (
+                            <span className="font-mono text-[11px] text-[#5C584F] tabular-nums shrink-0">
+                              <bdi dir="ltr">
+                                {formatPrice(compStandalonePrice, currency, lang).replace(/\.00\b/, '')}
+                              </bdi>
+                            </span>
+                          )}
                         </button>
                       </li>
                     );

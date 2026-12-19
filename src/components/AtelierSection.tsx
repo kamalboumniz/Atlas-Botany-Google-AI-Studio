@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Film, Loader2, Music, Pause, Play, Square, Volume2 } from 'lucide-react';
-import { MEDIA_ASSETS, USER_ATTACHED_ASSETS } from '../data/assets';
+import { MEDIA_IMAGE_BASES, USER_ATTACHED_ASSETS, USER_ATTACHED_BASES } from '../data/assets';
+import { ResponsivePicture } from './BotanicalVisual';
 import { OILS } from '../data/oils';
 import { TRANSLATIONS } from '../data/translations';
 import type { Language } from '../types';
@@ -16,13 +17,16 @@ interface AtelierSectionProps {
 }
 
 const SLIDE_KEYS: {
-  src: string;
+  id: string;
+  base?: string;
+  src?: string;
   fit?: 'cover' | 'contain';
   conceptBadge?: Record<Language, string>;
   captionByLang: Record<Language, string>;
 }[] = [
   {
-    src: MEDIA_ASSETS.hero,
+    id: 'hero',
+    base: MEDIA_IMAGE_BASES.hero,
     captionByLang: {
       en: '01 · Concept showcase — replacement photography pending for rose, black seed, and blue tansy SKUs',
       fr: '01 · Visuel de concept — photos de remplacement en attente pour rose, nigelle et tanaisie bleue',
@@ -33,18 +37,20 @@ const SLIDE_KEYS: {
     },
   },
   {
-    src: MEDIA_ASSETS.argan,
+    id: 'argan',
+    base: MEDIA_IMAGE_BASES.argan,
     captionByLang: {
-      en: '02 · Cosmetic Argan Oil — 100 mL reference packshot under warm studio light',
-      fr: '02 · Huile d’argan cosmétique — photo de référence flacon 100 ml sous éclairage chaud',
-      de: '02 · Kosmetisches Arganöl — Referenzfoto 100 ml bei warmem Licht',
-      es: '02 · Aceite de argán cosmético — foto de referencia de 100 ml con luz cálida',
-      zh: '02 · 护肤阿甘油 — 暖光下 100 ml 参考包装图',
-      ar: '02 · زيت الأركان التجميلي — صورة مرجعية سعة 100 مل بإضاءة دافئة',
+      en: '02 · Cosmetic Argan Oil — 30 mL studio preview under warm natural light',
+      fr: '02 · Huile d’argan cosmétique — aperçu studio 30 ml sous lumière naturelle chaude',
+      de: '02 · Kosmetisches Arganöl — Studio-Vorschau 30 ml bei warmem Tageslicht',
+      es: '02 · Aceite de argán cosmético — vista previa de estudio 30 ml con luz cálida',
+      zh: '02 · 护肤阿甘油 — 暖光 30 ml 棚拍示意图',
+      ar: '02 · زيت الأركان التجميلي — معاينة استوديو سعة 30 مل بضوء طبيعي دافئ',
     },
   },
   {
-    src: MEDIA_ASSETS.cooperative,
+    id: 'cooperative',
+    base: MEDIA_IMAGE_BASES.cooperative,
     captionByLang: {
       en: '03 · Illustrative cooperative scene — documentary photography and consent pending',
       fr: '03 · Scène illustrative — photographies documentaires et autorisations en attente',
@@ -55,7 +61,8 @@ const SLIDE_KEYS: {
     },
   },
   {
-    src: USER_ATTACHED_ASSETS.courtyardShowcase,
+    id: 'courtyard',
+    base: USER_ATTACHED_BASES.courtyardShowcase,
     captionByLang: {
       en: '04 · AtlasBotany collection — Moroccan courtyard showcase',
       fr: '04 · Collection AtlasBotany — mise en scène cour marocaine',
@@ -66,6 +73,7 @@ const SLIDE_KEYS: {
     },
   },
   {
+    id: 'mockup',
     src: USER_ATTACHED_ASSETS.conceptMockup,
     fit: 'contain',
     conceptBadge: {
@@ -227,11 +235,24 @@ export function AtelierSection({
                 <video src={videoUrl} controls className="w-full h-full object-cover" />
               ) : (
                 <>
-                  <img
-                    src={currentSlide.src}
-                    alt={currentSlide.captionByLang[lang]}
-                    className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#181816]' : 'object-cover'}`}
-                  />
+                  {currentSlide.base ? (
+                    <ResponsivePicture
+                      base={currentSlide.base}
+                      alt={currentSlide.captionByLang[lang]}
+                      width={1200}
+                      height={675}
+                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#181816]' : 'object-cover'}`}
+                    />
+                  ) : (
+                    <img
+                      src={currentSlide.src}
+                      alt={currentSlide.captionByLang[lang]}
+                      loading="lazy"
+                      decoding="async"
+                      className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#181816]' : 'object-cover'}`}
+                    />
+                  )}
                   {currentSlide.conceptBadge && (
                     <span className="absolute top-3 start-3 px-2.5 py-1 bg-[#181816]/85 text-[#FAF9F7] border border-[#FAF9F7]/25 font-mono text-[10px] uppercase tracking-[0.14em]">
                       {currentSlide.conceptBadge[lang]}
@@ -262,7 +283,7 @@ export function AtelierSection({
               <div className="flex items-center gap-2">
                 {SLIDE_KEYS.map((s, idx) => (
                   <button
-                    key={s.src}
+                    key={s.id}
                     type="button"
                     onClick={() => setSlideIdx(idx)}
                     aria-label={`${t.atelier.slideLabel} ${idx + 1}`}

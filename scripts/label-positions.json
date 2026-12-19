@@ -1,0 +1,374 @@
+{
+  "prickly-pear-seed": {
+    "x": 358,
+    "y": 648,
+    "w": 175,
+    "h": 236,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "cosmetic-argan": {
+    "x": 334,
+    "y": 626,
+    "w": 208,
+    "h": 224,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "damask-rose-elixir": {
+    "x": 292,
+    "y": 578,
+    "w": 188,
+    "h": 270,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "pomegranate-seed": {
+    "x": 262,
+    "y": 676,
+    "w": 188,
+    "h": 188,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "wild-rosehip": {
+    "x": 356,
+    "y": 628,
+    "w": 168,
+    "h": 218,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "saffron-argan": {
+    "x": 296,
+    "y": 606,
+    "w": 158,
+    "h": 202,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "nigella-black-seed": {
+    "x": 276,
+    "y": 592,
+    "w": 150,
+    "h": 206,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "rosemary-essential": {
+    "x": 374,
+    "y": 628,
+    "w": 132,
+    "h": 204,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "sweet-almond": {
+    "x": 342,
+    "y": 558,
+    "w": 186,
+    "h": 264,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "castor-cold-pressed": {
+    "x": 346,
+    "y": 580,
+    "w": 176,
+    "h": 230,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "amla-argan-hair": {
+    "x": 320,
+    "y": 638,
+    "w": 144,
+    "h": 196,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "culinary-argan": {
+    "x": 316,
+    "y": 586,
+    "w": 200,
+    "h": 226,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "high-phenolic-olive": {
+    "x": 282,
+    "y": 544,
+    "w": 134,
+    "h": 326,
+    "curve": 0.045,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "organic-sesame": {
+    "x": 244,
+    "y": 592,
+    "w": 198,
+    "h": 258,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "wild-walnut": {
+    "x": 280,
+    "y": 578,
+    "w": 198,
+    "h": 258,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "moroccan-neroli": {
+    "x": 370,
+    "y": 650,
+    "w": 138,
+    "h": 208,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "atlas-cedarwood": {
+    "x": 304,
+    "y": 614,
+    "w": 158,
+    "h": 224,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "organic-verbena": {
+    "x": 294,
+    "y": 650,
+    "w": 152,
+    "h": 220,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "wild-thyme-zaatar": {
+    "x": 374,
+    "y": 664,
+    "w": 130,
+    "h": 162,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "blue-tansy": {
+    "x": 362,
+    "y": 686,
+    "w": 160,
+    "h": 212,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "eucalyptus-globulus": {
+    "x": 294,
+    "y": 628,
+    "w": 170,
+    "h": 220,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "wild-lavender": {
+    "x": 298,
+    "y": 650,
+    "w": 156,
+    "h": 196,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "organic-chamomile": {
+    "x": 362,
+    "y": 664,
+    "w": 162,
+    "h": 232,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "laurel-berry-leaf": {
+    "x": 280,
+    "y": 616,
+    "w": 154,
+    "h": 216,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "damask-rose-water": {
+    "x": 370,
+    "y": 640,
+    "w": 152,
+    "h": 190,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "orange-blossom-water": {
+    "x": 326,
+    "y": 544,
+    "w": 212,
+    "h": 274,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "rhassoul-clay": {
+    "x": 312,
+    "y": 578,
+    "w": 208,
+    "h": 198,
+    "curve": 0.04,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "beldi-black-soap": {
+    "x": 320,
+    "y": 584,
+    "w": 200,
+    "h": 214,
+    "curve": 0.04,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "kessa-exfoliating-glove": {
+    "x": 464,
+    "y": 754,
+    "w": 88,
+    "h": 30,
+    "curve": 0,
+    "angle": 45,
+    "opacity": 0.85,
+    "inkColor": "#26241f",
+    "locked": true
+  },
+  "atlas-cedar-wood-comb": {
+    "x": 229,
+    "y": 468,
+    "w": 180,
+    "h": 40,
+    "curve": 0,
+    "angle": 76,
+    "opacity": 0.78,
+    "inkColor": "#2b160a",
+    "locked": true
+  },
+  "amber-glass-dropper-bottle": {
+    "x": 250,
+    "y": 650,
+    "w": 172,
+    "h": 196,
+    "curve": 0.055,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "dried-damask-rosebuds": {
+    "x": 338,
+    "y": 462,
+    "w": 224,
+    "h": 310,
+    "curve": 0,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "hammam-ritual-box": {
+    "x": 490,
+    "y": 460,
+    "w": 192,
+    "h": 152,
+    "curve": 0,
+    "angle": 1,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "oil-discovery-set": {
+    "x": 500,
+    "y": 496,
+    "w": 162,
+    "h": 76,
+    "curve": 0,
+    "angle": 0,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "face-ritual-set": {
+    "x": 426,
+    "y": 356,
+    "w": 226,
+    "h": 226,
+    "curve": 0,
+    "angle": 8,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "hair-ritual-set": {
+    "x": 196,
+    "y": 392,
+    "w": 204,
+    "h": 194,
+    "curve": 0,
+    "angle": -8,
+    "opacity": 0.9,
+    "locked": true
+  },
+  "gift-box": {
+    "x": 168,
+    "y": 318,
+    "w": 204,
+    "h": 166,
+    "curve": 0,
+    "angle": -5,
+    "opacity": 0.9,
+    "locked": true
+  }
+}
