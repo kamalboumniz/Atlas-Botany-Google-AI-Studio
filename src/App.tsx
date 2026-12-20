@@ -184,10 +184,31 @@ export default function App() {
   const [activeVoiceId, setActiveVoiceId] = useState<string | null>(null);
   const [loadingVoiceId, setLoadingVoiceId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const voiceReqRef = useRef(0);
+  const addedCardTimerRef = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const shopBtnRef = useRef<HTMLButtonElement | null>(null);
   const hoverOpenedAtRef = useRef<number>(0);
   const megaLeaveTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      voiceReqRef.current += 1;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        if (audioRef.current.src.startsWith('blob:')) URL.revokeObjectURL(audioRef.current.src);
+        audioRef.current = null;
+      }
+      if (addedCardTimerRef.current !== null) {
+        window.clearTimeout(addedCardTimerRef.current);
+        addedCardTimerRef.current = null;
+      }
+      if (megaLeaveTimerRef.current !== null) {
+        window.clearTimeout(megaLeaveTimerRef.current);
+        megaLeaveTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const t = TRANSLATIONS[lang];
   const ct = CATALOG_TRANSLATIONS[lang];
@@ -423,7 +444,11 @@ export default function App() {
       setBagOpen(true);
     } else {
       setAddedCardId(product.id);
-      window.setTimeout(() => setAddedCardId(null), 1400);
+      if (addedCardTimerRef.current !== null) window.clearTimeout(addedCardTimerRef.current);
+      addedCardTimerRef.current = window.setTimeout(() => {
+        setAddedCardId(null);
+        addedCardTimerRef.current = null;
+      }, 1400);
     }
   };
 
@@ -444,6 +469,7 @@ export default function App() {
   };
 
   const stopVoice = useCallback(() => {
+    voiceReqRef.current += 1;
     if (audioRef.current) {
       audioRef.current.pause();
       if (audioRef.current.src.startsWith('blob:')) URL.revokeObjectURL(audioRef.current.src);
@@ -460,6 +486,7 @@ export default function App() {
         return;
       }
       stopVoice();
+      const reqId = ++voiceReqRef.current;
       setLoadingVoiceId(id);
       try {
         const bcp47 = LANGUAGES.find((l) => l.code === lang)?.bcp47 || 'en-US';
@@ -468,21 +495,31 @@ export default function App() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, language: bcp47 }),
         });
+        if (reqId !== voiceReqRef.current) return;
         if (!res.ok) throw new Error('Voice unavailable');
         const blob = await res.blob();
+        if (reqId !== voiceReqRef.current) return;
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
         audioRef.current = audio;
         audio.onended = () => {
+          if (audioRef.current === audio) audioRef.current = null;
           setActiveVoiceId(null);
           URL.revokeObjectURL(url);
         };
         await audio.play();
+        if (reqId !== voiceReqRef.current) {
+          audio.pause();
+          URL.revokeObjectURL(url);
+          if (audioRef.current === audio) audioRef.current = null;
+          return;
+        }
         setActiveVoiceId(id);
       } catch {
+        if (reqId !== voiceReqRef.current) return;
         setActiveVoiceId(null);
       } finally {
-        setLoadingVoiceId(null);
+        if (reqId === voiceReqRef.current) setLoadingVoiceId(null);
       }
     },
     [activeVoiceId, lang, stopVoice]
@@ -1102,6 +1139,7 @@ export default function App() {
                     setActiveCategory('all');
                     setFilterMode('all');
                     handleSearchChange('');
+                    syncUrl({ hash: '#collection', q: '' }, false);
                   }}
                   className="mt-4 px-5 py-2 border border-[#181816] text-xs cursor-pointer"
                 >

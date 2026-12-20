@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Film, Loader2, Music, Pause, Play, Square, Volume2 } from 'lucide-react';
 import { MEDIA_IMAGE_BASES, USER_ATTACHED_ASSETS, USER_ATTACHED_BASES } from '../data/assets';
 import { ResponsivePicture } from './BotanicalVisual';
@@ -123,6 +123,23 @@ export function AtelierSection({
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const musicUrlRef = useRef<string | null>(null);
+  const videoUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    musicUrlRef.current = musicUrl;
+  }, [musicUrl]);
+
+  useEffect(() => {
+    videoUrlRef.current = videoUrl;
+  }, [videoUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (musicUrlRef.current) URL.revokeObjectURL(musicUrlRef.current);
+      if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!filmPlaying || videoUrl) return;

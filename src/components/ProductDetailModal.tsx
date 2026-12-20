@@ -82,9 +82,21 @@ export function ProductDetailModal({
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [voiceState, setVoiceState] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [voiceError, setVoiceError] = useState('');
-  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const voiceReqRef = useRef(0);
+  const addedTimerRef = useRef<number | null>(null);
   const [galleryIdx, setGalleryIdx] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
+
+  const stopVoice = () => {
+    voiceReqRef.current += 1;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      if (audioRef.current.src.startsWith('blob:')) URL.revokeObjectURL(audioRef.current.src);
+      audioRef.current = null;
+    }
+    setVoiceState('idle');
+  };
 
   useEffect(() => {
     if (product) {
@@ -99,21 +111,18 @@ export function ProductDetailModal({
       if (carouselRef.current) carouselRef.current.scrollTo({ left: 0 });
     }
     return () => {
-      if (audioEl) {
-        audioEl.pause();
-        if (audioEl.src.startsWith('blob:')) URL.revokeObjectURL(audioEl.src);
+      voiceReqRef.current += 1;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        if (audioRef.current.src.startsWith('blob:')) URL.revokeObjectURL(audioRef.current.src);
+        audioRef.current = null;
+      }
+      if (addedTimerRef.current !== null) {
+        window.clearTimeout(addedTimerRef.current);
+        addedTimerRef.current = null;
       }
     };
   }, [product?.id]);
-
-  const stopVoice = () => {
-    if (audioEl) {
-      audioEl.pause();
-      if (audioEl.src.startsWith('blob:')) URL.revokeObjectURL(audioEl.src);
-      setAudioEl(null);
-    }
-    setVoiceState('idle');
-  };
 
   if (!product) return null;
 
@@ -162,6 +171,7 @@ export function ProductDetailModal({
       stopVoice();
       return;
     }
+    const reqId = ++voiceReqRef.current;
     setVoiceState('loading');
     setVoiceError('');
     try {
@@ -173,26 +183,37 @@ export function ProductDetailModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: narration, language: bcp47 }),
       });
+      if (reqId !== voiceReqRef.current) return;
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: 'Voice playback unavailable.' }));
         throw new Error(err.error || 'Voice playback unavailable.');
       }
       const blob = await res.blob();
+      if (reqId !== voiceReqRef.current) return;
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
-      setAudioEl(audio);
+      audioRef.current = audio;
       audio.onended = () => {
+        if (audioRef.current === audio) audioRef.current = null;
         setVoiceState('idle');
         URL.revokeObjectURL(url);
       };
       audio.onerror = () => {
+        if (audioRef.current === audio) audioRef.current = null;
         setVoiceState('idle');
         setVoiceError('Audio playback could not start.');
         URL.revokeObjectURL(url);
       };
       await audio.play();
+      if (reqId !== voiceReqRef.current) {
+        audio.pause();
+        URL.revokeObjectURL(url);
+        if (audioRef.current === audio) audioRef.current = null;
+        return;
+      }
       setVoiceState('playing');
     } catch (e) {
+      if (reqId !== voiceReqRef.current) return;
       setVoiceError(e instanceof Error ? e.message : 'Voice playback unavailable.');
       setVoiceState('idle');
     }
@@ -203,7 +224,11 @@ export function ProductDetailModal({
     onAddToCart(product, activeVariant.size, activeVariant.priceEur, openBag, quantity);
     if (!openBag) {
       setAddedFeedback(true);
-      window.setTimeout(() => setAddedFeedback(false), 1600);
+      if (addedTimerRef.current !== null) window.clearTimeout(addedTimerRef.current);
+      addedTimerRef.current = window.setTimeout(() => {
+        setAddedFeedback(false);
+        addedTimerRef.current = null;
+      }, 1600);
     }
   };
 
@@ -892,13 +917,13 @@ export function ProductDetailModal({
             <h3 className="font-display text-2xl font-medium text-[#181816] mb-4">
               {ct.catalogUi.completeRitual}
             </h3>
-            <div className="grid grid-cols-3 gap-3 sm:gap-5">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 -mx-5 px-5 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {crossSell.map((item) => {
                 const meta = getCollectionMeta(item.collection);
                 return (
                   <article
                     key={item.id}
-                    className="relative group bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors flex flex-col"
+                    className="w-[68%] shrink-0 snap-start sm:w-auto relative group bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors flex flex-col"
                   >
                     <FavoriteButton
                       productId={item.id}

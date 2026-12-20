@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -68,6 +68,17 @@ export function CartDrawer({
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState<OrderInquiryReceipt | null>(null);
   const idempotencyKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    idempotencyKeyRef.current = null;
+  }, [items, form, giftMessage]);
+
+  useEffect(() => {
+    if (step === 'inquiry' && items.length === 0) {
+      setErrorMsg('');
+      setStep('bag');
+    }
+  }, [step, items.length]);
 
   const subtotalEur = items.reduce((sum, item) => sum + item.priceEur * item.quantity, 0);
   const shippingEur = calculateShippingEur(subtotalEur);

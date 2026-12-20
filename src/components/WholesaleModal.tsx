@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { CATALOG } from '../data/catalog';
@@ -27,6 +27,10 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
   const [reference, setReference] = useState<string | null>(null);
   const idempotencyKeyRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    idempotencyKeyRef.current = null;
+  }, [company, email, country, volume, selectedIds, oils, notes]);
+
   const wholesaleProducts = useMemo(
     () => CATALOG.filter((p) => p.wholesaleAvailable === true),
     []
@@ -40,7 +44,17 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
 
   const resetAndClose = () => {
     setErrorMsg('');
-    setReference(null);
+    if (reference) {
+      setCompany('');
+      setEmail('');
+      setCountry('');
+      setVolume('5L – 25L');
+      setSelectedIds([]);
+      setOils('');
+      setNotes('');
+      setReference(null);
+      idempotencyKeyRef.current = null;
+    }
     onClose();
   };
 
