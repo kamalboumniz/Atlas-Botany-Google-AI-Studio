@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { OilImageFrame, ResponsivePicture } from './BotanicalVisual';
+import { FavoriteButton } from './FavoriteButton';
 import { EXTRA_GALLERY_BASES, imageUrl, SKU_IMAGE_BASES } from '../data/assets';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from '../data/translations';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
@@ -49,6 +50,7 @@ interface ProductDetailModalProps {
   lang: Language;
   currency: Currency;
   isSaved: boolean;
+  savedIds?: string[];
   onToggleSave: (productId: string) => void;
   onClose: () => void;
   onAddToCart: (
@@ -66,6 +68,7 @@ export function ProductDetailModal({
   lang,
   currency,
   isSaved,
+  savedIds = [],
   onToggleSave,
   onClose,
   onAddToCart,
@@ -260,9 +263,25 @@ export function ProductDetailModal({
                     <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FAF9F7]/92 backdrop-blur-xs text-[#181816] border border-[#E4E0D8]/80 font-mono text-[11px] tabular-nums tracking-wide">
                       No. {product.number}
                     </div>
+                    <FavoriteButton
+                      productId={product.id}
+                      productName={product.name[lang]}
+                      isSaved={isSaved}
+                      lang={lang}
+                      onToggle={onToggleSave}
+                      className="absolute top-3 end-3 z-20"
+                    />
                   </div>
                   {/* Mobile touch swipe scroll-snap gallery */}
                   <div className="sm:hidden relative border border-[#DFDBD2] bg-[#EFECE6]">
+                    <FavoriteButton
+                      productId={product.id}
+                      productName={product.name[lang]}
+                      isSaved={isSaved}
+                      lang={lang}
+                      onToggle={onToggleSave}
+                      className="absolute top-2.5 end-2.5 z-20"
+                    />
                     <div
                       ref={carouselRef}
                       onScroll={(e) => {
@@ -347,14 +366,24 @@ export function ProductDetailModal({
                   </div>
                 </div>
               ) : (
-                <OilImageFrame
-                  oil={product}
-                  alt={product.name[lang]}
-                  lang={lang}
-                  aspectClass="aspect-[4/5]"
-                  sizes="(max-width: 1024px) 90vw, 420px"
-                  className="border border-[#DFDBD2]"
-                />
+                <div className="relative">
+                  <OilImageFrame
+                    oil={product}
+                    alt={product.name[lang]}
+                    lang={lang}
+                    aspectClass="aspect-[4/5]"
+                    sizes="(max-width: 1024px) 90vw, 420px"
+                    className="border border-[#DFDBD2]"
+                  />
+                  <FavoriteButton
+                    productId={product.id}
+                    productName={product.name[lang]}
+                    isSaved={isSaved}
+                    lang={lang}
+                    onToggle={onToggleSave}
+                    className="absolute top-3 end-3 z-20"
+                  />
+                </div>
               )}
               {(showOwnerNotes ? product.photoNote?.[lang] : ct.catalogUi.customerPhotoNote) && (
                 <p className="mt-3 text-[11px] leading-relaxed text-[#5C584F] bg-[#FAF9F7] border border-[#E4E0D8] p-2.5">
@@ -867,45 +896,59 @@ export function ProductDetailModal({
               {crossSell.map((item) => {
                 const meta = getCollectionMeta(item.collection);
                 return (
-                  <button
+                  <article
                     key={item.id}
-                    type="button"
-                    onClick={() => handleSelectRelated(item)}
-                    className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors cursor-pointer flex flex-col"
+                    className="relative group bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors flex flex-col"
                   >
-                    <OilImageFrame
-                      oil={item}
-                      alt={item.name[lang]}
+                    <FavoriteButton
+                      productId={item.id}
+                      productName={item.name[lang]}
+                      isSaved={savedIds.includes(item.id)}
                       lang={lang}
-                      aspectClass="aspect-[4/5]"
-                      showIndex={false}
+                      onToggle={onToggleSave}
+                      size="compact"
+                      className="absolute top-2 end-2 z-20"
                     />
-                    <div className="p-2.5 sm:p-3 space-y-1 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.1em] text-[#6B675E]">
-                          <span
-                            className="w-1.5 h-1.5 rounded-full shrink-0"
-                            style={{ backgroundColor: meta.accentColor }}
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">
-                            {ct.collections[item.collection || 'oils']}
+                    <button
+                      type="button"
+                      onClick={() => handleSelectRelated(item)}
+                      className="w-full h-full text-start cursor-pointer flex flex-col"
+                    >
+                      <OilImageFrame
+                        oil={item}
+                        alt={item.name[lang]}
+                        lang={lang}
+                        aspectClass="aspect-[4/5]"
+                        showIndex={false}
+                        showPreviewTag={false}
+                      />
+                      <div className="p-2.5 sm:p-3 space-y-1 flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.1em] text-[#6B675E]">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0"
+                              style={{ backgroundColor: meta.accentColor }}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">
+                              {ct.collections[item.collection || 'oils']}
+                            </span>
+                          </div>
+                          <div className="font-display text-sm sm:text-base text-[#181816] leading-snug line-clamp-2 mt-0.5">
+                            {item.name[lang]}
+                          </div>
+                        </div>
+                        <div className="font-mono text-[11px] text-[#4F533A] tabular-nums pt-1">
+                          <span className="font-sans text-[10px] text-[#6B675E] me-1">
+                            {ct.catalogUi.fromPrice}
                           </span>
-                        </div>
-                        <div className="font-display text-sm sm:text-base text-[#181816] leading-snug line-clamp-2 mt-0.5">
-                          {item.name[lang]}
+                          <bdi dir="ltr">
+                            {formatPrice(getStartingPriceEur(item), currency, lang)}
+                          </bdi>
                         </div>
                       </div>
-                      <div className="font-mono text-[11px] text-[#4F533A] tabular-nums pt-1">
-                        <span className="font-sans text-[10px] text-[#6B675E] me-1">
-                          {ct.catalogUi.fromPrice}
-                        </span>
-                        <bdi dir="ltr">
-                          {formatPrice(getStartingPriceEur(item), currency, lang)}
-                        </bdi>
-                      </div>
-                    </div>
-                  </button>
+                    </button>
+                  </article>
                 );
               })}
             </div>

@@ -148,6 +148,7 @@ interface OilImageFrameProps {
   className?: string;
   showIndex?: boolean;
   showBadges?: boolean;
+  showPreviewTag?: boolean;
   priority?: boolean;
   thumbnail?: boolean;
   sizes?: string;
@@ -161,6 +162,7 @@ export function OilImageFrame({
   className = '',
   showIndex = true,
   showBadges = true,
+  showPreviewTag = true,
   priority = false,
   thumbnail = false,
   sizes = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw',
@@ -193,7 +195,7 @@ export function OilImageFrame({
             No. {oil.number}
           </div>
         )}
-        {showBadges && (
+        {showBadges && showPreviewTag && (
           <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#181816]/72 text-[#FAF9F7] text-[10px] tracking-wide">
             {hasRefPackshot ? REF_SHOT_TAG[lang] : PREVIEW_TAG[lang]}
           </div>
@@ -323,7 +325,7 @@ export function OilImageFrame({
         </div>
       )}
 
-      {showBadges && (
+      {showBadges && showPreviewTag && (
         <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#FAF9F7]/90 border border-[#DFD8CA] text-[#5C584F] text-[10px] tracking-wide z-20">
           {PREVIEW_TAG[lang]}
         </div>

@@ -178,75 +178,127 @@ function buildLabelSvg(spec, targetW, targetH, opts = {}) {
   const scale = 2;
   const W = Math.round(targetW * scale);
   const H = Math.round(targetH * scale);
-  const ink = opts.inkColor || '#22211d';
-  const mutedInk = opts.inkColor ? '#4a2e1d' : '#43413b';
+  const ink = opts.inkColor || '#11100E';
+  const mutedInk = opts.inkColor ? '#2c190d' : '#26241f';
   const cx = W / 2;
 
   if (spec.kind === 'tag') {
-    const fsBrand = Math.max(14, Math.min(W * 0.145, H * 0.34));
+    // Cloth cuff tag (kessa-exfoliating-glove): emblem + AtlasBotany + English + Arabic substance name
+    const fsBrand = Math.max(18, Math.min(W * 0.145, H * 0.25));
+    const enFs = Math.max(12, Math.min(W * 0.088, H * 0.15));
+    const arFs = Math.max(13, Math.min(W * 0.102, H * 0.175));
+    const emblemW = Math.min(W * 0.18, H * 0.24);
+    const emblemH = emblemW * (36 / 48);
+    const gap1 = H * 0.035;
+    const gap2 = H * 0.045;
+    const gap3 = H * 0.035;
+    const stackH = emblemH + gap1 + fsBrand * 0.8 + gap2 + enFs * 0.8 + gap3 + arFs * 0.8;
+    const emblemY = Math.max(H * 0.05, (H - stackH) / 2);
+    const brandY = emblemY + emblemH + gap1 + fsBrand * 0.78;
+    const enY = brandY + gap2 + enFs * 0.78;
+    const arY = enY + gap3 + arFs * 0.72;
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-      <text x="${cx}" y="${H * 0.54}" text-anchor="middle" font-family="Noto Serif Display" font-size="${fsBrand.toFixed(1)}" letter-spacing="0.4" fill="${ink}">AtlasBotany</text>
+      <g transform="translate(${(cx - emblemW / 2).toFixed(1)}, ${emblemY.toFixed(1)}) scale(${(emblemW / 48).toFixed(4)})" fill="none" stroke="${ink}" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 30C24 21 24 12 24 5" />
+        <path d="M24 28C18.5 22 18 12.5 24 5C30 12.5 29.5 22 24 28Z" />
+        <path d="M24 29C15.5 26 11 19 11.5 11.5C17.5 13.5 21.5 20 24 29Z" />
+        <path d="M24 29C32.5 26 37 19 36.5 11.5C30.5 13.5 26.5 20 24 29Z" />
+        <path d="M24 30C15 30 7.5 26.5 4.5 21C11 20 18.5 24 24 30Z" />
+        <path d="M24 30C33 30 40.5 26.5 43.5 21C37 20 29.5 24 24 30Z" />
+        <path d="M18 32.5H30" />
+      </g>
+      <text x="${cx}" y="${brandY.toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="${fsBrand.toFixed(1)}" letter-spacing="0.3" fill="${ink}" stroke="${ink}" stroke-width="0.6" paint-order="stroke fill">AtlasBotany</text>
+      <text x="${cx}" y="${enY.toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${enFs.toFixed(1)}" fill="${ink}" stroke="${ink}" stroke-width="0.25" paint-order="stroke fill">${escapeXml(spec.en)}</text>
+      <text x="${cx}" y="${arY.toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-weight="700" font-size="${arFs.toFixed(1)}" fill="${ink}">${escapeXml(spec.ar)}</text>
     </svg>`;
   }
 
   if (spec.kind === 'engrave') {
-    const fsBrand = Math.max(14, Math.min(W * 0.125, H * 0.48));
+    // Wood comb spine engraving: centered [emblem] AtlasBotany | Atlas Cedar Comb
+    const fsBrand = Math.max(18, Math.min(W * 0.050, H * 0.48));
+    const fsSub = Math.max(14, Math.min(W * 0.036, H * 0.34));
+    const emblemW = Math.min(H * 0.58, W * 0.068);
+    const emblemH = emblemW * (36 / 48);
+    const emblemY = (H - emblemH) / 2;
+    const dividerX = W * 0.50;
+    const gap = Math.round(W * 0.026);
+    const brandEndX = dividerX - gap;
+    const emblemX = brandEndX - fsBrand * 6.05 - emblemW;
     return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-      <text x="${cx}" y="${H * 0.62}" text-anchor="middle" font-family="Noto Serif Display" font-size="${fsBrand.toFixed(1)}" letter-spacing="0.5" fill="${ink}">AtlasBotany</text>
+      <g transform="translate(${emblemX.toFixed(1)}, ${emblemY.toFixed(1)}) scale(${(emblemW / 48).toFixed(4)})" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 30C24 21 24 12 24 5" />
+        <path d="M24 28C18.5 22 18 12.5 24 5C30 12.5 29.5 22 24 28Z" />
+        <path d="M24 29C15.5 26 11 19 11.5 11.5C17.5 13.5 21.5 20 24 29Z" />
+        <path d="M24 29C32.5 26 37 19 36.5 11.5C30.5 13.5 26.5 20 24 29Z" />
+        <path d="M24 30C15 30 7.5 26.5 4.5 21C11 20 18.5 24 24 30Z" />
+        <path d="M24 30C33 30 40.5 26.5 43.5 21C37 20 29.5 24 24 30Z" />
+        <path d="M18 32.5H30" />
+      </g>
+      <text x="${brandEndX.toFixed(1)}" y="${(H * 0.66).toFixed(1)}" text-anchor="end" font-family="Noto Serif Display" font-size="${fsBrand.toFixed(1)}" letter-spacing="0.4" fill="${ink}" stroke="${ink}" stroke-width="0.65" paint-order="stroke fill">AtlasBotany</text>
+      <line x1="${dividerX.toFixed(1)}" y1="${(H * 0.24).toFixed(1)}" x2="${dividerX.toFixed(1)}" y2="${(H * 0.76).toFixed(1)}" stroke="${ink}" stroke-opacity="0.6" stroke-width="2" />
+      <text x="${(dividerX + gap).toFixed(1)}" y="${(H * 0.63).toFixed(1)}" text-anchor="start" font-family="Noto Serif" font-size="${fsSub.toFixed(1)}" letter-spacing="0.4" fill="${ink}" stroke="${ink}" stroke-width="0.32" paint-order="stroke fill">${escapeXml(spec.en)}</text>
     </svg>`;
   }
 
-  // Standard full AtlasBotany apothecary label:
-  // 1. Leaf emblem + "AtlasBotany"
-  // 2. Thin subtle divider
+  // Standard full AtlasBotany apothecary label (enlarged, darkened #11100E ink on cream stock):
+  // 1. Thickened leaf emblem + bold-optical "AtlasBotany"
+  // 2. Crisp thin divider
   // 3. English name (1-2 lines)
-  // 4. Arabic name (RTL, directly below English)
-  // 5. Smallest variant size
-  const enLines = wrapEnglish(spec.en, spec.en.length > 22 ? 17 : 20);
+  // 4. Bold RTL Arabic name (directly below English)
+  // 5. Crisp variant size
+  const enLines = wrapEnglish(spec.en, spec.en.length > 22 ? 16 : 19);
   const isCompact = H / W < 0.78;
+  const isVeryCompact = H / W < 0.56;
 
-  const emblemW = Math.min(W * 0.19, H * (isCompact ? 0.15 : 0.135));
+  const emblemW = Math.min(W * 0.21, H * (isVeryCompact ? 0.18 : isCompact ? 0.165 : 0.145));
   const emblemH = emblemW * (36 / 48);
-  const brandFs = Math.min(W * 0.122, H * (isCompact ? 0.14 : 0.115));
-  const enFs = Math.min(W * (enLines.length > 1 ? 0.072 : 0.078), H * (isCompact ? 0.095 : 0.078));
-  const arFs = Math.min(W * 0.098, H * (isCompact ? 0.128 : 0.105));
-  const sizeFs = Math.min(W * 0.056, H * (isCompact ? 0.075 : 0.058));
+  const brandFs = Math.min(W * 0.144, H * (isVeryCompact ? 0.195 : isCompact ? 0.16 : 0.142));
+  const enFs = Math.min(W * (enLines.length > 1 ? 0.076 : 0.084), H * (isVeryCompact ? 0.118 : isCompact ? 0.102 : 0.088));
+  const arLen = spec.ar.length;
+  const arWidthFactor = arLen > 22 ? 0.072 : arLen > 18 ? 0.088 : arLen > 14 ? 0.098 : 0.11;
+  const arFs = Math.min(W * arWidthFactor, H * (isVeryCompact ? 0.15 : isCompact ? 0.132 : 0.116));
+  const sizeFs = Math.min(W * 0.062, H * (isVeryCompact ? 0.092 : isCompact ? 0.082 : 0.066));
+
+  // Optical stroke weight keeps thin serif strokes crisp at small thumbnail scale
+  const brandStroke = Math.max(0.38, Math.min(1.15, brandFs * 0.022));
+  const enStroke = Math.max(0.18, Math.min(0.45, enFs * 0.015));
+  const sizeStroke = Math.max(0.14, Math.min(0.35, sizeFs * 0.014));
 
   // Compute exact vertical stack height so the whole label block sits dead-center on the paper
-  const gapEmblemBrand = brandFs * 0.28;
-  const gapBrandDiv = H * 0.045;
-  const gapDivEn = enFs * 0.55;
-  const enStep = enFs * 1.26;
+  const gapEmblemBrand = brandFs * 0.24;
+  const gapBrandDiv = H * (isCompact ? 0.04 : 0.044);
+  const gapDivEn = enFs * 0.48;
+  const enStep = enFs * 1.24;
   const enBlockH = enLines.length * enStep;
-  const gapEnAr = arFs * 0.42;
-  const gapArSize = spec.size ? sizeFs * 0.75 : 0;
+  const gapEnAr = arFs * 0.36;
+  const gapArSize = spec.size ? sizeFs * 0.65 : 0;
   const totalStackH =
     emblemH + gapEmblemBrand + brandFs * 0.85 + gapBrandDiv + gapDivEn + enBlockH + gapEnAr + arFs * 0.85 + gapArSize + (spec.size ? sizeFs * 0.8 : 0);
 
-  const emblemY = Math.max(H * 0.08, (H - totalStackH) / 2);
+  const emblemY = Math.max(H * 0.055, (H - totalStackH) / 2);
   const brandY = emblemY + emblemH + gapEmblemBrand + brandFs * 0.78;
   const dividerY = brandY + gapBrandDiv;
   const enStartY = dividerY + gapDivEn + enFs * 0.78;
   const enEndY = enStartY + (enLines.length - 1) * enStep;
-  const arY = enEndY + enFs * 0.25 + gapEnAr + arFs * 0.72;
-  const sizeY = spec.size ? arY + arFs * 0.26 + gapArSize + sizeFs * 0.65 : arY;
+  const arY = enEndY + enFs * 0.24 + gapEnAr + arFs * 0.72;
+  const sizeY = spec.size ? arY + arFs * 0.24 + gapArSize + sizeFs * 0.65 : arY;
 
   const enSvg = enLines
     .map(
       (line, idx) =>
-        `<text x="${cx}" y="${(enStartY + idx * enStep).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${enFs.toFixed(1)}" fill="${ink}">${escapeXml(line)}</text>`
+        `<text x="${cx}" y="${(enStartY + idx * enStep).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${enFs.toFixed(1)}" fill="${ink}" stroke="${ink}" stroke-width="${enStroke.toFixed(2)}" paint-order="stroke fill">${escapeXml(line)}</text>`
     )
     .join('\n      ');
 
   const sizeSvg = spec.size
-    ? `<text x="${cx}" y="${sizeY.toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${sizeFs.toFixed(1)}" letter-spacing="0.8" fill="${mutedInk}">${escapeXml(spec.size)}</text>`
+    ? `<text x="${cx}" y="${sizeY.toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${sizeFs.toFixed(1)}" letter-spacing="0.9" fill="${mutedInk}" stroke="${mutedInk}" stroke-width="${sizeStroke.toFixed(2)}" paint-order="stroke fill">${escapeXml(spec.size)}</text>`
     : '';
 
-  const lineHalf = W * 0.25;
+  const lineHalf = W * 0.30;
 
   // Exact AtlasEmblem SVG path geometry from src/components/BotanicalVisual.tsx
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-    <g transform="translate(${(cx - emblemW / 2).toFixed(1)}, ${emblemY.toFixed(1)}) scale(${(emblemW / 48).toFixed(4)})" fill="none" stroke="${ink}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(${(cx - emblemW / 2).toFixed(1)}, ${emblemY.toFixed(1)}) scale(${(emblemW / 48).toFixed(4)})" fill="none" stroke="${ink}" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
       <path d="M24 30C24 21 24 12 24 5" />
       <path d="M24 28C18.5 22 18 12.5 24 5C30 12.5 29.5 22 24 28Z" />
       <path d="M24 29C15.5 26 11 19 11.5 11.5C17.5 13.5 21.5 20 24 29Z" />
@@ -255,10 +307,10 @@ function buildLabelSvg(spec, targetW, targetH, opts = {}) {
       <path d="M24 30C33 30 40.5 26.5 43.5 21C37 20 29.5 24 24 30Z" />
       <path d="M18 32.5H30" />
     </g>
-    <text x="${cx}" y="${brandY.toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="${brandFs.toFixed(1)}" letter-spacing="0.2" fill="${ink}">AtlasBotany</text>
-    <line x1="${(cx - lineHalf).toFixed(1)}" y1="${dividerY.toFixed(1)}" x2="${(cx + lineHalf).toFixed(1)}" y2="${dividerY.toFixed(1)}" stroke="${mutedInk}" stroke-opacity="0.45" stroke-width="${(scale * 0.55).toFixed(2)}" />
+    <text x="${cx}" y="${brandY.toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="${brandFs.toFixed(1)}" letter-spacing="0.25" fill="${ink}" stroke="${ink}" stroke-width="${brandStroke.toFixed(2)}" paint-order="stroke fill">AtlasBotany</text>
+    <line x1="${(cx - lineHalf).toFixed(1)}" y1="${dividerY.toFixed(1)}" x2="${(cx + lineHalf).toFixed(1)}" y2="${dividerY.toFixed(1)}" stroke="${mutedInk}" stroke-opacity="0.72" stroke-width="${(scale * 0.72).toFixed(2)}" />
     ${enSvg}
-    <text x="${cx}" y="${arY.toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-size="${arFs.toFixed(1)}" fill="${ink}">${escapeXml(spec.ar)}</text>
+    <text x="${cx}" y="${arY.toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-weight="700" font-size="${arFs.toFixed(1)}" fill="${ink}">${escapeXml(spec.ar)}</text>
     ${sizeSvg}
   </svg>`;
 }
@@ -312,7 +364,7 @@ async function renderCurvedInkLayer(svgMarkup, targetW, targetH, curve = 0.055, 
     }
   }
 
-  return sharp(dst, { raw: { width: w, height: h, channels } }).blur(0.3).png().toBuffer();
+  return sharp(dst, { raw: { width: w, height: h, channels } }).png().toBuffer();
 }
 
 async function processProduct(id, spec, positions, saveZoom) {
@@ -332,17 +384,26 @@ async function processProduct(id, spec, positions, saveZoom) {
   }
 
   const svg = buildLabelSvg(spec, pos.w, pos.h, { inkColor: pos.inkColor });
-  const inkLayer = await renderCurvedInkLayer(svg, pos.w, pos.h, pos.curve ?? 0.055, pos.opacity ?? 0.90);
+  const effectiveOpacity = spec.kind === 'engrave' ? (pos.opacity ?? 0.90) : Math.max(pos.opacity ?? 0.98, 0.98);
+  const inkLayer = await renderCurvedInkLayer(svg, pos.w, pos.h, pos.curve ?? 0.055, effectiveOpacity);
 
   const rotatedInput = pos.angle
     ? await sharp(inkLayer).rotate(pos.angle, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer()
     : inkLayer;
 
+  let drawLeft = Math.round(pos.x);
+  let drawTop = Math.round(pos.y);
+  if (pos.angle && pos.cx != null && pos.cy != null) {
+    const rm = await sharp(rotatedInput).metadata();
+    drawLeft = Math.round(pos.cx - rm.width / 2);
+    drawTop = Math.round(pos.cy - rm.height / 2);
+  }
+
   const composites = [
     {
       input: rotatedInput,
-      left: Math.round(pos.x),
-      top: Math.round(pos.y),
+      left: drawLeft,
+      top: drawTop,
       blend: 'multiply',
     },
   ];
@@ -390,13 +451,13 @@ async function processScene(filename, items, targetAspect = null) {
   for (const item of items) {
     const svg = item.mini
       ? `<svg width="${item.w * 2}" height="${item.h * 2}" viewBox="0 0 ${item.w * 2} ${item.h * 2}" xmlns="http://www.w3.org/2000/svg">
-          <text x="${item.w}" y="${(item.h * 0.68).toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="${(item.w * 0.25).toFixed(1)}" fill="#22211d">AtlasBotany</text>
-          <line x1="${(item.w * 0.45).toFixed(1)}" y1="${(item.h * 0.85).toFixed(1)}" x2="${(item.w * 1.55).toFixed(1)}" y2="${(item.h * 0.85).toFixed(1)}" stroke="#43413b" stroke-opacity="0.45" stroke-width="0.9" />
-          <text x="${item.w}" y="${(item.h * 1.18).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${(item.w * 0.165).toFixed(1)}" fill="#22211d">${escapeXml(item.en)}</text>
-          <text x="${item.w}" y="${(item.h * 1.58).toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-size="${(item.w * 0.21).toFixed(1)}" fill="#22211d">${escapeXml(item.ar)}</text>
+          <text x="${item.w}" y="${(item.h * 0.64).toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="${(item.w * 0.30).toFixed(1)}" fill="#11100E" stroke="#11100E" stroke-width="0.6" paint-order="stroke fill">AtlasBotany</text>
+          <line x1="${(item.w * 0.36).toFixed(1)}" y1="${(item.h * 0.82).toFixed(1)}" x2="${(item.w * 1.64).toFixed(1)}" y2="${(item.h * 0.82).toFixed(1)}" stroke="#26241f" stroke-opacity="0.72" stroke-width="1.2" />
+          <text x="${item.w}" y="${(item.h * 1.18).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${(item.w * 0.19).toFixed(1)}" fill="#11100E" stroke="#11100E" stroke-width="0.26" paint-order="stroke fill">${escapeXml(item.en)}</text>
+          <text x="${item.w}" y="${(item.h * 1.62).toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-weight="700" font-size="${(item.w * 0.24).toFixed(1)}" fill="#11100E">${escapeXml(item.ar)}</text>
         </svg>`
       : buildLabelSvg({ en: item.en, ar: item.ar, size: item.size || '', kind: 'bottle' }, item.w, item.h);
-    const ink = await renderCurvedInkLayer(svg, item.w, item.h, item.curve ?? 0.04, item.opacity ?? 0.88);
+    const ink = await renderCurvedInkLayer(svg, item.w, item.h, item.curve ?? 0.04, item.opacity ?? 0.98);
     composites.push({ input: ink, left: Math.round(item.x), top: Math.round(item.y), blend: 'multiply' });
   }
 
@@ -411,6 +472,65 @@ async function processScene(filename, items, targetAspect = null) {
   }
   await sharp(buf).jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toFile(path.join(FINAL_DIR, filename));
   console.log(`labeled scene ${filename} (${items.length} vessels)`);
+  return true;
+}
+
+async function applyCenteredOverlays(targetFilePath, items, cropOffsetY = 0, useBlankSource = null) {
+  const srcPath = useBlankSource || targetFilePath;
+  if (!fs.existsSync(srcPath)) return false;
+
+  const meta = await sharp(srcPath).metadata();
+  const composites = [];
+  for (const item of items) {
+    const svg = item.compact
+      ? (() => {
+          const W = item.w * 2;
+          const H = item.h * 2;
+          const ink = item.inkColor || '#11100E';
+          const brandFs = Math.min(W * 0.16, H * 0.30);
+          const enFs = Math.min(W * 0.105, H * 0.21);
+          const arFs = Math.min(W * 0.125, H * 0.24);
+          return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+            <text x="${W / 2}" y="${(H * 0.33).toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="${brandFs.toFixed(1)}" fill="${ink}" stroke="${ink}" stroke-width="0.45" paint-order="stroke fill">AtlasBotany</text>
+            <line x1="${(W * 0.2).toFixed(1)}" y1="${(H * 0.43).toFixed(1)}" x2="${(W * 0.8).toFixed(1)}" y2="${(H * 0.43).toFixed(1)}" stroke="${ink}" stroke-opacity="0.65" stroke-width="1" />
+            <text x="${W / 2}" y="${(H * 0.65).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="${enFs.toFixed(1)}" fill="${ink}" stroke="${ink}" stroke-width="0.22" paint-order="stroke fill">${escapeXml(item.en)}</text>
+            <text x="${W / 2}" y="${(H * 0.90).toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-weight="700" font-size="${arFs.toFixed(1)}" fill="${ink}">${escapeXml(item.ar)}</text>
+          </svg>`;
+        })()
+      : buildLabelSvg(
+          { en: item.en, ar: item.ar, size: item.size || '', kind: item.kind || 'bottle' },
+          item.w,
+          item.h,
+          { inkColor: item.inkColor }
+        );
+    const ink = await renderCurvedInkLayer(svg, item.w, item.h, item.curve ?? 0.04, item.opacity ?? 0.98);
+    const rotated = item.angle
+      ? await sharp(ink).rotate(item.angle, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer()
+      : ink;
+    const rm = await sharp(rotated).metadata();
+    composites.push({
+      input: rotated,
+      left: Math.round(item.cx - rm.width / 2),
+      top: Math.round(item.cy - cropOffsetY - rm.height / 2),
+      blend: 'multiply',
+    });
+  }
+
+  // Composite onto PNG buffer first
+  let buf = await sharp(srcPath).composite(composites).png().toBuffer();
+
+  // If reading from an uncropped 896x1200 blank ritual image, crop cleanly to 4:5 (896x1120)
+  if (useBlankSource) {
+    const targetRatio = 4 / 5;
+    const curRatio = meta.width / meta.height;
+    if (curRatio < targetRatio - 0.005) {
+      const cropH = Math.round(meta.width / targetRatio);
+      const top = Math.max(0, Math.round((meta.height - cropH) * 0.48));
+      buf = await sharp(buf).extract({ left: 0, top, width: meta.width, height: cropH }).png().toBuffer();
+    }
+  }
+
+  await sharp(buf).jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toFile(targetFilePath);
   return true;
 }
 
@@ -446,13 +566,13 @@ async function main() {
     const vialComposites = [];
     for (const v of vialLabels) {
       const svg = `<svg width="${v.w * 2}" height="${v.h * 2}" viewBox="0 0 ${v.w * 2} ${v.h * 2}" xmlns="http://www.w3.org/2000/svg">
-        <text x="${v.w}" y="${(v.h * 0.56).toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="11.5" fill="#22211d">AtlasBotany</text>
-        <line x1="${(v.w * 0.4).toFixed(1)}" y1="${(v.h * 0.72).toFixed(1)}" x2="${(v.w * 1.6).toFixed(1)}" y2="${(v.h * 0.72).toFixed(1)}" stroke="#43413b" stroke-opacity="0.45" stroke-width="0.8" />
-        <text x="${v.w}" y="${(v.h * 1.06).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="9" fill="#22211d">${escapeXml(v.en)}</text>
-        <text x="${v.w}" y="${(v.h * 1.48).toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-size="10.5" fill="#22211d">${escapeXml(v.ar)}</text>
-        <text x="${v.w}" y="${(v.h * 1.82).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="8.5" fill="#43413b">10 ml</text>
+        <text x="${v.w}" y="${(v.h * 0.56).toFixed(1)}" text-anchor="middle" font-family="Noto Serif Display" font-size="11.8" fill="#11100E" stroke="#11100E" stroke-width="0.28" paint-order="stroke fill">AtlasBotany</text>
+        <line x1="${(v.w * 0.34).toFixed(1)}" y1="${(v.h * 0.72).toFixed(1)}" x2="${(v.w * 1.66).toFixed(1)}" y2="${(v.h * 0.72).toFixed(1)}" stroke="#26241f" stroke-opacity="0.72" stroke-width="1.0" />
+        <text x="${v.w}" y="${(v.h * 1.07).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="9.6" fill="#11100E" stroke="#11100E" stroke-width="0.16" paint-order="stroke fill">${escapeXml(v.en)}</text>
+        <text x="${v.w}" y="${(v.h * 1.48).toFixed(1)}" text-anchor="middle" direction="rtl" unicode-bidi="bidi-override" font-family="Noto Naskh Arabic" font-weight="700" font-size="10.8" fill="#11100E">${escapeXml(v.ar)}</text>
+        <text x="${v.w}" y="${(v.h * 1.84).toFixed(1)}" text-anchor="middle" font-family="Noto Serif" font-size="8.8" fill="#26241f">10 ml</text>
       </svg>`;
-      const ink = await renderCurvedInkLayer(svg, v.w, v.h, 0.05, 0.88);
+      const ink = await renderCurvedInkLayer(svg, v.w, v.h, 0.05, 0.98);
       vialComposites.push({ input: ink, left: v.x, top: v.y - 38, blend: 'multiply' });
     }
     const updatedBuf = await sharp(discoveryBlank).composite(vialComposites).jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toBuffer();
@@ -460,19 +580,103 @@ async function main() {
     console.log('labeled 5 mini 10 ml vials inside oil-discovery-set.jpg');
   }
 
+  // Label every inner vessel inside the 4 other ritual sets (coords on 896x1200 blank; cropTop = 38px)
+  const runSet = (slug) => ids.length === 0 || ids.includes(slug);
+
+  if (runSet('hammam-ritual-box')) {
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'hammam-ritual-box.jpg'),
+      [
+        { cx: 228, cy: 698, w: 88, h: 56, angle: -15, en: 'Beldi Black Soap', ar: 'الصابون البلدي', compact: true, curve: 0.04 },
+        { cx: 354, cy: 891, w: 90, h: 64, angle: 0, en: 'Rhassoul Clay', ar: 'الغاسول', size: '200 g', curve: 0.04 },
+        { cx: 500, cy: 882, w: 58, h: 62, angle: 0, en: 'Argan Oil', ar: 'زيت الأركان', size: '30 ml', curve: 0.05 },
+      ],
+      38
+    );
+    console.log('labeled 3 inner vessels inside hammam-ritual-box.jpg');
+  }
+
+  if (runSet('face-ritual-set')) {
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'face-ritual-set.jpg'),
+      [
+        { cx: 256, cy: 650, w: 94, h: 102, angle: -11, en: 'Rose Water', ar: 'ماء الورد', size: '100 ml', curve: 0.04 },
+        { cx: 410, cy: 652, w: 104, h: 74, angle: 4, en: 'Rhassoul Clay', ar: 'الغاسول', size: '200 g', curve: 0.04 },
+        { cx: 242, cy: 792, w: 66, h: 68, angle: -31, en: 'Prickly Pear', ar: 'التين الشوكي', size: '30 ml', curve: 0.04 },
+        { cx: 435, cy: 800, w: 78, h: 92, angle: 34, en: 'Argan Oil', ar: 'زيت الأركان', size: '50 ml', curve: 0.04 },
+      ],
+      38
+    );
+    console.log('labeled 4 inner vessels inside face-ritual-set.jpg');
+  }
+
+  if (runSet('hair-ritual-set')) {
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'hair-ritual-set.jpg'),
+      [
+        { cx: 204, cy: 874, w: 94, h: 96, angle: -19, en: 'Rhassoul Clay', ar: 'الغاسول', size: '200 g', curve: 0.04 },
+        { cx: 344, cy: 838, w: 84, h: 98, angle: -20, en: 'Amla-Argan Oil', ar: 'أركان · الأملج', size: '50 ml', curve: 0.04 },
+      ],
+      38
+    );
+    console.log('labeled 2 inner vessels inside hair-ritual-set.jpg');
+  }
+
+  if (runSet('gift-box')) {
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'gift-box.jpg'),
+      [
+        { cx: 212, cy: 786, w: 82, h: 100, angle: -13, en: 'Rose Water', ar: 'ماء الورد', size: '100 ml', curve: 0.04 },
+        { cx: 334, cy: 768, w: 66, h: 78, angle: -14, en: 'Argan Oil', ar: 'زيت الأركان', size: '50 ml', curve: 0.04 },
+        { cx: 432, cy: 650, w: 128, h: 48, angle: -12, en: 'Dried Rosebuds · 50 g', ar: 'براعم الورد', compact: true, curve: 0, inkColor: '#241409', opacity: 0.92 },
+      ],
+      38
+    );
+    console.log('labeled 3 inner items inside gift-box.jpg');
+  }
+
+  // Label the 4 *_ritual.jpg lifestyle photos that expose blank product labels
+  if (ids.length === 0 || args.includes('--rituals')) {
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'amber-glass-dropper-bottle_ritual.jpg'),
+      [{ cx: 350, cy: 847, w: 132, h: 162, angle: 0, en: 'Refillable Bottle', ar: 'قارورة قابلة لإعادة التعبئة', size: '30 ml', curve: 0.055 }],
+      0,
+      path.join(BLANK_DIR, 'amber-glass-dropper-bottle_ritual.jpg')
+    );
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'beldi-black-soap_ritual.jpg'),
+      [{ cx: 321, cy: 967, w: 140, h: 100, angle: 0, en: 'Beldi Black Soap', ar: 'الصابون البلدي', size: '250 g', curve: 0.05 }],
+      0,
+      path.join(BLANK_DIR, 'beldi-black-soap_ritual.jpg')
+    );
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'orange-blossom-water_ritual.jpg'),
+      [{ cx: 602, cy: 508, w: 48, h: 66, angle: 12, en: 'Orange Blossom', ar: 'ماء زهر البرتقال', size: '100 ml', curve: 0.03 }],
+      0,
+      path.join(BLANK_DIR, 'orange-blossom-water_ritual.jpg')
+    );
+    await applyCenteredOverlays(
+      path.join(FINAL_DIR, 'damask-rose-water_ritual.jpg'),
+      [{ cx: 264, cy: 632, w: 84, h: 52, angle: 34, en: 'Rose Water', ar: 'ماء الورد', compact: true, curve: 0 }],
+      0,
+      path.join(BLANK_DIR, 'damask-rose-water_ritual.jpg')
+    );
+    console.log('labeled 4 lifestyle ritual photos');
+  }
+
   if (ids.length === 0 || args.includes('--scenes')) {
-    // Hero showcase (1200x896): Damask Rose Water spray, Rhassoul Clay jar, Argan Oil dropper
+    // Moroccan Hero showcase (1200x896): Damask Rose Water spray, Rhassoul Clay jar, Argan Oil dropper
     await processScene('hero-showcase.jpg', [
-      { x: 180, y: 498, w: 108, h: 146, en: 'Damask Rose Water', ar: 'ماء الورد الدمشقي', size: '100 ml', curve: 0.05 },
-      { x: 360, y: 542, w: 144, h: 126, en: 'Rhassoul Clay', ar: 'الغاسول', size: '200 g', curve: 0.04 },
-      { x: 562, y: 542, w: 84, h: 124, en: 'Argan Oil', ar: 'زيت الأركان', size: '30 ml', curve: 0.05 },
+      { x: 273, y: 428, w: 136, h: 208, en: 'Damask Rose Water', ar: 'ماء الورد الدمشقي', size: '100 ml', curve: 0.05, opacity: 0.98 },
+      { x: 505, y: 492, w: 208, h: 168, en: 'Rhassoul Clay', ar: 'الغاسول', size: '200 g', curve: 0.04, opacity: 0.98 },
+      { x: 812, y: 482, w: 128, h: 156, en: 'Argan Oil', ar: 'زيت الأركان', size: '30 ml', curve: 0.05, opacity: 0.98 },
     ]);
-    // Courtyard showcase (1376x768): amber dropper, clear dropper, rose water spray, rhassoul jar
+    // Moroccan Courtyard showcase (1376x768): amber dropper, clear golden dropper, rose water spray, rhassoul jar
     await processScene('courtyard-showcase.jpg', [
-      { x: 556, y: 478, w: 46, h: 64, en: 'Black Seed Oil', ar: 'حبة البركة', mini: true, curve: 0.04 },
-      { x: 635, y: 482, w: 46, h: 66, en: 'Argan Oil', ar: 'زيت الأركان', mini: true, curve: 0.04 },
-      { x: 722, y: 458, w: 54, h: 72, en: 'Rose Water', ar: 'ماء الورد', mini: true, curve: 0.04 },
-      { x: 808, y: 500, w: 80, h: 58, en: 'Rhassoul Clay', ar: 'الغاسول', mini: true, curve: 0.04 },
+      { x: 483, y: 502, w: 73, h: 94, en: 'Black Seed Oil', ar: 'حبة البركة', mini: true, curve: 0.04, opacity: 0.98 },
+      { x: 598, y: 504, w: 73, h: 94, en: 'Argan Oil', ar: 'زيت الأركان', mini: true, curve: 0.04, opacity: 0.98 },
+      { x: 728, y: 475, w: 82, h: 112, en: 'Rose Water', ar: 'ماء الورد', mini: true, curve: 0.04, opacity: 0.98 },
+      { x: 860, y: 513, w: 124, h: 88, en: 'Rhassoul Clay', ar: 'الغاسول', mini: true, curve: 0.04, opacity: 0.98 },
     ]);
   }
 

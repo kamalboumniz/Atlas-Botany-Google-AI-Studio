@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { OilImageFrame } from './BotanicalVisual';
+import { FavoriteButton } from './FavoriteButton';
 import { CATALOG_BY_ID, getCrossSellProducts, isSetProduct } from '../data/catalog';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
 import { formatPrice, TRANSLATIONS } from '../data/translations';
@@ -23,6 +24,8 @@ interface CartDrawerProps {
   items: CartItem[];
   lang: Language;
   currency: Currency;
+  savedIds?: string[];
+  onToggleSave?: (productId: string) => void;
   onClose: () => void;
   onUpdateQty: (productId: string, size: string, delta: number) => void;
   onRemoveItem: (productId: string, size: string) => void;
@@ -47,6 +50,8 @@ export function CartDrawer({
   items,
   lang,
   currency,
+  savedIds = [],
+  onToggleSave,
   onClose,
   onUpdateQty,
   onRemoveItem,
@@ -400,6 +405,17 @@ export function CartDrawer({
                                 <bdi dir="ltr">{formatPrice(firstVar.priceEur, currency, lang)}</bdi>
                               </div>
                             </div>
+                            {onToggleSave && (
+                              <FavoriteButton
+                                productId={sug.id}
+                                productName={sug.name[lang]}
+                                isSaved={savedIds.includes(sug.id)}
+                                lang={lang}
+                                onToggle={onToggleSave}
+                                size="compact"
+                                className="shrink-0"
+                              />
+                            )}
                             {onAddToCart && (
                               <button
                                 type="button"

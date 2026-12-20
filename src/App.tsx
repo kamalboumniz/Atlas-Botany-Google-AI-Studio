@@ -31,6 +31,7 @@ import { buildAtlasBotanyJsonLd } from './utils/seoSchema';
 import { isShowOwnerNotesEnabled } from './utils/featureFlags';
 import { ambientEngine } from './utils/ambientAudio';
 import { AtlasEmblem, OilImageFrame, ResponsivePicture } from './components/BotanicalVisual';
+import { FavoriteButton, getFavoriteAnnouncement } from './components/FavoriteButton';
 import { AccessibleDialog } from './components/AccessibleDialog';
 import { ShopMegaMenu } from './components/ShopMegaMenu';
 import { ProductDetailModal } from './components/ProductDetailModal';
@@ -388,9 +389,14 @@ export default function App() {
   };
 
   const toggleSave = (productId: string) => {
-    setSavedIds((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
+    const prod = CATALOG_BY_ID[productId];
+    setSavedIds((prev) => {
+      const exists = prev.includes(productId);
+      if (prod) {
+        setLiveAnnouncement(getFavoriteAnnouncement(prod.name[lang], !exists, lang));
+      }
+      return exists ? prev.filter((id) => id !== productId) : [...prev, productId];
+    });
   };
 
   const addToCart = (
@@ -1002,12 +1008,12 @@ export default function App() {
             </div>
 
             {/* Row 1: Sticky horizontally scrollable collection chips */}
-            <div className="sticky top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-[#FAF9F7]/95 backdrop-blur-xs border-b border-[#E4E0D8]">
+            <div className="sticky top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 sm:py-3 bg-[#FAF9F7]/95 backdrop-blur-xs border-b border-[#E4E0D8]">
               <div className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <button
                   type="button"
                   onClick={() => handleSelectCollection('all', false)}
-                  className={`snap-start shrink-0 px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`snap-start shrink-0 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     activeCollection === 'all' && filterMode === 'all'
                       ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
                       : 'bg-white text-[#4A463E] border-[#D7D2C7] hover:border-[#181816]'
@@ -1020,7 +1026,7 @@ export default function App() {
                     key={col.id}
                     type="button"
                     onClick={() => handleSelectCollection(col.id, false)}
-                    className={`snap-start shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`snap-start shrink-0 inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                       activeCollection === col.id
                         ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
                         : 'bg-white text-[#4A463E] border-[#D7D2C7] hover:border-[#181816]'
@@ -1132,56 +1138,57 @@ export default function App() {
                       className="group bg-white border border-[#E4E0D8] flex flex-col justify-between transition-colors hover:border-[#B9B2A3]"
                     >
                       <div>
-                        <a
-                          href={href}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            handleOpenProduct(product);
-                          }}
-                          className="relative block"
-                        >
-                          <OilImageFrame
-                            oil={product}
-                            alt={product.name[lang]}
+                        <div className="relative">
+                          <a
+                            href={href}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleOpenProduct(product);
+                            }}
+                            className="block"
+                          >
+                            <OilImageFrame
+                              oil={product}
+                              alt={product.name[lang]}
+                              lang={lang}
+                              aspectClass="aspect-[4/5]"
+                              showIndex={false}
+                              showPreviewTag={false}
+                            />
+                            {badgeLabel && (
+                              <span
+                                className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[10px] font-medium tracking-wide border ${
+                                  setSavings > 0
+                                    ? 'bg-[#4F533A] text-[#FAF9F7] border-[#4F533A]'
+                                    : 'bg-[#FAF9F7]/94 text-[#181816] border-[#DFDBD2]'
+                                }`}
+                              >
+                                {badgeLabel}
+                              </span>
+                            )}
+                          </a>
+                          <FavoriteButton
+                            productId={product.id}
+                            productName={product.name[lang]}
+                            isSaved={saved}
                             lang={lang}
-                            aspectClass="aspect-[4/5]"
-                            showIndex={false}
+                            onToggle={toggleSave}
+                            className="absolute top-2.5 end-2.5 z-20"
                           />
-                          {badgeLabel && (
-                            <span
-                              className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[10px] font-medium tracking-wide border ${
-                                setSavings > 0
-                                  ? 'bg-[#4F533A] text-[#FAF9F7] border-[#4F533A]'
-                                  : 'bg-[#FAF9F7]/94 text-[#181816] border-[#DFDBD2]'
-                              }`}
-                            >
-                              {badgeLabel}
-                            </span>
-                          )}
-                        </a>
+                        </div>
 
                         <div className="p-3 sm:p-4 space-y-1.5">
-                          <div className="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.12em] text-[#6B675E]">
-                            <span className="inline-flex items-center gap-1.5 truncate">
-                              <span
-                                className="w-1.5 h-1.5 rounded-full shrink-0"
-                                style={{ backgroundColor: meta.accentColor }}
-                                aria-hidden="true"
-                              />
-                              <span className="truncate">
-                                {isOilProduct(product)
-                                  ? t.formulationLabels[product.formulationType]
-                                  : ct.collections[product.collection || 'oils']}
-                              </span>
+                          <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-[#6B675E] truncate">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full shrink-0"
+                              style={{ backgroundColor: meta.accentColor }}
+                              aria-hidden="true"
+                            />
+                            <span className="truncate">
+                              {isOilProduct(product)
+                                ? t.formulationLabels[product.formulationType]
+                                : ct.collections[product.collection || 'oils']}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() => toggleSave(product.id)}
-                              aria-label={`${saved ? t.catalog.saved : t.catalog.save}: ${product.name[lang]}`}
-                              className="p-1 -m-1 text-[#7D786E] hover:text-[#4F533A] cursor-pointer shrink-0"
-                            >
-                              <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-[#4F533A] text-[#4F533A]' : ''}`} />
-                            </button>
                           </div>
 
                           <h3 className="font-display text-lg sm:text-xl font-medium text-[#181816] leading-snug">
@@ -1281,34 +1288,48 @@ export default function App() {
                   const target = CATALOG_BY_ID[step.productId];
                   const thumbBase = SKU_IMAGE_BASES[step.productId];
                   return (
-                    <button
+                    <article
                       key={step.number}
-                      type="button"
-                      onClick={() => target && handleOpenProduct(target)}
-                      className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors flex flex-col cursor-pointer"
+                      className="relative group bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors flex flex-col"
                     >
-                      <div className="aspect-[4/5] w-full overflow-hidden bg-[#EFECE6] relative">
-                        {thumbBase && (
-                          <ResponsivePicture
-                            base={thumbBase}
-                            alt={step.title}
-                            width={800}
-                            height={1000}
-                            sizes="(max-width: 1024px) 50vw, 25vw"
-                            className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
-                          />
-                        )}
-                        <span className="absolute top-2.5 start-2.5 px-2 py-0.5 bg-[#FAF9F7]/94 border border-[#DFDBD2] font-mono text-[11px] tabular-nums text-[#181816]">
-                          {step.number}
-                        </span>
-                      </div>
-                      <div className="p-3.5 sm:p-4 space-y-1 flex-1">
-                        <h3 className="font-display text-lg sm:text-xl font-medium text-[#181816] group-hover:text-[#4F533A] transition-colors">
-                          {step.title}
-                        </h3>
-                        <p className="text-xs text-[#5C584F] leading-relaxed">{step.text}</p>
-                      </div>
-                    </button>
+                      {target && (
+                        <FavoriteButton
+                          productId={target.id}
+                          productName={target.name[lang]}
+                          isSaved={savedIds.includes(target.id)}
+                          lang={lang}
+                          onToggle={toggleSave}
+                          className="absolute top-2.5 end-2.5 z-20"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => target && handleOpenProduct(target)}
+                        className="w-full h-full text-start flex flex-col cursor-pointer"
+                      >
+                        <div className="aspect-[4/5] w-full overflow-hidden bg-[#EFECE6] relative">
+                          {thumbBase && (
+                            <ResponsivePicture
+                              base={thumbBase}
+                              alt={step.title}
+                              width={800}
+                              height={1000}
+                              sizes="(max-width: 1024px) 50vw, 25vw"
+                              className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+                            />
+                          )}
+                          <span className="absolute top-2.5 start-2.5 px-2 py-0.5 bg-[#FAF9F7]/94 border border-[#DFDBD2] font-mono text-[11px] tabular-nums text-[#181816]">
+                            {step.number}
+                          </span>
+                        </div>
+                        <div className="p-3.5 sm:p-4 space-y-1 flex-1">
+                          <h3 className="font-display text-lg sm:text-xl font-medium text-[#181816] group-hover:text-[#4F533A] transition-colors">
+                            {step.title}
+                          </h3>
+                          <p className="text-xs text-[#5C584F] leading-relaxed">{step.text}</p>
+                        </div>
+                      </button>
+                    </article>
                   );
                 })}
               </div>
@@ -1405,32 +1426,46 @@ export default function App() {
                         : ORIGIN_IMAGE_BASES.argan;
                   const target = CATALOG_BY_ID[origin.productId];
                   return (
-                    <button
+                    <article
                       key={origin.productId}
-                      type="button"
-                      onClick={() => target && handleOpenProduct(target)}
-                      className="group text-start bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors overflow-hidden flex flex-col cursor-pointer"
+                      className="relative group bg-white border border-[#E4E0D8] hover:border-[#B9B2A3] transition-colors overflow-hidden flex flex-col"
                     >
-                      <div className="aspect-[3/2] w-full overflow-hidden bg-[#EFECE6]">
-                        <ResponsivePicture
-                          base={imgBase}
-                          alt={origin.title}
-                          width={800}
-                          height={533}
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+                      {target && (
+                        <FavoriteButton
+                          productId={target.id}
+                          productName={target.name[lang]}
+                          isSaved={savedIds.includes(target.id)}
+                          lang={lang}
+                          onToggle={toggleSave}
+                          className="absolute top-2.5 end-2.5 z-20"
                         />
-                      </div>
-                      <div className="p-4 sm:p-5 space-y-1.5 flex-1">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#82673C]">
-                          {origin.region}
-                        </p>
-                        <h4 className="font-display text-xl text-[#181816] group-hover:text-[#4F533A] transition-colors">
-                          {origin.title}
-                        </h4>
-                        <p className="text-xs text-[#5C584F] leading-relaxed">{origin.note}</p>
-                      </div>
-                    </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => target && handleOpenProduct(target)}
+                        className="w-full h-full text-start flex flex-col cursor-pointer"
+                      >
+                        <div className="aspect-[3/2] w-full overflow-hidden bg-[#EFECE6]">
+                          <ResponsivePicture
+                            base={imgBase}
+                            alt={origin.title}
+                            width={800}
+                            height={533}
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]"
+                          />
+                        </div>
+                        <div className="p-4 sm:p-5 space-y-1.5 flex-1">
+                          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#82673C]">
+                            {origin.region}
+                          </p>
+                          <h4 className="font-display text-xl text-[#181816] group-hover:text-[#4F533A] transition-colors">
+                            {origin.title}
+                          </h4>
+                          <p className="text-xs text-[#5C584F] leading-relaxed">{origin.note}</p>
+                        </div>
+                      </button>
+                    </article>
                   );
                 })}
               </div>
@@ -1600,6 +1635,7 @@ export default function App() {
         lang={lang}
         currency={currency}
         isSaved={selectedOil ? savedIds.includes(selectedOil.id) : false}
+        savedIds={savedIds}
         onToggleSave={toggleSave}
         onClose={handleCloseOil}
         onAddToCart={addToCart}
@@ -1611,6 +1647,8 @@ export default function App() {
         items={cart}
         lang={lang}
         currency={currency}
+        savedIds={savedIds}
+        onToggleSave={toggleSave}
         onClose={() => setBagOpen(false)}
         onUpdateQty={updateCartQty}
         onRemoveItem={removeCartItem}
