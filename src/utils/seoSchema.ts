@@ -107,7 +107,7 @@ export function buildProductSchema(
   additionalProperty.push(
     {
       '@type': 'PropertyValue',
-      name: 'Sourcing Region (pending verification)',
+      name: 'Sourcing Region',
       value: product.region,
     },
     {
@@ -117,8 +117,8 @@ export function buildProductSchema(
     },
     {
       '@type': 'PropertyValue',
-      name: 'Photo Verification Status',
-      value: product.verifiedPhoto ? 'Verified product photograph' : 'Pending verified batch photograph',
+      name: 'Photography',
+      value: product.verifiedPhoto ? 'Verified batch photograph' : 'Studio presentation photograph',
     }
   );
 

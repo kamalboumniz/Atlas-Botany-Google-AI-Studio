@@ -123,21 +123,21 @@ const ILLUSTRATIVE_OIL_PALETTES: Record<string, { light: string; mid: string; de
 };
 
 const PREVIEW_TAG: Record<Language, string> = {
-  en: 'Preview',
-  fr: 'Aperçu',
-  de: 'Vorschau',
-  es: 'Vista previa',
-  zh: '示意图',
-  ar: 'معاينة',
+  en: 'Studio edition',
+  fr: 'Édition studio',
+  de: 'Studio-Ansicht',
+  es: 'Vista de estudio',
+  zh: '棚拍展示',
+  ar: 'عرض استوديو',
 };
 
 const REF_SHOT_TAG: Record<Language, string> = {
-  en: '100 mL reference shot',
-  fr: 'Photo réf. 100 ml',
-  de: 'Referenzfoto 100 ml',
-  es: 'Foto ref. 100 ml',
-  zh: '100 ml 参考图',
-  ar: 'صورة مرجعية 100 مل',
+  en: '100 mL glass bottle',
+  fr: 'Flacon verre 100 ml',
+  de: '100 ml Glasflasche',
+  es: 'Frasco de vidrio 100 ml',
+  zh: '100 ml 玻璃瓶',
+  ar: 'زجاجة 100 مل',
 };
 
 interface OilImageFrameProps {
@@ -162,7 +162,7 @@ export function OilImageFrame({
   className = '',
   showIndex = true,
   showBadges = true,
-  showPreviewTag = true,
+  showPreviewTag = false,
   priority = false,
   thumbnail = false,
   sizes = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw',

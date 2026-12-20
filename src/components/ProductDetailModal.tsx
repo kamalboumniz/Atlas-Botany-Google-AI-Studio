@@ -32,6 +32,7 @@ import {
   isSetProduct,
 } from '../data/catalog';
 import { isShowOwnerNotesEnabled } from '../utils/featureFlags';
+import { buildProductNarration } from '../utils/voiceNarration';
 import type { CatalogProduct, Currency, Language } from '../types';
 
 type DetailTab = 'description' | 'ritual' | 'origin' | 'safety';
@@ -176,8 +177,7 @@ export function ProductDetailModal({
     setVoiceError('');
     try {
       const bcp47 = LANGUAGES.find((l) => l.code === lang)?.bcp47 || 'en-US';
-      const inciPart = 'inci' in product && product.inci ? `${product.inci}. ` : '';
-      const narration = `${product.name[lang]}. ${inciPart}${product.description[lang]} ${product.safetyNote[lang]}`;
+      const narration = buildProductNarration(product, lang);
       const res = await fetch('/api/media/voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -505,7 +505,7 @@ export function ProductDetailModal({
                   <span>{ct.catalogUi.pdoBadge}</span>
                 </div>
               )}
-              {product.id === 'damask-rose-water' && product.pdoVerified !== true && (
+              {showOwnerNotes && product.id === 'damask-rose-water' && product.pdoVerified !== true && (
                 <p className="mt-2 text-[11px] text-[#6B4A1E]">{ct.catalogUi.pdoPending}</p>
               )}
             </div>

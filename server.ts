@@ -151,7 +151,7 @@ export function injectLocalizedHeadAndJsonLd(html: string, req: Request): string
   const schema = buildAtlasBotanyJsonLd(lang, baseUrl, activeOil);
   const jsonTag = `<script id="atlasbotany-jsonld" type="application/ld+json">${JSON.stringify(schema)}</script>`;
 
-  const title = activeOil ? `${activeOil.name[lang]} — AtlasBotany (Preview)` : t.seoTitle;
+  const title = activeOil ? `${activeOil.name[lang]} — AtlasBotany` : t.seoTitle;
   const description = activeOil ? activeOil.description[lang].slice(0, 158) : t.seoDescription;
   const canonicalPath = activeOil
     ? `/?lang=${lang}&oil=${encodeURIComponent(activeOil.slug)}`
@@ -228,7 +228,7 @@ function renderNotFoundPage(req: Request): string {
   <body>
     <main>
       <h1>404</h1>
-      <p>The requested page was not found on this AtlasBotany storefront preview.</p>
+      <p>The requested page was not found on AtlasBotany.</p>
       <a href="/?lang=${lang}">Return to catalog</a>
     </main>
   </body>
@@ -619,14 +619,94 @@ export function createApp() {
     }
   });
 
+  // In-memory LRU/TTL cache for synthesized voice narrations (avoids repeating quota calls)
+  const voiceCache = new Map<string, { ts: number; wav: Buffer }>();
+  const VOICE_CACHE_TTL_MS = 6 * 60 * 60_000;
+  const VOICE_CACHE_MAX = 60;
+
+  function buildMoroccanVoiceStyle(bcp47: string): { normalizedLang: string; style: string } {
+    const code = bcp47.toLowerCase();
+    if (code.startsWith('ar')) {
+      return {
+        normalizedLang: 'ar-MA',
+        style:
+          'Warm, expressive Moroccan woman speaking graceful Arabic with a gentle, authentic Moroccan accent. Soft inviting smile, natural human breathing pauses, unhurried calm boutique cadence, never stiff or robotic.',
+      };
+    }
+    if (code.startsWith('fr')) {
+      return {
+        normalizedLang: 'fr-MA',
+        style:
+          'Warm, graceful Moroccan woman speaking fluent, refined French with a subtle, authentic Moroccan lilt. Intimate boutique warmth, relaxed breathing pauses, natural melodic intonation, never stiff or robotic.',
+      };
+    }
+    if (code.startsWith('es')) {
+      return {
+        normalizedLang: 'es-ES',
+        style:
+          'Warm, gracious Moroccan woman narrator speaking clear, natural Spanish with soft North African warmth and gentle cadence. Calm unhurried pauses, human warmth, never robotic.',
+      };
+    }
+    if (code.startsWith('de')) {
+      return {
+        normalizedLang: 'de-DE',
+        style:
+          'Warm, refined Moroccan woman narrator speaking clear, natural German with soft warmth and gentle human cadence. Calm relaxed pauses, inviting boutique tone, never robotic.',
+      };
+    }
+    if (code.startsWith('zh')) {
+      return {
+        normalizedLang: 'zh-CN',
+        style:
+          'Warm, gentle Moroccan woman narrator speaking clear, graceful Mandarin with soft welcoming warmth, natural phrasing pauses, and a calm boutique cadence, never stiff or robotic.',
+      };
+    }
+    return {
+      normalizedLang: 'en-US',
+      style:
+        'Warm, graceful Moroccan woman speaking fluent, natural English with a gentle, subtle North African Moroccan lilt. Calm boutique warmth, soft breathing pauses, expressive human cadence, never stiff or robotic.',
+    };
+  }
+
+  async function synthesizeVoiceWav(text: string, bcp47: string, style: string, model: string): Promise<Buffer> {
+    const interaction = await audioAi.interactions.create(
+      {
+        model,
+        input: [
+          {
+            type: 'text',
+            text,
+            annotations: [
+              {
+                type: 'speech_metadata',
+                style,
+              },
+            ],
+          },
+        ],
+        response_format: { type: 'audio' },
+        generation_config: {
+          speech_config: [{ language: bcp47, voice: 'Aoede' }],
+        },
+        store: false,
+      },
+      { timeout: 45_000 }
+    );
+    const audio = interaction.output_audio;
+    if (!audio?.data) {
+      throw new Error(`No audio returned by ${model}.`);
+    }
+    return Buffer.from(audio.data, 'base64');
+  }
+
   app.post('/api/media/voice', async (req: Request, res: Response) => {
-    if (!checkRateLimit('media-voice', getClientKey(req), 8, 60_000)) {
+    if (!checkRateLimit('media-voice', getClientKey(req), 10, 60_000)) {
       res.status(429).json({ error: 'Rate limit exceeded. Please wait before retrying.' });
       return;
     }
-    const text = String(req.body?.text || '').trim();
+    const rawText = String(req.body?.text || '').trim();
     const language = String(req.body?.language || 'en-US').trim();
-    if (!text) {
+    if (!rawText) {
       res.status(400).json({ error: 'Text is required for voice narration.' });
       return;
     }
@@ -635,38 +715,44 @@ export function createApp() {
       return;
     }
 
-    try {
-      const interaction = await audioAi.interactions.create(
-        {
-          model: 'gemini-3.8-flash-lite-tts',
-          input: [
-            {
-              type: 'text',
-              text: text.slice(0, 950),
-              annotations: [
-                {
-                  type: 'speech_metadata',
-                  style: 'Warm, calm, refined botanical narrator with clear articulation',
-                },
-              ],
-            },
-          ],
-          response_format: { type: 'audio' },
-          generation_config: {
-            speech_config: [{ language, voice: 'Kore' }],
-          },
-          store: false,
-        },
-        { timeout: 45_000 }
-      );
+    const clippedText = rawText.slice(0, 1200);
+    const { normalizedLang, style } = buildMoroccanVoiceStyle(language);
+    const cacheKey = `${normalizedLang}::${clippedText}`;
 
-      const audio = interaction.output_audio;
-      if (!audio?.data) {
-        throw new Error('No audio returned by TTS model.');
-      }
-      const wavBuffer = Buffer.from(audio.data, 'base64');
+    const cached = voiceCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < VOICE_CACHE_TTL_MS) {
       res.setHeader('Content-Type', 'audio/wav');
-      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Voice-Cache', 'HIT');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.send(cached.wav);
+      return;
+    }
+
+    try {
+      let wavBuffer: Buffer;
+      let usedModel = 'gemini-3.8-flash-tts';
+      try {
+        wavBuffer = await synthesizeVoiceWav(clippedText, normalizedLang, style, 'gemini-3.8-flash-tts');
+      } catch (primaryErr) {
+        const msg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
+        if (msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED') || msg.includes('403')) {
+          throw primaryErr;
+        }
+        // Gracefully fall back to lite TTS (same Aoede voice & Moroccan style) on 429/transient errors
+        usedModel = 'gemini-3.8-flash-lite-tts';
+        wavBuffer = await synthesizeVoiceWav(clippedText, normalizedLang, style, 'gemini-3.8-flash-lite-tts');
+      }
+
+      if (voiceCache.size >= VOICE_CACHE_MAX) {
+        const oldestKey = voiceCache.keys().next().value;
+        if (oldestKey) voiceCache.delete(oldestKey);
+      }
+      voiceCache.set(cacheKey, { ts: Date.now(), wav: wavBuffer });
+
+      res.setHeader('Content-Type', 'audio/wav');
+      res.setHeader('X-Voice-Cache', 'MISS');
+      res.setHeader('X-Voice-Model', usedModel);
+      res.setHeader('Cache-Control', 'public, max-age=3600');
       res.send(wavBuffer);
     } catch (err) {
       const { status, message } = getUpstreamErrorMessage(err);

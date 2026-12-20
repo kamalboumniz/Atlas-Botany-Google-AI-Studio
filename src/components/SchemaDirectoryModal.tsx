@@ -16,7 +16,7 @@ const DISCOVERY_ENDPOINTS = [
   { label: 'Botanical Index', path: '/llms-full.txt', type: 'text/plain' },
   { label: 'Catalog API', path: '/api/catalog.json', type: 'application/json' },
   { label: 'Schema.org @graph', path: '/api/schema.json', type: 'application/json' },
-  { label: 'Preview FAQ & Notice', path: '/api/geo', type: 'application/json' },
+  { label: 'FAQ & Store Info', path: '/api/geo', type: 'application/json' },
   { label: 'OpenAPI 3.1 Spec', path: '/openapi.json', type: 'application/json' },
   { label: 'AI Plugin Manifest', path: '/.well-known/ai-plugin.json', type: 'application/json' },
   { label: 'Multilingual Sitemap', path: '/sitemap.xml', type: 'application/xml' },

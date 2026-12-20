@@ -4,6 +4,7 @@ import { MEDIA_IMAGE_BASES, USER_ATTACHED_ASSETS, USER_ATTACHED_BASES } from '..
 import { ResponsivePicture } from './BotanicalVisual';
 import { OILS } from '../data/oils';
 import { TRANSLATIONS } from '../data/translations';
+import { buildHeroNarration, buildProductNarration } from '../utils/voiceNarration';
 import type { Language } from '../types';
 
 interface AtelierSectionProps {
@@ -28,36 +29,36 @@ const SLIDE_KEYS: {
     id: 'hero',
     base: MEDIA_IMAGE_BASES.hero,
     captionByLang: {
-      en: '01 · Concept showcase — replacement photography pending for rose, black seed, and blue tansy SKUs',
-      fr: '01 · Visuel de concept — photos de remplacement en attente pour rose, nigelle et tanaisie bleue',
-      de: '01 · Konzeptbild — Ersatzfotos für Rose, Schwarzkümmel und Blaues Rainfarn ausstehend',
-      es: '01 · Imagen conceptual — fotos de reemplazo pendientes para rosa, comino negro y tanaceto azul',
-      zh: '01 · 概念展示 — 玫瑰浸萃油、黑种草油与蓝艾菊实拍图待替换',
-      ar: '01 · عرض تصوري — بانتظار صور بديلة للورد وحبة البركة والتانسي الأزرق',
+      en: '01 · Moroccan Botanical Collection — cold-pressed oils, floral waters & hammam essentials in clear glass',
+      fr: '01 · Collection Botanique Marocaine — huiles pressées à froid, eaux florales et soins du hammam en verre transparent',
+      de: '01 · Marokkanische Pflanzenkollektion — kaltgepresste Öle, Blütenwasser und Hammam-Pflege in Klarglas',
+      es: '01 · Colección Botánica Marroquí — aceites prensados en frío, aguas florales y rituales de hammam en vidrio transparente',
+      zh: '01 · 摩洛哥植萃系列 — 透明玻璃瓶装冷压植物油、花水纯露与摩洛哥浴护理',
+      ar: '01 · المجموعة النباتية المغربية — زيوت معصورة على البارد ومياه زهرية وعناية بالحمام في زجاج شفاف',
     },
   },
   {
     id: 'argan',
     base: MEDIA_IMAGE_BASES.argan,
     captionByLang: {
-      en: '02 · Cosmetic Argan Oil — 30 mL studio preview under warm natural light',
-      fr: '02 · Huile d’argan cosmétique — aperçu studio 30 ml sous lumière naturelle chaude',
-      de: '02 · Kosmetisches Arganöl — Studio-Vorschau 30 ml bei warmem Tageslicht',
-      es: '02 · Aceite de argán cosmético — vista previa de estudio 30 ml con luz cálida',
-      zh: '02 · 护肤阿甘油 — 暖光 30 ml 棚拍示意图',
-      ar: '02 · زيت الأركان التجميلي — معاينة استوديو سعة 30 مل بضوء طبيعي دافئ',
+      en: '02 · Cosmetic Argan Oil — unroasted 30 mL clear glass bottle in warm morning light',
+      fr: '02 · Huile d’argan cosmétique — flacon verre transparent 30 ml sous la lumière du matin',
+      de: '02 · Kosmetisches Arganöl — 30 ml Klarglasflasche im warmen Morgenlicht',
+      es: '02 · Aceite de argán cosmético — frasco de vidrio transparente de 30 ml con luz cálida',
+      zh: '02 · 护肤阿甘油 — 晨光中的 30 ml 透明玻璃瓶',
+      ar: '02 · زيت الأركان التجميلي — زجاجة شفافة سعة 30 مل تحت ضوء الصباح الدافئ',
     },
   },
   {
     id: 'cooperative',
     base: MEDIA_IMAGE_BASES.cooperative,
     captionByLang: {
-      en: '03 · Illustrative cooperative scene — documentary photography and consent pending',
-      fr: '03 · Scène illustrative — photographies documentaires et autorisations en attente',
-      de: '03 · Illustrative Szene — dokumentarische Fotos und Freigaben ausstehend',
-      es: '03 · Escena ilustrativa — fotografía documental y consentimiento pendientes',
-      zh: '03 · 合作社示意场景 — 纪实摄影与肖像授权待确认',
-      ar: '03 · مشهد توضيحي — الصور الوثائقية والموافقات قيد الانتظار',
+      en: '03 · Moroccan craft & harvest — traditional botanical preparation in warm sunlight',
+      fr: '03 · Savoir-faire et récolte au Maroc — préparation botanique traditionnelle au soleil',
+      de: '03 · Marokkanisches Handwerk & Ernte — traditionelle Pflanzenverarbeitung im Sonnenlicht',
+      es: '03 · Artesanía y cosecha marroquí — preparación botánica tradicional bajo luz cálida',
+      zh: '03 · 摩洛哥传统工艺与采收 — 暖阳下的植萃手作',
+      ar: '03 · الحرفة والحصاد المغربي — تحضير نباتي تقليدي تحت أشعة الشمس الدافئة',
     },
   },
   {
@@ -76,21 +77,13 @@ const SLIDE_KEYS: {
     id: 'mockup',
     src: USER_ATTACHED_ASSETS.conceptMockup,
     fit: 'contain',
-    conceptBadge: {
-      en: 'Design concept',
-      fr: 'Concept graphique',
-      de: 'Designkonzept',
-      es: 'Concepto de diseño',
-      zh: '视觉概念稿',
-      ar: 'تصور تصميمي',
-    },
     captionByLang: {
-      en: '05 · Homepage design concept (static artwork, non-interactive preview)',
-      fr: '05 · Concept de page d’accueil (visuel statique non interactif)',
-      de: '05 · Startseiten-Designkonzept (statisches Vorschaubild)',
-      es: '05 · Concepto visual de portada (imagen estática no interactiva)',
-      zh: '05 · 首页视觉概念稿（静态示意图，非交互界面）',
-      ar: '05 · تصور تصميمي للصفحة الرئيسية (صورة ثابتة غير تفاعلية)',
+      en: '05 · Editorial identity — AtlasBotany visual study and Moroccan palette',
+      fr: '05 · Identité éditoriale — étude visuelle AtlasBotany et palette marocaine',
+      de: '05 · Markenidentität — AtlasBotany-Gestaltung und marokkanische Farbpalette',
+      es: '05 · Identidad editorial — estudio visual AtlasBotany y paleta marroquí',
+      zh: '05 · 品牌视觉美学 — AtlasBotany 摩洛哥色彩与版式',
+      ar: '05 · الهوية البصرية — لوحة ألوان وطابع أطلس بوتاني المغربي',
     },
   },
 ];
@@ -200,8 +193,8 @@ export function AtelierSection({
   const currentSlide = SLIDE_KEYS[slideIdx];
   const selectedOil = OILS.find((o) => o.id === selectedOilId);
   const voiceTranscript = selectedOil
-    ? `${selectedOil.name[lang]}. ${selectedOil.description[lang]} ${selectedOil.safetyNote[lang]}`
-    : `${t.hero.title} ${t.hero.subtitle}`;
+    ? buildProductNarration(selectedOil, lang)
+    : buildHeroNarration(lang);
 
   return (
     <section id="atelier" className="py-20 bg-[#F2EFE8] border-y border-[#E4E0D8]">

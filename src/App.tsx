@@ -30,6 +30,7 @@ import { formatPrice, LANGUAGES, TRANSLATIONS } from './data/translations';
 import { buildAtlasBotanyJsonLd } from './utils/seoSchema';
 import { isShowOwnerNotesEnabled } from './utils/featureFlags';
 import { ambientEngine } from './utils/ambientAudio';
+import { buildHeroNarration } from './utils/voiceNarration';
 import { AtlasEmblem, OilImageFrame, ResponsivePicture } from './components/BotanicalVisual';
 import { FavoriteButton, getFavoriteAnnouncement } from './components/FavoriteButton';
 import { AccessibleDialog } from './components/AccessibleDialog';
@@ -345,7 +346,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
-    document.title = selectedOil ? `${selectedOil.name[lang]} — AtlasBotany (Preview)` : t.seoTitle;
+    document.title = selectedOil ? `${selectedOil.name[lang]} — AtlasBotany` : t.seoTitle;
     const jsonScript = document.getElementById('atlasbotany-jsonld');
     if (jsonScript) {
       jsonScript.textContent = JSON.stringify(
@@ -590,8 +591,8 @@ export default function App() {
           {liveAnnouncement}
         </div>
 
-        {/* Dismissible Honest Preview Notice */}
-        {bannerVisible && (
+        {/* Dismissible Owner Preview Notice (only visible in owner mode) */}
+        {showOwnerNotes && bannerVisible && (
           <div className="bg-[#181816] text-[#FAF9F7] px-4 py-2 text-[11px] flex items-center justify-center gap-3">
             <p className="text-center leading-snug">{t.bannerPreview}</p>
             <button
@@ -832,7 +833,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() =>
-                      playVoice(`${t.hero.title} ${t.hero.subtitle}`, 'hero-story')
+                      playVoice(buildHeroNarration(lang), 'hero-story')
                     }
                     className="inline-flex items-center gap-2 px-4 py-3.5 text-xs text-[#4F533A] hover:text-[#181816] cursor-pointer"
                   >
