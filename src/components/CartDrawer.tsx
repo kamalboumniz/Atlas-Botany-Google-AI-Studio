@@ -6,6 +6,7 @@ import {
   Loader2,
   Minus,
   Plus,
+  RefreshCw,
   ShoppingBag,
   Trash2,
   X,
@@ -66,7 +67,12 @@ export function CartDrawer({
   const [giftMessage, setGiftMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [errorCanRetry, setErrorCanRetry] = useState(false);
+  const [errorKind, setErrorKind] = useState<'validation' | 'unavailable' | 'network' | null>(null);
   const [receipt, setReceipt] = useState<OrderInquiryReceipt | null>(null);
+  const [waitlistEmail, setWaitlistEmail] = useState('');
+  const [waitlistState, setWaitlistState] = useState<'idle' | 'submitting' | 'saved' | 'error'>('idle');
+  const [waitlistMessage, setWaitlistMessage] = useState('');
   const idempotencyKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -107,14 +113,22 @@ export function CartDrawer({
 
   const handleClose = () => {
     setErrorMsg('');
-    if (step === 'confirmed') setStep('bag');
+    setErrorCanRetry(false);
+    setErrorKind(null);
+    if (step === 'confirmed') {
+      setStep('bag');
+      setWaitlistEmail('');
+      setWaitlistState('idle');
+      setWaitlistMessage('');
+    }
     onClose();
   };
 
-  const handleSubmitInquiry = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitInquiry = async () => {
     if (submitting) return;
     setErrorMsg('');
+    setErrorCanRetry(false);
+    setErrorKind(null);
 
     if (
       form.fullName.trim().length < 2 ||
@@ -123,6 +137,7 @@ export function CartDrawer({
       form.country.trim().length < 2
     ) {
       setErrorMsg(t.bag.validationError);
+      setErrorKind('validation');
       return;
     }
 
@@ -159,7 +174,15 @@ export function CartDrawer({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         // NEVER clear cart or show confirmation on failure
-        setErrorMsg(data?.error || t.bag.serverUnavailableError);
+        if (res.status === 503) {
+          setErrorKind('unavailable');
+          setErrorCanRetry(true);
+          setErrorMsg(data?.error || t.bag.serverUnavailableError);
+        } else {
+          setErrorKind(res.status >= 500 ? 'network' : 'validation');
+          setErrorCanRetry(res.status >= 500 || res.status === 429);
+          setErrorMsg(data?.error || t.bag.serverUnavailableError);
+        }
         return;
       }
 
@@ -175,12 +198,50 @@ export function CartDrawer({
       });
       idempotencyKeyRef.current = null;
       setGiftMessage('');
+      setWaitlistEmail(form.email);
       onClearCart();
       setStep('confirmed');
     } catch {
+      setErrorKind('network');
+      setErrorCanRetry(true);
       setErrorMsg(t.bag.serverUnavailableError);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSubmitInquiry = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitInquiry();
+  };
+
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = waitlistEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean) || waitlistState === 'submitting') {
+      setWaitlistState('error');
+      setWaitlistMessage(t.bag.validationError);
+      return;
+    }
+    setWaitlistState('submitting');
+    setWaitlistMessage('');
+    try {
+      const res = await fetch('/api/newsletter-waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: clean, lang, source: 'post_order' }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setWaitlistState('error');
+        setWaitlistMessage(data?.error || t.bag.serverUnavailableError);
+        return;
+      }
+      setWaitlistState('saved');
+      setWaitlistMessage('Thank you — your email has been registered for launch updates.');
+    } catch {
+      setWaitlistState('error');
+      setWaitlistMessage('Network error while saving your email. Please retry.');
     }
   };
 
@@ -456,10 +517,27 @@ export function CartDrawer({
             {errorMsg && (
               <div
                 role="alert"
-                className="bg-[#FDF4F2] border border-[#E7C6C0] p-3 text-xs text-[#7B281E] flex gap-2 leading-relaxed"
+                className={`border p-3 text-xs space-y-2 leading-relaxed ${
+                  errorKind === 'unavailable'
+                    ? 'bg-[#FFF7EA] border-[#E6CDA4] text-[#6B4A1E]'
+                    : 'bg-[#FDF4F2] border-[#E7C6C0] text-[#7B281E]'
+                }`}
               >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{errorMsg}</span>
+                <div className="flex gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{errorMsg}</span>
+                </div>
+                {errorCanRetry && (
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => void submitInquiry()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-current bg-white/80 hover:bg-white text-[11px] font-medium cursor-pointer"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>{t.common.retry}</span>
+                  </button>
+                )}
               </div>
             )}
 
@@ -607,6 +685,38 @@ export function CartDrawer({
                 </span>
               </div>
             </div>
+            {/* Optional post-order email capture (honest unconfigured feedback) */}
+            <form onSubmit={handleWaitlistSubmit} className="bg-[#FAF9F7] border border-[#E4E0D8] p-4 text-start space-y-2.5">
+              <label htmlFor="post-order-email" className="block text-[11px] uppercase tracking-[0.12em] text-[#4F533A] font-medium">
+                {t.bag.email}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="post-order-email"
+                  type="email"
+                  value={waitlistEmail}
+                  onChange={(e) => setWaitlistEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="flex-1 min-w-0 px-3 py-2 bg-white border border-[#D7D2C7] text-xs outline-none focus:border-[#181816]"
+                />
+                <button
+                  type="submit"
+                  disabled={waitlistState === 'submitting' || waitlistState === 'saved'}
+                  className="px-3.5 py-2 bg-[#4F533A] text-[#FAF9F7] hover:bg-[#3E422D] disabled:opacity-60 text-[11px] uppercase tracking-[0.1em] shrink-0 cursor-pointer"
+                >
+                  {waitlistState === 'submitting' ? t.common.loading : waitlistState === 'saved' ? t.common.copied : t.advisor.send}
+                </button>
+              </div>
+              {waitlistMessage && (
+                <p
+                  role={waitlistState === 'error' ? 'alert' : 'status'}
+                  className={`text-[11px] ${waitlistState === 'error' ? 'text-[#7B281E]' : 'text-[#3F5132]'}`}
+                >
+                  {waitlistMessage}
+                </p>
+              )}
+            </form>
+
             <button
               type="button"
               onClick={handleClose}

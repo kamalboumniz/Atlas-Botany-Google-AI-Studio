@@ -1,6 +1,6 @@
 export type Language = 'en' | 'fr' | 'de' | 'es' | 'zh' | 'ar';
 
-export type Currency = 'EUR' | 'USD' | 'MAD';
+export type Currency = 'EUR' | 'USD' | 'GBP' | 'MAD';
 
 export type OilCategory =
   | 'facial'

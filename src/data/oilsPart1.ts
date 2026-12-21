@@ -230,7 +230,7 @@ export const OILS_PART_1: OilProduct[] = [
     },
     description: {
       en: 'Rosa damascena petals gently macerated in unroasted cosmetic argan oil — a softly scented infused facial oil rather than steam-distilled pure rose essential oil.',
-      fr: 'Cueillis avant le lever du jour selon la tradition de la vallée des Roses, les pétales de Rosa damascena macèrent délicatement dans l’huile d’argan. Un macérat végétal au parfum doux, distinct de l’huile essentielle pure.',
+      fr: 'Pétales de Rosa damascena macérés délicatement dans l’huile d’argan cosmétique non torréfiée : un macérat végétal au parfum doux, distinct de l’huile essentielle pure.',
       de: 'In ungeröstetem Arganöl schonend mazerierte Rosa-damascena-Blütenblätter – ein zart duftendes Pflanzenmazerat und kein destilliertes reines Rosenöl.',
       es: 'Pétalos de Rosa damascena macerados suavemente en aceite de argán cosmético: un aceite portador infusionado de aroma delicado, distinto del aceite esencial puro de rosa.',
       zh: '将大马士革玫瑰花瓣柔和浸萃于未烘焙护肤阿甘油中，散发清雅花香，属于植物浸萃油而非蒸馏纯玫瑰精油。',

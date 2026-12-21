@@ -1,4 +1,3 @@
-import React from 'react';
 import { Heart, Trash2, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { OilImageFrame } from './BotanicalVisual';

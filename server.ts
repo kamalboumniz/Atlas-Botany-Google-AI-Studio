@@ -2,8 +2,13 @@ import 'dotenv/config';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { pathToFileURL } from 'url';
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import compression from 'compression';
+import helmet from 'helmet';
+import pino from 'pino';
+import { z } from 'zod';
 import { GoogleGenAI } from '@google/genai';
 import { OILS } from './src/data/oils.ts';
 import {
@@ -12,40 +17,101 @@ import {
   getActiveCollections,
   getActiveUseAreas,
   getSetValueEur,
+  getStartingPriceEur,
   isOilProduct,
   isSetProduct,
 } from './src/data/catalog.ts';
+import { CATALOG_TRANSLATIONS } from './src/data/translationsCatalog.ts';
 import { TRANSLATIONS } from './src/data/translations.ts';
+import { SKU_IMAGE_BASES, imageUrl } from './src/data/assets.ts';
 import { priceOrderItems, FREE_SHIPPING_THRESHOLD_EUR, FLAT_SHIPPING_FEE_EUR } from './src/utils/commerce.ts';
-import { buildAtlasBotanyJsonLd, buildProductSchema } from './src/utils/seoSchema.ts';
-import type { Language } from './src/types.ts';
+import {
+  ALL_LANGUAGES,
+  DEFAULT_BASE_URL,
+  buildAtlasBotanyJsonLd,
+  buildCollectionPath,
+  buildHomePath,
+  buildProductAnswerSummary,
+  buildProductPath,
+  buildProductSchema,
+  buildSitemapXml,
+  buildUseAreaPath,
+  serializeJsonLdSafe,
+} from './src/utils/seoSchema.ts';
+import {
+  MemoryByteLruCache,
+  MemoryIdempotencyStore,
+  MemoryRateLimitStore,
+  type ByteCacheStore,
+  type IdempotencyStore,
+  type RateLimitStore,
+} from './src/utils/serverStores.ts';
+import type { CatalogProduct, CollectionId, Language, UseArea } from './src/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
-const ALL_LANGS: Language[] = ['en', 'fr', 'de', 'es', 'zh', 'ar'];
 
-// Shared server-side Gemini clients (never exposed to browser)
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+const logger = pino({
+  level: process.env.LOG_LEVEL || (process.env.NODE_ENV === 'test' ? 'silent' : 'info'),
+  redact: ['req.headers.authorization', 'req.headers.cookie', 'customer.email', 'customer.phone', 'email'],
 });
 
-const audioAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: 'v1beta',
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
-
-const mediaBetaAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  apiVersion: 'v1beta',
-  httpOptions: { timeout: 300_000, headers: { 'User-Agent': 'aistudio-build' } },
-});
+const VALID_COLLECTION_SET = new Set<string>(['oils', 'floral_waters', 'hammam', 'sets', 'accessories']);
+const VALID_USE_AREA_SET = new Set<string>(['face', 'hair', 'body']);
 
 function parseLanguage(raw: unknown): Language {
   const s = String(raw || 'en').toLowerCase();
   if (s === 'fr' || s === 'de' || s === 'es' || s === 'zh' || s === 'ar') return s;
   return 'en';
+}
+
+function getModelConfig() {
+  return {
+    advisor: process.env.GEMINI_ADVISOR_MODEL || 'gemini-helium',
+    voice: process.env.GEMINI_VOICE_MODEL || 'gemini-3.8-flash-tts',
+    voiceFallback: process.env.GEMINI_VOICE_FALLBACK_MODEL || 'gemini-3.8-flash-lite-tts',
+    music: process.env.GEMINI_MUSIC_MODEL || 'lyria-4',
+    video: process.env.GEMINI_VIDEO_MODEL || 'gemini-omni-1.2-flash',
+    userAgent: process.env.GEMINI_USER_AGENT || 'aistudio-build',
+  };
+}
+
+function getGeminiClients() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  const userAgent = getModelConfig().userAgent;
+  return {
+    ai: new GoogleGenAI({
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': userAgent } },
+    }),
+    audioAi: new GoogleGenAI({
+      apiKey,
+      apiVersion: 'v1beta',
+      httpOptions: { headers: { 'User-Agent': userAgent } },
+    }),
+    mediaBetaAi: new GoogleGenAI({
+      apiKey,
+      apiVersion: 'v1beta',
+      httpOptions: { timeout: 300_000, headers: { 'User-Agent': userAgent } },
+    }),
+  };
+}
+
+function getAllowedHosts(): Set<string> {
+  const defaults = ['atlasbotany.com', 'www.atlasbotany.com', 'localhost', '127.0.0.1'];
+  const envHosts = (process.env.ALLOWED_HOSTS || '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  const hosts = new Set<string>([...defaults, ...envHosts]);
+  if (process.env.APP_URL) {
+    try {
+      hosts.add(new URL(process.env.APP_URL).hostname.toLowerCase());
+    } catch {
+      // Ignore malformed APP_URL
+    }
+  }
+  return hosts;
 }
 
 function escapeHtml(text: string): string {
@@ -57,62 +123,107 @@ function escapeHtml(text: string): string {
     .replaceAll("'", '&#39;');
 }
 
-function getBaseUrl(req: Request): string {
-  if (process.env.APP_URL && process.env.APP_URL.startsWith('http')) {
-    return process.env.APP_URL.replace(/\/$/, '');
+function getBaseUrl(req: Pick<Request, 'get' | 'protocol'>): string {
+  if (process.env.APP_URL && /^https?:\/\//i.test(process.env.APP_URL)) {
+    try {
+      return new URL(process.env.APP_URL).origin;
+    } catch {
+      // Fall through to allowlist check
+    }
   }
-  const proto = (req.headers['x-forwarded-proto'] as string)?.split(',')[0]?.trim() || req.protocol || 'https';
-  const host = req.get('host') || 'atlasbotany.com';
-  return `${proto}://${host}`;
-}
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 200;
+  const rawHost = (req.get('host') || '').trim();
+  const hostname = rawHost.split(':')[0].toLowerCase();
+  const allowed = getAllowedHosts();
+  if (hostname && allowed.has(hostname)) {
+    const proto = hostname === 'localhost' || hostname === '127.0.0.1' ? req.protocol || 'http' : 'https';
+    return `${proto}://${rawHost}`;
+  }
+  return DEFAULT_BASE_URL;
 }
 
 function getClientKey(req: Request): string {
-  const fwd = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim();
-  return fwd || req.socket.remoteAddress || 'unknown';
+  return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
-// Simple in-memory sliding-window rate limiter per IP + bucket
-const rateBuckets = new Map<string, number[]>();
-function checkRateLimit(bucket: string, key: string, maxRequests: number, windowMs: number): boolean {
-  const id = `${bucket}:${key}`;
-  const now = Date.now();
-  const recent = (rateBuckets.get(id) || []).filter((ts) => now - ts < windowMs);
-  if (recent.length >= maxRequests) {
-    rateBuckets.set(id, recent);
-    return false;
-  }
-  recent.push(now);
-  rateBuckets.set(id, recent);
-  if (rateBuckets.size > 5000) {
-    for (const [k, list] of rateBuckets) {
-      if (list.every((ts) => now - ts >= windowMs)) rateBuckets.delete(k);
-    }
-  }
-  return true;
+function isPreviewNoIndex(): boolean {
+  return process.env.PREVIEW_NOINDEX !== 'false';
 }
 
-// Duplicate submission idempotency cache (only caches ACCEPTED webhook responses)
-const idempotencyCache = new Map<string, { ts: number; body: Record<string, unknown> }>();
-function getCachedIdempotency(key: string): Record<string, unknown> | null {
-  const now = Date.now();
-  const hit = idempotencyCache.get(key);
-  if (!hit) return null;
-  if (now - hit.ts > 15 * 60_000) {
-    idempotencyCache.delete(key);
-    return null;
-  }
-  return hit.body;
+function isShowOwnerNotes(): boolean {
+  return process.env.SHOW_OWNER_NOTES === 'true';
 }
-function setCachedIdempotency(key: string, body: Record<string, unknown>): void {
-  if (idempotencyCache.size > 1000) {
-    const oldest = idempotencyCache.keys().next().value;
-    if (oldest) idempotencyCache.delete(oldest);
-  }
-  idempotencyCache.set(key, { ts: Date.now(), body });
+
+function isVerifiedClaims(): boolean {
+  return process.env.VERIFIED_CLAIMS === 'true';
+}
+
+function getCatalogStatus(): string {
+  return process.env.CATALOG_STATUS === 'live' ? 'live' : 'preview';
+}
+
+// ---------- Zod Validation Schemas ----------
+
+const orderCustomerSchema = z.object({
+  fullName: z.string().trim().min(2).max(160),
+  email: z.string().trim().email().max(200),
+  phone: z.string().trim().max(40).optional().default(''),
+  address: z.string().trim().max(240).optional().default(''),
+  city: z.string().trim().min(2).max(120),
+  country: z.string().trim().min(2).max(120),
+  postalCode: z.string().trim().max(32).optional().default(''),
+  notes: z.string().trim().max(1000).optional().default(''),
+  giftMessage: z.string().trim().max(200).optional().default(''),
+});
+
+const orderItemSchema = z.object({
+  productId: z.string().trim().min(1).max(100).optional(),
+  oilId: z.string().trim().min(1).max(100).optional(),
+  size: z.string().trim().min(1).max(80),
+  quantity: z.number().int().min(1).max(50),
+});
+
+const orderInquirySchema = z.object({
+  customer: orderCustomerSchema,
+  items: z.array(orderItemSchema).min(1).max(50),
+});
+
+const wholesaleInquirySchema = z.object({
+  company: z.string().trim().min(2).max(180),
+  email: z.string().trim().email().max(200),
+  country: z.string().trim().min(2).max(120),
+  productIds: z.array(z.string().trim().min(1).max(100)).max(50).optional().default([]),
+  oil: z.string().trim().max(600).optional().default(''),
+  volume: z.string().trim().min(1).max(80),
+  notes: z.string().trim().max(1500).optional().default(''),
+});
+
+const newsletterSchema = z.object({
+  email: z.string().trim().email().max(200),
+  lang: z.string().trim().max(10).optional(),
+  source: z.string().trim().max(60).optional(),
+});
+
+const advisorSchema = z.object({
+  question: z.string().trim().min(1).max(800),
+  lang: z.string().trim().max(10).optional(),
+});
+
+const voiceSchema = z.object({
+  text: z.string().trim().min(1).max(1200),
+  language: z.string().trim().max(20).optional().default('en-US'),
+});
+
+const mediaPromptSchema = z.object({
+  prompt: z.string().trim().min(1).max(600),
+});
+
+function isJsonParseError(err: unknown): err is SyntaxError & { status?: number; type?: string } {
+  return (
+    err instanceof SyntaxError &&
+    typeof err === 'object' &&
+    err !== null &&
+    ('body' in err || (err as { type?: string }).type === 'entity.parse.failed')
+  );
 }
 
 function getUpstreamErrorMessage(err: unknown): { status: number; message: string } {
@@ -126,7 +237,11 @@ function getUpstreamErrorMessage(err: unknown): { status: number; message: strin
   return { status: 500, message: 'Upstream AI service error.' };
 }
 
-async function postJsonWithTimeout(url: string, payload: Record<string, unknown>, timeoutMs = 10_000): Promise<globalThis.Response> {
+async function postJsonWithTimeout(
+  url: string,
+  payload: Record<string, unknown>,
+  timeoutMs = 10_000
+): Promise<globalThis.Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -141,74 +256,212 @@ async function postJsonWithTimeout(url: string, payload: Record<string, unknown>
   }
 }
 
-export function injectLocalizedHeadAndJsonLd(html: string, req: Request): string {
-  const lang = parseLanguage(req.query.lang);
+// ---------- Robust HTML Head & SSR Preview Injector ----------
+
+export interface RouteSeoContext {
+  lang: Language;
+  product?: CatalogProduct | null;
+  collection?: CollectionId | null;
+  useArea?: UseArea | null;
+}
+
+function upsertHeadTag(html: string, pattern: RegExp, replacement: string): string {
+  if (pattern.test(html)) {
+    // Use callback replacer so "$&", "$1", etc. in user/product strings are never expanded.
+    return html.replace(pattern, () => replacement);
+  }
+  return html.replace(/<\/head>/i, () => `    ${replacement}\n  </head>`);
+}
+
+function buildRoutePath(ctx: RouteSeoContext): string {
+  if (ctx.product) return buildProductPath(ctx.lang, ctx.product.slug);
+  if (ctx.collection) return buildCollectionPath(ctx.lang, ctx.collection);
+  if (ctx.useArea) return buildUseAreaPath(ctx.lang, ctx.useArea);
+  return buildHomePath(ctx.lang);
+}
+
+function buildAlternatePath(ctx: RouteSeoContext, altLang: Language): string {
+  if (ctx.product) return buildProductPath(altLang, ctx.product.slug);
+  if (ctx.collection) return buildCollectionPath(altLang, ctx.collection);
+  if (ctx.useArea) return buildUseAreaPath(altLang, ctx.useArea);
+  return buildHomePath(altLang);
+}
+
+function buildSsrPreviewMarkup(ctx: RouteSeoContext, baseUrl: string): string {
+  const { lang, product, collection, useArea } = ctx;
   const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
+
+  if (product) {
+    const startPrice = getStartingPriceEur(product);
+    const imgBase = SKU_IMAGE_BASES[product.id];
+    const imgSrc = imgBase ? `${baseUrl}${imageUrl(imgBase, 800, 'webp')}` : '';
+    return `<div id="root"><main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#181816;background:#FAF9F7">
+      <p style="font-size:12px;color:#4F533A;text-transform:uppercase;letter-spacing:0.14em">AtlasBotany · ${escapeHtml(ct.collections[product.collection || 'oils'])}</p>
+      <h1 style="font-size:36px;margin:8px 0">${escapeHtml(product.name[lang])}</h1>
+      <p style="font-size:16px;color:#5C584F">${escapeHtml(product.subtitle[lang])}</p>
+      <p style="font-size:20px;font-weight:600;margin:16px 0">€${startPrice.toFixed(2)}</p>
+      ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name[lang])}" width="800" height="1000" style="max-width:400px;height:auto;display:block;margin:16px 0" />` : ''}
+      <p style="line-height:1.6;max-width:65ch">${escapeHtml(product.description[lang])}</p>
+      <p style="font-size:13px;color:#6E2C24">${escapeHtml(product.safetyNote[lang])}</p>
+      <a href="${escapeHtml(buildHomePath(lang))}" style="display:inline-block;margin-top:16px;color:#181816">${escapeHtml(t.bag.browseOils)}</a>
+    </main></div>`;
+  }
+
+  const heading = collection
+    ? ct.collections[collection]
+    : useArea
+      ? ct.useAreas[useArea]
+      : t.hero.title;
+  const desc = collection
+    ? ct.collections[`${collection}Desc` as keyof typeof ct.collections] || t.seoDescription
+    : t.hero.subtitle;
+
+  return `<div id="root"><main style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;color:#181816;background:#FAF9F7">
+    <p style="font-size:12px;color:#4F533A;text-transform:uppercase;letter-spacing:0.14em">AtlasBotany</p>
+    <h1 style="font-size:40px;margin:8px 0">${escapeHtml(heading)}</h1>
+    <p style="font-size:16px;color:#5C584F;max-width:65ch;line-height:1.6">${escapeHtml(desc)}</p>
+  </main></div>`;
+}
+
+export function injectLocalizedHeadAndJsonLd(
+  html: string,
+  req: Pick<Request, 'query' | 'headers' | 'protocol' | 'get'>,
+  routeCtx?: Partial<RouteSeoContext>
+): string {
+  const lang = routeCtx?.lang || parseLanguage(req.query.lang);
+  const t = TRANSLATIONS[lang];
+  const ct = CATALOG_TRANSLATIONS[lang];
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
-  const slug = req.query.oil ? String(req.query.oil) : null;
-  const activeOil = slug ? OILS.find((o) => o.slug === slug) || null : null;
+  const legacySlug = req.query.oil ? String(req.query.oil) : null;
+  const product =
+    routeCtx?.product !== undefined
+      ? routeCtx.product
+      : legacySlug
+        ? CATALOG.find((p) => p.slug === legacySlug || p.id === legacySlug) || null
+        : null;
+  const collection = routeCtx?.collection ?? null;
+  const useArea = routeCtx?.useArea ?? null;
+
+  const ctx: RouteSeoContext = { lang, product, collection, useArea };
   const baseUrl = getBaseUrl(req);
-  const schema = buildAtlasBotanyJsonLd(lang, baseUrl, activeOil);
-  const jsonTag = `<script id="atlasbotany-jsonld" type="application/ld+json">${JSON.stringify(schema)}</script>`;
+  const schema = buildAtlasBotanyJsonLd(lang, baseUrl, product, collection, useArea);
+  const jsonTag = `<script id="atlasbotany-jsonld" type="application/ld+json">${serializeJsonLdSafe(schema)}</script>`;
 
-  const title = activeOil ? `${activeOil.name[lang]} — AtlasBotany` : t.seoTitle;
-  const description = activeOil ? activeOil.description[lang].slice(0, 158) : t.seoDescription;
-  const canonicalPath = activeOil
-    ? `/?lang=${lang}&oil=${encodeURIComponent(activeOil.slug)}`
-    : `/?lang=${lang}`;
-  const canonicalUrl = `${baseUrl}${canonicalPath}`;
-  const shouldNoIndex = process.env.PREVIEW_NOINDEX !== 'false';
-  const robotsValue = shouldNoIndex ? 'noindex, nofollow' : 'index, follow';
+  const title = product
+    ? `${product.name[lang]} — AtlasBotany`
+    : collection
+      ? `${ct.collections[collection]} — AtlasBotany`
+      : useArea
+        ? `${ct.useAreas[useArea]} — AtlasBotany`
+        : t.seoTitle;
 
-  const hreflangTags = ALL_LANGS.map((l) => {
-    const href = activeOil
-      ? `${baseUrl}/?lang=${l}&oil=${encodeURIComponent(activeOil.slug)}`
-      : `${baseUrl}/?lang=${l}`;
-    return `<link rel="alternate" hreflang="${l}" href="${escapeHtml(href)}" />`;
-  }).concat(
-    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(
-      activeOil ? `${baseUrl}/?lang=en&oil=${encodeURIComponent(activeOil.slug)}` : `${baseUrl}/?lang=en`
-    )}" />`
-  ).join('\n    ');
+  const description = product
+    ? product.description[lang].slice(0, 158)
+    : collection
+      ? String(ct.collections[`${collection}Desc` as keyof typeof ct.collections] || t.seoDescription).slice(0, 158)
+      : t.seoDescription;
 
-  let out = html
-    .replace(/<html\s+lang="[^"]*"\s+dir="[^"]*"\s*>/i, `<html lang="${lang}" dir="${dir}">`)
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
-    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escapeHtml(description)}" />`)
-    .replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robotsValue}" />`)
-    .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escapeHtml(title)}" />`)
-    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escapeHtml(description)}" />`)
-    .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`)
-    .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`);
+  const canonicalUrl = `${baseUrl}${buildRoutePath(ctx)}`;
+  const robotsValue = isPreviewNoIndex() ? 'noindex, nofollow' : 'index, follow';
+
+  const productImgBase = product ? SKU_IMAGE_BASES[product.id] : undefined;
+  const ogImageUrl = productImgBase
+    ? `${baseUrl}${imageUrl(productImgBase, 1200, 'webp')}`
+    : `${baseUrl}/images/hero-showcase-1200.webp`;
+  const ogImageAlt = product ? product.name[lang] : t.hero.imageAlt;
+
+  const hreflangTags = ALL_LANGUAGES.map(
+    (l) => `<link rel="alternate" hreflang="${l}" href="${escapeHtml(`${baseUrl}${buildAlternatePath(ctx, l)}`)}" />`
+  )
+    .concat(
+      `<link rel="alternate" hreflang="x-default" href="${escapeHtml(`${baseUrl}${buildAlternatePath(ctx, 'en')}`)}" />`
+    )
+    .join('\n    ');
+
+  let out = html.replace(/<html\b[^>]*>/i, () => `<html lang="${lang}" dir="${dir}">`);
+  out = upsertHeadTag(out, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  out = upsertHeadTag(
+    out,
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="description" content="${escapeHtml(description)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="robots" content="${robotsValue}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:type" content="${product ? 'product' : 'website'}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:image" content="${escapeHtml(ogImageUrl)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:image" content="${escapeHtml(ogImageUrl)}" />`
+  );
+  out = upsertHeadTag(
+    out,
+    /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+  );
 
   // Strip any pre-existing hreflang links and re-inject reciprocal set
   out = out.replace(/<link\s+rel="alternate"\s+hreflang="[^"]*"\s+href="[^"]*"\s*\/?>\s*/gi, '');
-  out = out.replace('</head>', `    ${hreflangTags}\n  </head>`);
+  out = out.replace(/<\/head>/i, () => `    ${hreflangTags}\n  </head>`);
 
-  if (out.includes('id="atlasbotany-jsonld"')) {
-    out = out.replace(
-      /<script id="atlasbotany-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/,
-      jsonTag
-    );
-  } else {
-    out = out.replace('</head>', `    ${jsonTag}\n  </head>`);
-  }
+  out = upsertHeadTag(
+    out,
+    /<script id="atlasbotany-jsonld" type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    jsonTag
+  );
 
-  const showOwnerNotes = process.env.SHOW_OWNER_NOTES === 'true';
-  out = out.replace(
-    /<script id="atlasbotany-flags">[\s\S]*?<\/script>\s*/i,
-    ''
-  );
-  out = out.replace(
-    '</head>',
-    `    <script id="atlasbotany-flags">window.__SHOW_OWNER_NOTES__=${showOwnerNotes ? 'true' : 'false'};</script>\n  </head>`
-  );
+  const flagsTag = `<script id="atlasbotany-flags">window.__SHOW_OWNER_NOTES__=${isShowOwnerNotes() ? 'true' : 'false'};window.__VERIFIED_CLAIMS__=${isVerifiedClaims() ? 'true' : 'false'};</script>`;
+  out = upsertHeadTag(out, /<script id="atlasbotany-flags">[\s\S]*?<\/script>/i, flagsTag);
+
+  // Inject minimal semantic SSR preview inside #root so non-JS crawlers see H1, price, image, description
+  out = out.replace(/<div id="root"><\/div>/i, () => buildSsrPreviewMarkup(ctx, baseUrl));
 
   return out;
 }
 
-function renderNotFoundPage(req: Request): string {
-  const lang = parseLanguage(req.query.lang);
+function renderNotFoundPage(lang: Language): string {
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}">
@@ -229,16 +482,190 @@ function renderNotFoundPage(req: Request): string {
     <main>
       <h1>404</h1>
       <p>The requested page was not found on AtlasBotany.</p>
-      <a href="/?lang=${lang}">Return to catalog</a>
+      <a href="${buildHomePath(lang)}">Return to catalog</a>
     </main>
   </body>
 </html>`;
 }
 
-export function createApp() {
+// ---------- Brotli Compression Middleware (pairs with compression for gzip/deflate) ----------
+
+function brotliMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  if (!acceptEncoding.includes('br') || req.method === 'HEAD') {
+    next();
+    return;
+  }
+
+  const origEnd = res.end.bind(res);
+  const origWrite = res.write.bind(res);
+  const chunks: Buffer[] = [];
+  let bypassed = false;
+
+  const shouldCompress = () => {
+    if (res.getHeader('Content-Encoding')) return false;
+    const ct = String(res.getHeader('Content-Type') || '');
+    return /text\/|application\/json|application\/ld\+json|application\/javascript|application\/xml|image\/svg\+xml/i.test(ct);
+  };
+
+  res.write = function (chunk: unknown, encodingOrCb?: unknown, cb?: unknown): boolean {
+    if (bypassed || !shouldCompress()) {
+      bypassed = true;
+      return origWrite(chunk as string, encodingOrCb as BufferEncoding, cb as (err: Error | null | undefined) => void);
+    }
+    if (chunk !== undefined && chunk !== null) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), typeof encodingOrCb === 'string' ? (encodingOrCb as BufferEncoding) : 'utf-8'));
+    }
+    if (typeof encodingOrCb === 'function') encodingOrCb();
+    else if (typeof cb === 'function') cb();
+    return true;
+  } as typeof res.write;
+
+  res.end = function (chunk?: unknown, encodingOrCb?: unknown, cb?: unknown): Response {
+    if (bypassed || !shouldCompress()) {
+      return origEnd(chunk as string, encodingOrCb as BufferEncoding, cb as () => void);
+    }
+    if (chunk !== undefined && chunk !== null && typeof chunk !== 'function') {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), typeof encodingOrCb === 'string' ? (encodingOrCb as BufferEncoding) : 'utf-8'));
+    }
+    const raw = Buffer.concat(chunks);
+    if (raw.byteLength < 1024) {
+      return origEnd(raw, cb as () => void);
+    }
+    zlib.brotliCompress(
+      raw,
+      { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } },
+      (err, compressed) => {
+        if (err) {
+          origEnd(raw);
+          return;
+        }
+        res.setHeader('Content-Encoding', 'br');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.removeHeader('Content-Length');
+        res.setHeader('Content-Length', String(compressed.byteLength));
+        origEnd(compressed);
+      }
+    );
+    return res;
+  } as typeof res.end;
+
+  next();
+}
+
+export interface CreateAppOptions {
+  rateLimitStore?: RateLimitStore;
+  idempotencyStore?: IdempotencyStore;
+  voiceCacheStore?: ByteCacheStore;
+}
+
+export function createApp(options: CreateAppOptions = {}) {
   const app = express();
+  const rateLimitStore = options.rateLimitStore ?? new MemoryRateLimitStore();
+  const idempotencyStore = options.idempotencyStore ?? new MemoryIdempotencyStore();
+  const voiceCache = options.voiceCacheStore ?? new MemoryByteLruCache({ maxEntries: 60, maxBytes: 32 * 1024 * 1024 });
+
   app.disable('x-powered-by');
+
+  const trustProxyRaw = process.env.TRUST_PROXY?.trim();
+  if (trustProxyRaw === 'true') app.set('trust proxy', 1);
+  else if (trustProxyRaw && /^\d+$/.test(trustProxyRaw)) app.set('trust proxy', Number(trustProxyRaw));
+  else if (trustProxyRaw && trustProxyRaw !== 'false') app.set('trust proxy', trustProxyRaw);
+
+  // Request ID + structured access logging
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const reqId = (typeof req.headers['x-request-id'] === 'string' && req.headers['x-request-id'].slice(0, 64)) || crypto.randomUUID();
+    res.setHeader('X-Request-Id', reqId);
+    const start = Date.now();
+    res.on('finish', () => {
+      if (req.path.startsWith('/api/') || res.statusCode >= 400) {
+        logger.info({
+          reqId,
+          method: req.method,
+          path: req.path,
+          status: res.statusCode,
+          durationMs: Date.now() - start,
+        });
+      }
+    });
+    next();
+  });
+
+  // Security headers (strict CSP allowing Google Fonts + Gemini endpoints; iframe-safe in preview)
+  const connectSources = ["'self'", 'https://generativelanguage.googleapis.com'];
+  if (!isProduction) {
+    connectSources.push('ws:', 'wss:');
+  }
+  app.use(
+    helmet({
+      crossOriginEmbedderPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+      hsts: isProduction ? { maxAge: 31_536_000, includeSubDomains: true, preload: true } : false,
+      frameguard: isProduction ? { action: 'sameorigin' } : false,
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+          mediaSrc: ["'self'", 'blob:', 'data:'],
+          connectSrc: connectSources,
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          formAction: ["'self'"],
+          frameAncestors: isProduction
+            ? ["'self'"]
+            : ["'self'", 'https://*.google.com', 'https://*.usercontent.goog', 'https://*.run.app'],
+        },
+      },
+    })
+  );
+
+  // Brotli when accepted, otherwise gzip/deflate via compression
+  const gzipMiddleware = compression();
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const ae = String(req.headers['accept-encoding'] || '');
+    if (ae.includes('br')) {
+      brotliMiddleware(req, res, next);
+      return;
+    }
+    gzipMiddleware(req, res, next);
+  });
+
   app.use(express.json({ limit: '1mb' }));
+
+  const enforceRateLimit = (req: Request, res: Response, bucket: string, maxRequests: number, windowMs: number): boolean => {
+    const result = rateLimitStore.check(bucket, getClientKey(req), maxRequests, windowMs);
+    res.setHeader('X-RateLimit-Remaining', String(result.remaining));
+    if (!result.allowed) {
+      const retryAfterSec = Math.max(1, Math.ceil((result.resetAtMs - Date.now()) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      res.status(429).json({ error: 'Too many requests. Please wait a minute and retry.', retryAfterSec });
+      return false;
+    }
+    return true;
+  };
+
+  // ---------- Dynamic SEO Control Files ----------
+
+  app.get('/robots.txt', (req: Request, res: Response) => {
+    const baseUrl = getBaseUrl(req);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    if (isPreviewNoIndex()) {
+      res.send('User-agent: *\nDisallow: /\n');
+      return;
+    }
+    res.send(`User-agent: *\nAllow: /\nDisallow: /api/order-inquiry\nDisallow: /api/wholesale-inquiry\nDisallow: /api/newsletter-waitlist\nSitemap: ${baseUrl}/sitemap.xml\n`);
+  });
+
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
+    const baseUrl = getBaseUrl(req);
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(buildSitemapXml(baseUrl));
+  });
 
   // ---------- Honest Catalog / SEO / GEO Endpoints ----------
 
@@ -285,22 +712,24 @@ export function createApp() {
       ritual: oil.ritual[lang],
       safetyNote: oil.safetyNote[lang],
       benefits: oil.benefits[lang],
+      answerSummary: buildProductAnswerSummary(oil, lang),
       schemaUrl: `${baseUrl}/api/products/${encodeURIComponent(oil.slug)}.json?lang=${lang}`,
-      productUrl: `${baseUrl}/?lang=${lang}&oil=${encodeURIComponent(oil.slug)}`,
+      productUrl: `${baseUrl}${buildProductPath(lang, oil.slug)}`,
     }));
 
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.json({
       brand: 'AtlasBotany',
-      status: 'preview',
+      status: getCatalogStatus(),
       notice: 'Pre-launch preview catalog. Live payment checkout, certifications, and COAs are pending owner verification.',
       language: lang,
-      supportedLanguages: ALL_LANGS,
+      supportedLanguages: ALL_LANGUAGES,
       count: items.length,
       shippingThresholdEur: FREE_SHIPPING_THRESHOLD_EUR,
       flatShippingFeeEur: FLAT_SHIPPING_FEE_EUR,
       schemaGraphUrl: `${baseUrl}/api/schema.json?lang=${lang}`,
       llmsTxtUrl: `${baseUrl}/llms.txt`,
+      llmsFullTxtUrl: `${baseUrl}/llms-full.txt`,
       oils: items,
       productsCount: CATALOG.length,
       collections: getActiveCollections(CATALOG).map((c) => c.id),
@@ -314,6 +743,8 @@ export function createApp() {
         useAreas: p.useAreas || [],
         name: p.name[lang],
         subtitle: p.subtitle[lang],
+        productUrl: `${baseUrl}${buildProductPath(lang, p.slug)}`,
+        answerSummary: buildProductAnswerSummary(p, lang),
         variants: p.variants,
         wholesaleAvailable: Boolean(p.wholesaleAvailable),
         ...(isSetProduct(p) ? { components: p.components, valueEur: getSetValueEur(p) } : {}),
@@ -336,31 +767,43 @@ export function createApp() {
   app.get('/api/products/:slug.json', (req: Request, res: Response) => {
     const lang = parseLanguage(req.query.lang);
     const slug = String(req.params.slug || '');
-    const oil = OILS.find((o) => o.slug === slug || o.id === slug);
-    if (!oil) {
-      res.status(404).json({ error: 'Oil product not found' });
+    const product = CATALOG.find((p) => p.slug === slug || p.id === slug);
+    if (!product) {
+      res.status(404).json({ error: 'Product not found' });
       return;
     }
     const baseUrl = getBaseUrl(req);
     res.setHeader('Content-Type', 'application/ld+json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
     res.json({
       '@context': 'https://schema.org',
-      ...buildProductSchema(oil, lang, baseUrl),
+      ...buildProductSchema(product, lang, baseUrl),
     });
   });
 
   app.get('/api/geo', (req: Request, res: Response) => {
     const lang = parseLanguage(req.query.lang);
     const t = TRANSLATIONS[lang];
+    const baseUrl = getBaseUrl(req);
     res.setHeader('Cache-Control', 'public, max-age=600');
     res.json({
       entity: 'AtlasBotany',
-      status: 'preview',
+      status: getCatalogStatus(),
       notice: 'Certifications, business registration address, and supplier COAs are pending owner verification.',
       shippingThresholdEur: FREE_SHIPPING_THRESHOLD_EUR,
       flatShippingFeeEur: FLAT_SHIPPING_FEE_EUR,
+      returnWindowDays: 14,
       contact: 'contact@atlasbotany.com',
       language: lang,
+      supportedLanguages: ALL_LANGUAGES,
+      catalogCount: CATALOG.length,
+      productSummaries: CATALOG.map((p) => ({
+        id: p.id,
+        number: p.number,
+        name: p.name[lang],
+        url: `${baseUrl}${buildProductPath(lang, p.slug)}`,
+        ...buildProductAnswerSummary(p, lang),
+      })),
       faq: t.faq.items,
     });
   });
@@ -368,39 +811,27 @@ export function createApp() {
   // ---------- Honest Server-Backed Inquiry Endpoints ----------
 
   app.post('/api/order-inquiry', async (req: Request, res: Response) => {
-    if (!checkRateLimit('order-inquiry', getClientKey(req), 12, 60_000)) {
-      res.status(429).json({ error: 'Too many requests. Please wait a minute and retry.' });
-      return;
-    }
+    if (!enforceRateLimit(req, res, 'order-inquiry', 12, 60_000)) return;
 
-    const idempotencyKey = String(req.headers['idempotency-key'] || '').trim();
+    const idempotencyKey = String(req.headers['idempotency-key'] || '').trim().slice(0, 128);
     if (idempotencyKey) {
-      const cached = getCachedIdempotency(`order:${idempotencyKey}`);
+      const cached = idempotencyStore.get(`order:${idempotencyKey}`);
       if (cached) {
         res.status(200).json(cached);
         return;
       }
     }
 
-    const customer = req.body?.customer;
-    const items = req.body?.items;
-    const fullName = String(customer?.fullName || '').trim();
-    const email = String(customer?.email || '').trim();
-    const phone = String(customer?.phone || '').trim();
-    const address = String(customer?.address || '').trim();
-    const city = String(customer?.city || '').trim();
-    const country = String(customer?.country || '').trim();
-    const postalCode = String(customer?.postalCode || '').trim();
-    const notes = String(customer?.notes || '').trim().slice(0, 1000);
-
-    if (fullName.length < 2 || !isValidEmail(email) || city.length < 2 || country.length < 2) {
-      res.status(400).json({ error: 'Please provide a valid name, email, city, and country.' });
+    const parsed = orderInquirySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: 'Please provide a valid name, email, city, country, and cart items.',
+        issues: parsed.error.issues.map((i) => i.message).slice(0, 5),
+      });
       return;
     }
 
-    const giftMessage = String(customer?.giftMessage || '').trim().slice(0, 200);
-
-    // Recompute totals strictly on the server from authoritative full CATALOG prices
+    const { customer, items } = parsed.data;
     const pricing = priceOrderItems(items, CATALOG);
     if (!pricing.valid) {
       res.status(400).json({ error: pricing.error || 'Invalid cart items.' });
@@ -410,7 +841,7 @@ export function createApp() {
     const webhookUrl = process.env.ORDER_INQUIRY_WEBHOOK_URL?.trim();
     if (!webhookUrl || !webhookUrl.startsWith('https://')) {
       res.status(503).json({
-        error: 'Order inquiries are not yet connected to a live receiver (ORDER_INQUIRY_WEBHOOK_URL not configured). Your bag has been preserved and no order was placed.',
+        error: 'Order inquiries are not yet connected to a live receiver. Your bag has been preserved and no order was placed.',
         code: 'INQUIRY_BACKEND_UNCONFIGURED',
         pricing: {
           subtotalEur: pricing.subtotalEur,
@@ -432,21 +863,22 @@ export function createApp() {
       totalEur: pricing.totalEur,
       lines: pricing.lines,
       customer: {
-        fullName,
-        email,
-        phone,
-        address,
-        city,
-        country,
-        postalCode,
-        notes,
-        ...(giftMessage ? { giftMessage } : {}),
+        fullName: customer.fullName,
+        email: customer.email,
+        phone: customer.phone,
+        address: customer.address,
+        city: customer.city,
+        country: customer.country,
+        postalCode: customer.postalCode,
+        notes: customer.notes,
+        ...(customer.giftMessage ? { giftMessage: customer.giftMessage } : {}),
       },
     };
 
     try {
       const upstream = await postJsonWithTimeout(webhookUrl, payload, 10_000);
       if (!upstream.ok) {
+        logger.warn({ reference, upstreamStatus: upstream.status }, 'order-inquiry webhook rejected');
         res.status(502).json({
           error: 'Could not deliver inquiry to the configured receiver. Your bag has been preserved.',
           code: 'UPSTREAM_REJECTED',
@@ -463,10 +895,11 @@ export function createApp() {
         totalEur: pricing.totalEur,
       };
       if (idempotencyKey) {
-        setCachedIdempotency(`order:${idempotencyKey}`, body);
+        idempotencyStore.set(`order:${idempotencyKey}`, body);
       }
       res.status(200).json(body);
-    } catch {
+    } catch (err) {
+      logger.error({ reference, err }, 'order-inquiry webhook timeout');
       res.status(502).json({
         error: 'Network timeout while delivering your inquiry. Your bag has been preserved.',
         code: 'UPSTREAM_TIMEOUT',
@@ -475,27 +908,28 @@ export function createApp() {
   });
 
   app.post('/api/wholesale-inquiry', async (req: Request, res: Response) => {
-    if (!checkRateLimit('wholesale-inquiry', getClientKey(req), 10, 60_000)) {
-      res.status(429).json({ error: 'Too many requests. Please wait a minute and retry.' });
-      return;
-    }
+    if (!enforceRateLimit(req, res, 'wholesale-inquiry', 10, 60_000)) return;
 
-    const idempotencyKey = String(req.headers['idempotency-key'] || '').trim();
+    const idempotencyKey = String(req.headers['idempotency-key'] || '').trim().slice(0, 128);
     if (idempotencyKey) {
-      const cached = getCachedIdempotency(`wholesale:${idempotencyKey}`);
+      const cached = idempotencyStore.get(`wholesale:${idempotencyKey}`);
       if (cached) {
         res.status(200).json(cached);
         return;
       }
     }
 
-    const company = String(req.body?.company || '').trim();
-    const email = String(req.body?.email || '').trim();
-    const country = String(req.body?.country || '').trim();
-    const rawProductIds = Array.isArray(req.body?.productIds) ? req.body.productIds : [];
+    const parsed = wholesaleInquirySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: 'Please complete company, valid email, country, products, and estimated volume.',
+      });
+      return;
+    }
+
+    const { company, email, country, productIds, oil, volume, notes } = parsed.data;
     const validatedProductIds: string[] = [];
-    for (const rawId of rawProductIds) {
-      const id = String(rawId || '').trim();
+    for (const id of productIds) {
       const target = CATALOG_BY_ID[id];
       if (!target || target.wholesaleAvailable !== true) {
         res.status(400).json({ error: `Product "${id}" is not available for wholesale inquiry.` });
@@ -504,25 +938,15 @@ export function createApp() {
       if (!validatedProductIds.includes(id)) validatedProductIds.push(id);
     }
 
-    const oil = String(req.body?.oil || '').trim();
-    const volume = String(req.body?.volume || '').trim();
-    const notes = String(req.body?.notes || '').trim().slice(0, 1500);
-
-    if (
-      company.length < 2 ||
-      !isValidEmail(email) ||
-      country.length < 2 ||
-      (!oil && validatedProductIds.length === 0) ||
-      !volume
-    ) {
-      res.status(400).json({ error: 'Please complete company, valid email, country, products, and estimated volume.' });
+    if (!oil && validatedProductIds.length === 0) {
+      res.status(400).json({ error: 'Please select at least one product or describe items of interest.' });
       return;
     }
 
     const webhookUrl = process.env.WHOLESALE_INQUIRY_WEBHOOK_URL?.trim();
     if (!webhookUrl || !webhookUrl.startsWith('https://')) {
       res.status(503).json({
-        error: 'Wholesale inquiries are not yet connected to a live inbox or CRM (WHOLESALE_INQUIRY_WEBHOOK_URL not configured). Nothing was sent.',
+        error: 'Wholesale inquiries are not yet connected to a live inbox or CRM. Nothing was sent.',
         code: 'WHOLESALE_BACKEND_UNCONFIGURED',
       });
       return;
@@ -545,6 +969,7 @@ export function createApp() {
     try {
       const upstream = await postJsonWithTimeout(webhookUrl, payload, 10_000);
       if (!upstream.ok) {
+        logger.warn({ reference, upstreamStatus: upstream.status }, 'wholesale webhook rejected');
         res.status(502).json({
           error: 'Could not deliver wholesale inquiry to the configured receiver.',
           code: 'UPSTREAM_REJECTED',
@@ -554,10 +979,11 @@ export function createApp() {
 
       const body = { accepted: true, reference, dateIso: payload.createdAt };
       if (idempotencyKey) {
-        setCachedIdempotency(`wholesale:${idempotencyKey}`, body);
+        idempotencyStore.set(`wholesale:${idempotencyKey}`, body);
       }
       res.status(200).json(body);
-    } catch {
+    } catch (err) {
+      logger.error({ reference, err }, 'wholesale webhook timeout');
       res.status(502).json({
         error: 'Network timeout while sending wholesale inquiry. Please retry.',
         code: 'UPSTREAM_TIMEOUT',
@@ -565,25 +991,63 @@ export function createApp() {
     }
   });
 
+  app.post('/api/newsletter-waitlist', async (req: Request, res: Response) => {
+    if (!enforceRateLimit(req, res, 'newsletter', 10, 60_000)) return;
+    const parsed = newsletterSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please provide a valid email address.' });
+      return;
+    }
+    const webhookUrl = process.env.NEWSLETTER_WEBHOOK_URL?.trim();
+    if (!webhookUrl || !webhookUrl.startsWith('https://')) {
+      res.status(503).json({
+        error: 'Email updates are not connected yet. Please check back soon.',
+        code: 'NEWSLETTER_BACKEND_UNCONFIGURED',
+      });
+      return;
+    }
+    try {
+      const upstream = await postJsonWithTimeout(
+        webhookUrl,
+        {
+          type: 'newsletter_waitlist',
+          email: parsed.data.email,
+          lang: parseLanguage(parsed.data.lang),
+          source: parsed.data.source || 'post_order',
+          createdAt: new Date().toISOString(),
+        },
+        8_000
+      );
+      if (!upstream.ok) {
+        res.status(502).json({ error: 'Could not save your email right now. Please try again.' });
+        return;
+      }
+      res.status(200).json({ subscribed: true });
+    } catch (err) {
+      logger.error({ err }, 'newsletter webhook error');
+      res.status(502).json({ error: 'Network error while saving your email. Please retry.' });
+    }
+  });
+
   // ---------- Rate-Limited Server-Side Gemini AI Endpoints ----------
 
   app.post('/api/advisor', async (req: Request, res: Response) => {
-    if (!checkRateLimit('advisor', getClientKey(req), 12, 60_000)) {
-      res.status(429).json({ error: 'Too many requests. Please wait a minute before asking again.' });
+    if (!enforceRateLimit(req, res, 'advisor', 12, 60_000)) return;
+    const parsed = advisorSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please enter a short question (max 800 characters).' });
       return;
     }
-    const question = String(req.body?.question || '').trim().slice(0, 800);
-    const lang = parseLanguage(req.body?.lang);
-    if (!question) {
-      res.status(400).json({ error: 'Question is required.' });
-      return;
-    }
+    const question = parsed.data.question;
+    const lang = parseLanguage(parsed.data.lang);
     if (!process.env.GEMINI_API_KEY) {
       res.status(503).json({ error: 'Advisor AI service is not configured on this server.' });
       return;
     }
 
     try {
+      const { ai } = getGeminiClients();
+      const models = getModelConfig();
       const catalogContext = CATALOG.filter((p) => p.variants.some((v) => v.inStock))
         .map((p) => {
           const firstVar = p.variants.find((v) => v.inStock) || p.variants[0];
@@ -599,8 +1063,8 @@ export function createApp() {
 
       const interaction = await ai.interactions.create(
         {
-          model: 'gemini-helium',
-          system_instruction: `You are a cautious botanical catalog assistant for AtlasBotany (pre-launch preview). Answer concisely (under 160 words) strictly in language "${lang}". Recommend ONLY products listed below that are in stock, using their exact names so shoppers can click through. Do NOT invent organic certifications, PDO verification, lab percentages, reviews, or medical claims (never say cures, treats, heals, anti-aging, detox). Always remind shoppers to patch test before first use; clarify oil formulation type and dilution safety for essential oils; note that rhassoul clay is Middle Atlas (not High Atlas) and dried rosebuds/rhassoul are not for consumption.\n\nCATALOG:\n${catalogContext}`,
+          model: models.advisor,
+          system_instruction: `You are a cautious botanical catalog assistant for AtlasBotany. Answer concisely (under 160 words) strictly in language "${lang}". Recommend ONLY products listed below that are in stock, using their exact names so shoppers can click through. Do NOT invent organic certifications, PDO verification, lab percentages, reviews, or medical claims (never say cures, treats, heals, anti-aging, detox). Always remind shoppers to patch test before first use; clarify oil formulation type and dilution safety for essential oils; note that rhassoul clay is Middle Atlas (not High Atlas) and dried rosebuds/rhassoul are not for consumption.\n\nCATALOG:\n${catalogContext}`,
           input: question,
           generation_config: { thinking_level: 'low' },
           store: false,
@@ -609,20 +1073,14 @@ export function createApp() {
       );
 
       const answer = interaction.output_text?.trim();
-      if (!answer) {
-        throw new Error('Empty response from advisor model.');
-      }
+      if (!answer) throw new Error('Empty response from advisor model.');
       res.json({ answer });
     } catch (err) {
+      logger.error({ err }, 'advisor error');
       const { status, message } = getUpstreamErrorMessage(err);
       res.status(status).json({ error: message });
     }
   });
-
-  // In-memory LRU/TTL cache for synthesized voice narrations (avoids repeating quota calls)
-  const voiceCache = new Map<string, { ts: number; wav: Buffer }>();
-  const VOICE_CACHE_TTL_MS = 6 * 60 * 60_000;
-  const VOICE_CACHE_MAX = 60;
 
   function buildMoroccanVoiceStyle(bcp47: string): { normalizedLang: string; style: string } {
     const code = bcp47.toLowerCase();
@@ -668,7 +1126,20 @@ export function createApp() {
     };
   }
 
+  // Gate optional AI media generation routes behind SHOW_OWNER_NOTES=true
+  const requireOwnerMediaAccess = (_req: Request, res: Response, next: NextFunction): void => {
+    if (!isShowOwnerNotes()) {
+      res.status(403).json({
+        error: 'Audio narration and AI media tools are disabled in this storefront preview.',
+        code: 'MEDIA_DISABLED',
+      });
+      return;
+    }
+    next();
+  };
+
   async function synthesizeVoiceWav(text: string, bcp47: string, style: string, model: string): Promise<Buffer> {
+    const { audioAi } = getGeminiClients();
     const interaction = await audioAi.interactions.create(
       {
         model,
@@ -676,12 +1147,7 @@ export function createApp() {
           {
             type: 'text',
             text,
-            annotations: [
-              {
-                type: 'speech_metadata',
-                style,
-              },
-            ],
+            annotations: [{ type: 'speech_metadata', style }],
           },
         ],
         response_format: { type: 'audio' },
@@ -699,15 +1165,11 @@ export function createApp() {
     return Buffer.from(audio.data, 'base64');
   }
 
-  app.post('/api/media/voice', async (req: Request, res: Response) => {
-    if (!checkRateLimit('media-voice', getClientKey(req), 10, 60_000)) {
-      res.status(429).json({ error: 'Rate limit exceeded. Please wait before retrying.' });
-      return;
-    }
-    const rawText = String(req.body?.text || '').trim();
-    const language = String(req.body?.language || 'en-US').trim();
-    if (!rawText) {
-      res.status(400).json({ error: 'Text is required for voice narration.' });
+  app.post('/api/media/voice', requireOwnerMediaAccess, async (req: Request, res: Response) => {
+    if (!enforceRateLimit(req, res, 'media-voice', 10, 60_000)) return;
+    const parsed = voiceSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Text is required for voice narration (max 1200 chars).' });
       return;
     }
     if (!process.env.GEMINI_API_KEY) {
@@ -715,58 +1177,50 @@ export function createApp() {
       return;
     }
 
-    const clippedText = rawText.slice(0, 1200);
-    const { normalizedLang, style } = buildMoroccanVoiceStyle(language);
-    const cacheKey = `${normalizedLang}::${clippedText}`;
+    const { normalizedLang, style } = buildMoroccanVoiceStyle(parsed.data.language);
+    const cacheKey = `${normalizedLang}::${parsed.data.text}`;
 
     const cached = voiceCache.get(cacheKey);
-    if (cached && Date.now() - cached.ts < VOICE_CACHE_TTL_MS) {
-      res.setHeader('Content-Type', 'audio/wav');
+    if (cached) {
+      res.setHeader('Content-Type', cached.contentType);
       res.setHeader('X-Voice-Cache', 'HIT');
       res.setHeader('Cache-Control', 'public, max-age=3600');
-      res.send(cached.wav);
+      res.send(cached.data);
       return;
     }
 
+    const models = getModelConfig();
     try {
       let wavBuffer: Buffer;
-      let usedModel = 'gemini-3.8-flash-tts';
+      let usedModel = models.voice;
       try {
-        wavBuffer = await synthesizeVoiceWav(clippedText, normalizedLang, style, 'gemini-3.8-flash-tts');
+        wavBuffer = await synthesizeVoiceWav(parsed.data.text, normalizedLang, style, models.voice);
       } catch (primaryErr) {
         const msg = primaryErr instanceof Error ? primaryErr.message : String(primaryErr);
         if (msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED') || msg.includes('403')) {
           throw primaryErr;
         }
-        // Gracefully fall back to lite TTS (same Aoede voice & Moroccan style) on 429/transient errors
-        usedModel = 'gemini-3.8-flash-lite-tts';
-        wavBuffer = await synthesizeVoiceWav(clippedText, normalizedLang, style, 'gemini-3.8-flash-lite-tts');
+        usedModel = models.voiceFallback;
+        wavBuffer = await synthesizeVoiceWav(parsed.data.text, normalizedLang, style, models.voiceFallback);
       }
 
-      if (voiceCache.size >= VOICE_CACHE_MAX) {
-        const oldestKey = voiceCache.keys().next().value;
-        if (oldestKey) voiceCache.delete(oldestKey);
-      }
-      voiceCache.set(cacheKey, { ts: Date.now(), wav: wavBuffer });
-
+      voiceCache.set(cacheKey, { data: wavBuffer, contentType: 'audio/wav' });
       res.setHeader('Content-Type', 'audio/wav');
       res.setHeader('X-Voice-Cache', 'MISS');
       res.setHeader('X-Voice-Model', usedModel);
       res.setHeader('Cache-Control', 'public, max-age=3600');
       res.send(wavBuffer);
     } catch (err) {
+      logger.error({ err }, 'voice synthesis error');
       const { status, message } = getUpstreamErrorMessage(err);
       res.status(status).json({ error: message });
     }
   });
 
-  app.post('/api/media/music', async (req: Request, res: Response) => {
-    if (!checkRateLimit('media-music', getClientKey(req), 4, 60_000)) {
-      res.status(429).json({ error: 'Rate limit exceeded. Please wait before retrying.' });
-      return;
-    }
-    const prompt = String(req.body?.prompt || '').trim();
-    if (!prompt) {
+  app.post('/api/media/music', requireOwnerMediaAccess, async (req: Request, res: Response) => {
+    if (!enforceRateLimit(req, res, 'media-music', 4, 60_000)) return;
+    const parsed = mediaPromptSchema.safeParse(req.body);
+    if (!parsed.success) {
       res.status(400).json({ error: 'Prompt is required for music generation.' });
       return;
     }
@@ -776,10 +1230,12 @@ export function createApp() {
     }
 
     try {
+      const { mediaBetaAi } = getGeminiClients();
+      const models = getModelConfig();
       const interaction = await mediaBetaAi.interactions.create(
         {
-          model: 'lyria-4',
-          input: prompt.slice(0, 500),
+          model: models.music,
+          input: parsed.data.prompt.slice(0, 500),
           store: false,
         },
         { timeout: 120_000 }
@@ -789,22 +1245,19 @@ export function createApp() {
         throw new Error(`No audio returned (status: ${interaction.status ?? 'unknown'}).`);
       }
       const mimeType = generatedAudio.mime_type || 'audio/mpeg';
-      const audioBuffer = Buffer.from(generatedAudio.data, 'base64');
       res.setHeader('Content-Type', mimeType);
-      res.send(audioBuffer);
+      res.send(Buffer.from(generatedAudio.data, 'base64'));
     } catch (err) {
+      logger.error({ err }, 'music generation error');
       const { status, message } = getUpstreamErrorMessage(err);
       res.status(status).json({ error: message });
     }
   });
 
-  app.post('/api/media/video', async (req: Request, res: Response) => {
-    if (!checkRateLimit('media-video', getClientKey(req), 2, 60_000)) {
-      res.status(429).json({ error: 'Rate limit exceeded. Please wait before retrying.' });
-      return;
-    }
-    const prompt = String(req.body?.prompt || '').trim();
-    if (!prompt) {
+  app.post('/api/media/video', requireOwnerMediaAccess, async (req: Request, res: Response) => {
+    if (!enforceRateLimit(req, res, 'media-video', 2, 60_000)) return;
+    const parsed = mediaPromptSchema.safeParse(req.body);
+    if (!parsed.success) {
       res.status(400).json({ error: 'Prompt is required for video generation.' });
       return;
     }
@@ -814,10 +1267,12 @@ export function createApp() {
     }
 
     try {
+      const { mediaBetaAi } = getGeminiClients();
+      const models = getModelConfig();
       const interaction = await mediaBetaAi.interactions.create(
         {
-          model: 'gemini-omni-1.2-flash',
-          input: prompt.slice(0, 600),
+          model: models.video,
+          input: parsed.data.prompt.slice(0, 600),
           background: false,
           store: false,
           stream: false,
@@ -837,10 +1292,7 @@ export function createApp() {
         videoBuffer = Buffer.from(videoPart.data, 'base64');
       } else if (videoPart?.uri) {
         const parsedUri = new URL(videoPart.uri);
-        if (
-          parsedUri.protocol !== 'https:' ||
-          parsedUri.hostname !== 'generativelanguage.googleapis.com'
-        ) {
+        if (parsedUri.protocol !== 'https:' || parsedUri.hostname !== 'generativelanguage.googleapis.com') {
           throw new Error(`Unexpected video output host: ${parsedUri.origin}`);
         }
         const controller = new AbortController();
@@ -850,9 +1302,7 @@ export function createApp() {
             headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY ?? '' },
             signal: controller.signal,
           });
-          if (!upstream.ok) {
-            throw new Error(`Video download failed: HTTP ${upstream.status}`);
-          }
+          if (!upstream.ok) throw new Error(`Video download failed: HTTP ${upstream.status}`);
           videoBuffer = Buffer.from(await upstream.arrayBuffer());
         } finally {
           clearTimeout(timer);
@@ -864,6 +1314,7 @@ export function createApp() {
       res.setHeader('Content-Type', videoPart?.mime_type || 'video/mp4');
       res.send(videoBuffer);
     } catch (err) {
+      logger.error({ err }, 'video generation error');
       const { status, message } = getUpstreamErrorMessage(err);
       res.status(status).json({ error: message });
     }
@@ -874,7 +1325,108 @@ export function createApp() {
     res.status(404).json({ error: `API route not found: ${req.method} ${req.path}` });
   });
 
+  // Legacy query-param 301 redirect (?lang=X&oil=Y → /{lang}/product/{slug})
+  app.get(['/', '/index.html'], (req: Request, res: Response, next: NextFunction) => {
+    const rawOil = req.query.oil ? String(req.query.oil).trim() : '';
+    if (!rawOil) {
+      next();
+      return;
+    }
+    const lang = parseLanguage(req.query.lang);
+    const product = CATALOG.find((p) => p.slug === rawOil || p.id === rawOil);
+    if (!product) {
+      res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(renderNotFoundPage(lang));
+      return;
+    }
+    const target = buildProductPath(lang, product.slug);
+    const q = typeof req.query.q === 'string' && req.query.q.trim() ? `?q=${encodeURIComponent(req.query.q.trim())}` : '';
+    res.redirect(301, `${target}${q}`);
+  });
+
+  // Terminal JSON error handler (handles malformed JSON bodies cleanly)
+  app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+    if (isJsonParseError(err)) {
+      res.status(400).json({ error: 'Malformed JSON request body.' });
+      return;
+    }
+    logger.error({ err, path: req.path }, 'unhandled request error');
+    if (req.path.startsWith('/api/')) {
+      res.status(500).json({ error: 'Internal server error.' });
+      return;
+    }
+    res.status(500).set({ 'Content-Type': 'text/plain; charset=utf-8' }).end('Internal server error.');
+  });
+
   return app;
+}
+
+const DISCOVERY_LINK_HEADER =
+  '</llms.txt>; rel="alternate"; type="text/plain", </api/catalog.json>; rel="alternate"; type="application/json", </api/schema.json>; rel="alternate"; type="application/ld+json"';
+
+function registerStorefrontRoutes(
+  app: express.Express,
+  renderHtml: (req: Request, ctx: Partial<RouteSeoContext>) => Promise<string>
+) {
+  const sendHtml = async (req: Request, res: Response, next: NextFunction, ctx: Partial<RouteSeoContext>) => {
+    try {
+      const hydrated = await renderHtml(req, ctx);
+      res.setHeader('Link', DISCOVERY_LINK_HEADER);
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(hydrated);
+    } catch (e) {
+      next(e);
+    }
+  };
+
+  // Root & language homepages
+  app.get(['/', '/index.html'], (req, res, next) => {
+    const lang = parseLanguage(req.query.lang);
+    void sendHtml(req, res, next, { lang });
+  });
+
+  app.get('/:lang(en|fr|de|es|zh|ar)', (req, res, next) => {
+    const lang = parseLanguage(req.params.lang);
+    void sendHtml(req, res, next, { lang });
+  });
+
+  // Crawlable product pages
+  app.get('/:lang(en|fr|de|es|zh|ar)/product/:slug', (req, res, next) => {
+    const lang = parseLanguage(req.params.lang);
+    const slug = String(req.params.slug || '');
+    const product = CATALOG.find((p) => p.slug === slug || p.id === slug);
+    if (!product) {
+      res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(renderNotFoundPage(lang));
+      return;
+    }
+    void sendHtml(req, res, next, { lang, product });
+  });
+
+  // Crawlable collection pages
+  app.get('/:lang(en|fr|de|es|zh|ar)/shop/:collection', (req, res, next) => {
+    const lang = parseLanguage(req.params.lang);
+    const col = String(req.params.collection || '');
+    if (!VALID_COLLECTION_SET.has(col)) {
+      res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(renderNotFoundPage(lang));
+      return;
+    }
+    void sendHtml(req, res, next, { lang, collection: col as CollectionId });
+  });
+
+  // Crawlable use-area pages
+  app.get('/:lang(en|fr|de|es|zh|ar)/need/:useArea', (req, res, next) => {
+    const lang = parseLanguage(req.params.lang);
+    const area = String(req.params.useArea || '');
+    if (!VALID_USE_AREA_SET.has(area)) {
+      res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(renderNotFoundPage(lang));
+      return;
+    }
+    void sendHtml(req, res, next, { lang, useArea: area as UseArea });
+  });
+
+  app.use((req, res) => {
+    const lang = parseLanguage(req.query.lang);
+    res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(renderNotFoundPage(lang));
+  });
 }
 
 async function startServer() {
@@ -886,51 +1438,48 @@ async function startServer() {
       server: { middlewareMode: true },
       appType: 'custom',
     });
+    app.use(
+      '/images',
+      express.static(path.resolve('public/images'), { maxAge: '7d', immutable: false })
+    );
     app.use(express.static(path.resolve('public'), { index: false }));
     app.use(vite.middlewares);
 
-    app.get(['/', '/index.html'], async (req: Request, res: Response, next) => {
+    registerStorefrontRoutes(app, async (req, ctx) => {
       try {
-        const url = req.originalUrl;
         const template = fs.readFileSync(path.resolve('index.html'), 'utf-8');
-        const transformed = await vite.transformIndexHtml(url, template);
-        const hydrated = injectLocalizedHeadAndJsonLd(transformed, req);
-        res.setHeader(
-          'Link',
-          '</llms.txt>; rel="alternate"; type="text/plain", </api/catalog.json>; rel="alternate"; type="application/json", </api/schema.json>; rel="alternate"; type="application/ld+json"'
-        );
-        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(hydrated);
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        return injectLocalizedHeadAndJsonLd(transformed, req, ctx);
       } catch (e) {
         vite.ssrFixStacktrace(e as Error);
-        next(e);
+        throw e;
       }
-    });
-
-    app.use((req: Request, res: Response) => {
-      res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(renderNotFoundPage(req));
     });
   } else {
     const distDir = path.resolve('dist');
+    // Read dist/index.html ONCE at startup instead of every request
+    const cachedTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8');
+
+    app.use(
+      '/assets',
+      express.static(path.join(distDir, 'assets'), {
+        maxAge: '365d',
+        immutable: true,
+      })
+    );
+    app.use(
+      '/images',
+      express.static(path.join(distDir, 'images'), {
+        maxAge: '7d',
+      })
+    );
     app.use(express.static(distDir, { index: false }));
 
-    app.get(['/', '/index.html'], (req: Request, res: Response) => {
-      const htmlPath = path.join(distDir, 'index.html');
-      const template = fs.readFileSync(htmlPath, 'utf-8');
-      const hydrated = injectLocalizedHeadAndJsonLd(template, req);
-      res.setHeader(
-        'Link',
-        '</llms.txt>; rel="alternate"; type="text/plain", </api/catalog.json>; rel="alternate"; type="application/json", </api/schema.json>; rel="alternate"; type="application/ld+json"'
-      );
-      res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(hydrated);
-    });
-
-    app.use((req: Request, res: Response) => {
-      res.status(404).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(renderNotFoundPage(req));
-    });
+    registerStorefrontRoutes(app, async (req, ctx) => injectLocalizedHeadAndJsonLd(cachedTemplate, req, ctx));
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AtlasBotany server listening on http://localhost:${PORT}`);
+    logger.info({ port: PORT, env: isProduction ? 'production' : 'development' }, 'AtlasBotany server listening');
   });
 }
 

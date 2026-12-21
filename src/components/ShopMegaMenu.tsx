@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CATALOG_BY_ID, getActiveCollections, getActiveUseAreas, getStartingPriceEur } from '../data/catalog';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';

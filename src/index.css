@@ -19,6 +19,8 @@
     font-family: var(--font-sans);
     background-color: #FAF9F7;
     color: #181816;
+    scrollbar-width: thin;
+    scrollbar-color: #D4CFC4 #FAF9F7;
   }
 
   h1, h2, h3, .font-display {
@@ -27,6 +29,7 @@
 
   html[dir="rtl"] body {
     font-family: "Noto Naskh Arabic", "Plus Jakarta Sans", sans-serif;
+    line-height: 1.7;
   }
 
   html[dir="rtl"] .font-display,
@@ -35,11 +38,12 @@
   html[dir="rtl"] h3 {
     font-family: "Noto Naskh Arabic", "Cormorant Garamond", serif;
     letter-spacing: 0 !important;
+    line-height: 1.45;
   }
 
   html[lang="zh"] body,
   html[lang="zh"] .font-display {
-    font-family: "Noto Serif SC", "PingFang SC", "Cormorant Garamond", serif;
+    font-family: "Noto Serif SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Cormorant Garamond", serif;
   }
 
   @media (prefers-reduced-motion: reduce) {

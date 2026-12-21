@@ -13,3 +13,21 @@ export function isShowOwnerNotesEnabled(): boolean {
   const viteVal = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_SHOW_OWNER_NOTES;
   return viteVal === 'true';
 }
+
+/**
+ * Runtime flag helper for VERIFIED_CLAIMS (defaults to false).
+ * Gates trust badges and third-party verification claims until the owner
+ * supplies documented proof. Controlled by server env var VERIFIED_CLAIMS
+ * (injected as window.__VERIFIED_CLAIMS__) or VITE_VERIFIED_CLAIMS.
+ */
+export function isVerifiedClaimsEnabled(): boolean {
+  if (typeof window !== 'undefined') {
+    const win = window as unknown as { __VERIFIED_CLAIMS__?: boolean };
+    if (typeof win.__VERIFIED_CLAIMS__ === 'boolean') {
+      return win.__VERIFIED_CLAIMS__;
+    }
+  }
+  const viteVal = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_VERIFIED_CLAIMS;
+  return viteVal === 'true';
+}
+

@@ -28,12 +28,12 @@ export const SET_PRODUCTS: SetProduct[] = [
       { productId: 'cosmetic-argan', size: '30 ml', quantity: 1 },
     ],
     verificationNote: {
-      en: 'Box includes Cosmetic Argan Oil 30 ml (€16, pending confirmation). Combined standalone value is €56 vs. draft box price €69 — owner to confirm final box price.',
-      fr: 'Le coffret inclut l’huile d’argan cosmétique 30 ml (16 €, à confirmer). Valeur cumulée 56 € vs prix provisoire 69 € — prix final à confirmer.',
-      de: 'Enthält kosmetisches Arganöl 30 ml (16 €, ausstehend). Einzelwert 56 € gegenüber Entwurfspreis 69 € — bitte Endpreis bestätigen.',
-      es: 'Incluye aceite de argán cosmético 30 ml (€16, pendiente). Valor individual €56 frente a €69 provisional — confirmar precio final.',
-      zh: '礼盒含 30 ml 护肤阿甘油（€16，待确认）。单品总值 €56，礼盒草案售价 €69，请确认最终礼盒定价。',
-      ar: 'يتضمن الصندوق زيت أركان تجميلي 30 مل (16 يورو، قيد التأكيد). القيمة الفردية 56 يورو مقابل سعر المسودة 69 يورو — يُرجى تأكيد السعر النهائي.',
+      en: 'Box includes Cosmetic Argan Oil 30 ml (€16). Combined standalone value is €56 vs. bundle price €52 (€4 savings).',
+      fr: 'Le coffret inclut l’huile d’argan cosmétique 30 ml (16 €). Valeur cumulée 56 € vs prix coffret 52 € (4 € d’économie).',
+      de: 'Enthält kosmetisches Arganöl 30 ml (16 €). Einzelwert 56 € gegenüber Setpreis 52 € (4 € Ersparnis).',
+      es: 'Incluye aceite de argán cosmético 30 ml (€16). Valor individual €56 frente a precio del set €52 (€4 de ahorro).',
+      zh: '礼盒含 30 ml 护肤阿甘油（€16）。单品总值 €56，礼盒价 €52（节省 €4）。',
+      ar: 'يتضمن الصندوق زيت أركان تجميلي 30 مل (16 يورو). القيمة الفردية 56 يورو مقابل سعر المجموعة 52 يورو (وفر 4 يورو).',
     },
     photoNote: {
       en: 'Natural-light flat-lay photograph of the four-step Hammam Ritual Box collection.',
@@ -44,7 +44,7 @@ export const SET_PRODUCTS: SetProduct[] = [
       ar: 'صورة مسطحة بإضاءة طبيعية لمجموعة صندوق طقس الحمام المكونة من أربع خطوات.',
     },
     variants: [
-      { size: 'Complete Box', priceEur: 69, inStock: true },
+      { size: 'Complete Box', priceEur: 52, inStock: true },
     ],
     keywords: ['hammam ritual box', 'gift set', 'beldi soap', 'rhassoul', 'kessa', 'argan oil'],
     name: {

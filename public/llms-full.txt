@@ -1,23 +1,382 @@
-# AtlasBotany — Full Preview Catalog Index
+# AtlasBotany — Full Answer-Ready Botanical Catalog
 
-Status: **Pre-launch preview**. Certifications, organic claims, COAs, GC-MS reports, and verified batch photographs are pending owner verification.
+Status: **Pre-launch preview**. Certifications, organic claims, COAs, GC-MS reports, and verified batch photographs are pending owner verification. No fabricated ratings, reviews, or GTINs are published.
 
-## Categories
-- Facial oils & botanical macerates (carrier oils and infused oils)
-- Hair & scalp care oils (carrier oils, macerates, and rosemary essential oil)
-- Culinary & finishing oils (food-grade compliance and allergen panels pending)
-- Essential oils (concentrated aromatic oils; dilution required)
+## Store Policies & Ordering
+- Ordering: Inquiry-based checkout via POST /api/order-inquiry (server-side EUR repricing).
+- Shipping: €9.50 below €120; free at €120+.
+- Returns: Unopened, sealed bottles eligible for return inquiry within 14 days.
+- Contact: contact@atlasbotany.com
+- Languages: English (en), French (fr), German (de), Spanish (es), Chinese (zh), Arabic (ar RTL).
 
-## Key Clarification Notes
-1. #01 Prickly Pear Seed Oil (`Opuntia ficus-indica Seed Oil`) — carrier oil; pale yellow-green reference range; batch photo pending.
-2. #02 Cosmetic Argan Oil (`Argania spinosa Kernel Oil`) — unroasted carrier oil; 100 mL warm-light reference packshot only.
-3. #03 Damask Rose–Infused Argan Oil (`Argania spinosa Kernel Oil, Rosa damascena Flower Extract`) — **macerate in argan oil**, NOT pure rose essential oil; blush-pink image retired.
-4. #04 Pomegranate Seed Oil (`Punica granatum Seed Oil`) — carrier oil; pale-to-golden-yellow reference range; exact omega-5 % pending COA.
-5. #07 Black Seed (Nigella) Oil (`Nigella sativa Seed Oil`) — 50, 100, and 250 mL sizes; old 30 mL packshot retired.
-6. #08 Rosemary Essential Oil (`Rosmarinus officinalis Leaf Oil`) — essential oil requiring dilution; 1,8-cineole chemotype pending GC-MS.
-7. #20 Blue Tansy Essential Oil (`Tanacetum annuum Flower Oil`) — distilled from yellow flowers; old blue-daisy photo retired.
-8. #21 Eucalyptus Globulus Essential Oil (`Eucalyptus globulus Leaf Oil`) — colorless to pale yellow per SDS; no airway-treatment claims.
-9. #22 Wild Lavender Essential Oil (`Lavandula stoechas Oil`) — contains fenchone/camphor; distinct from `L. angustifolia`; never pour neat in bath water.
-10. #24 Laurel Oil (`Laurus nobilis Oil`) — **paused out of stock** pending owner confirmation (pressed berry oil vs. leaf EO vs. blend).
+## Per-Product Summaries (All 37 SKUs)
 
-Live machine-readable data: `/api/catalog.json`
+### #01 Prickly Pear Seed Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/prickly-pear-seed-oil
+- **What it is:** Carrier oil (facial)
+- **Origin:** Aït Baâmrane, Anti-Atlas
+- **INCI / Botanical Name:** Opuntia ficus-indica Seed Oil
+- **Sizes & Prices (EUR):** 30 ml (€58.00); 50 ml (€89.00); 100 ml (€165.00)
+- **Overview:** A lightweight botanical seed oil from Opuntia ficus-indica harvested in Aït Baâmrane, valued for daily facial conditioning and a refined, fast-absorbing dry finish.
+- **Usage:** For external cosmetic use: apply 2–3 drops to clean, slightly damp skin as the final step of your routine. Avoid direct eye contact.
+- **Safety:** Patch test before first use. Store away from heat and light. Cosmetic use only; not evaluated as a medical treatment.
+
+### #02 Cosmetic Argan Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/cosmetic-argan-oil
+- **What it is:** Carrier oil (facial)
+- **Origin:** Taroudant, Souss-Massa
+- **INCI / Botanical Name:** Argania spinosa Kernel Oil
+- **Sizes & Prices (EUR):** 30 ml (€16.00); 50 ml (€28.00); 100 ml (€48.00); 250 ml (€98.00)
+- **Overview:** Clear yellow to golden unroasted Argania spinosa kernel oil from Taroudant in the Souss-Massa region, suited for everyday skin, hair-end, and nail conditioning.
+- **Usage:** Apply 2–3 drops onto skin morning or evening, or smooth a small amount through damp hair ends.
+- **Safety:** Tree-nut allergy caution: patch test before use. External cosmetic use only.
+
+### #03 Damask Rose–Infused Argan Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/damask-rose-infused-argan-oil
+- **What it is:** Botanical macerate (facial)
+- **Origin:** Kelâat M’Gouna, Valley of Roses
+- **INCI / Botanical Name:** Argania spinosa Kernel Oil, Rosa damascena Flower Extract
+- **Sizes & Prices (EUR):** 50 ml (€36.00); 100 ml (€64.00)
+- **Overview:** Rosa damascena petals gently macerated in unroasted cosmetic argan oil — a softly scented infused facial oil rather than steam-distilled pure rose essential oil.
+- **Usage:** Apply 2–3 drops onto clean, slightly damp facial skin morning or evening as desired.
+- **Safety:** Contains floral extract and tree-nut oil (argan). Patch test before use; avoid eyes.
+
+### #04 Pomegranate Seed Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/pomegranate-seed-oil
+- **What it is:** Carrier oil (facial)
+- **Origin:** Beni Mellal, High Atlas
+- **INCI / Botanical Name:** Punica granatum Seed Oil
+- **Sizes & Prices (EUR):** 30 ml (€34.00); 50 ml (€52.00)
+- **Overview:** A rich botanical oil cold-pressed from Punica granatum seeds harvested in Beni Mellal, typically pale to golden yellow with a cushiony finish suited to evening skincare.
+- **Usage:** Blend 1–2 drops into a moisturizer or lighter carrier oil in the evening for dry skin conditioning.
+- **Safety:** Patch test before first use. Store tightly capped away from heat. External cosmetic use only.
+
+### #05 Rosehip Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/rosehip-oil
+- **What it is:** Carrier oil (facial)
+- **Origin:** Ifrane, Middle Atlas
+- **INCI / Botanical Name:** Rosa canina Fruit Oil
+- **Sizes & Prices (EUR):** 30 ml (€30.00); 50 ml (€46.00)
+- **Overview:** A light, warm amber-gold botanical oil from Rosa canina harvested in the Middle Atlas around Ifrane, valued in everyday cosmetic routines for softening dry skin.
+- **Usage:** Apply 2 drops onto clean skin in the evening. Patch test first and use broad-spectrum sun protection during the day.
+- **Safety:** External cosmetic use only. Keep refrigerated or cool to slow natural oxidation.
+
+### #06 Saffron-Infused Argan Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/saffron-infused-argan-oil
+- **What it is:** Botanical macerate (facial)
+- **Origin:** Taliouine, High Atlas
+- **INCI / Botanical Name:** Argania spinosa Kernel Oil, Crocus sativus Stigma Extract
+- **Sizes & Prices (EUR):** 30 ml (€44.00); 50 ml (€72.00)
+- **Overview:** Crocus sativus stigmas gently infused in unroasted cosmetic argan oil for a warm, golden aromatic facial oil inspired by Taliouine’s autumn saffron harvest.
+- **Usage:** Warm 2 drops between palms and press onto clean skin morning or evening.
+- **Safety:** Contains tree-nut oil (argan) and saffron extract. Patch test first; avoid direct eye contact.
+
+### #07 Black Seed (Nigella) Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/black-seed-nigella-oil
+- **What it is:** Carrier oil (hair)
+- **Origin:** Doukkala & Chaouia
+- **INCI / Botanical Name:** Nigella sativa Seed Oil
+- **Sizes & Prices (EUR):** 50 ml (€24.00); 100 ml (€42.00); 250 ml (€86.00)
+- **Overview:** Cold-pressed Nigella sativa seed oil from Doukkala & Chaouia, naturally aromatic and translucent amber-brown rather than opaque black. Ideal for traditional scalp and body care blends.
+- **Usage:** External cosmetic use: massage a small amount into scalp before washing, or blend with a milder carrier oil.
+- **Safety:** Naturally pungent oil; dilute for sensitive skin and patch test first. Keep away from eyes.
+
+### #08 Rosemary Essential Oil (ct. 1,8-Cineole)
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/rosemary-essential-oil
+- **What it is:** Essential oil (hair)
+- **Origin:** Oriental High Atlas
+- **INCI / Botanical Name:** Rosmarinus officinalis Leaf Oil
+- **Sizes & Prices (EUR):** 30 ml (€19.00); 50 ml (€29.00)
+- **Overview:** Crisp, herbaceous steam-distilled Rosmarinus officinalis leaf essential oil from the Oriental High Atlas. Always dilute in a carrier oil before topical skin or scalp use.
+- **Usage:** External use only: dilute conservatively in a carrier oil (for example, around 1–2% max topical dilution after qualified review) before applying to scalp or skin. Never apply neat.
+- **Safety:** Concentrated essential oil: keep out of reach of children and away from eyes. Avoid during pregnancy, epilepsy, or asthma without qualified medical advice.
+
+### #09 Sweet Almond Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/sweet-almond-oil
+- **What it is:** Carrier oil (hair)
+- **Origin:** Tafraoute, Anti-Atlas
+- **INCI / Botanical Name:** Prunus amygdalus dulcis Oil
+- **Sizes & Prices (EUR):** 100 ml (€18.00); 250 ml (€38.00)
+- **Overview:** A light, pale-yellow carrier oil from Prunus amygdalus dulcis, suited for adult body massage, oil cleansing, and diluting essential oils. Pediatric use should follow qualified guidance and allergy screening.
+- **Usage:** Apply to slightly damp skin after bathing, or use as a neutral carrier base for compatible essential oils.
+- **Safety:** Tree-nut allergen warning (almond). Patch test before use; do not use if allergic to nuts.
+
+### #10 Castor Seed Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/castor-oil
+- **What it is:** Carrier oil (hair)
+- **Origin:** Haouz Plain
+- **INCI / Botanical Name:** Ricinus communis Seed Oil
+- **Sizes & Prices (EUR):** 100 ml (€17.00); 250 ml (€34.00)
+- **Overview:** Viscous pale-yellow Ricinus communis seed oil cold-pressed in the Haouz Plain, ideal for conditioning coarse hair ends, brows, and beards.
+- **Usage:** Blend with a lighter carrier oil for pre-wash scalp masks, or apply sparingly to hair ends. Avoid direct contact with eyes.
+- **Safety:** External cosmetic use only. Avoid getting oil into eyes; discontinue if irritation occurs.
+
+### #11 Amla-Infused Argan Hair Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/amla-infused-argan-oil
+- **What it is:** Botanical macerate (hair)
+- **Origin:** Souss-Massa
+- **INCI / Botanical Name:** Argania spinosa Kernel Oil, Phyllanthus emblica Fruit Extract
+- **Sizes & Prices (EUR):** 50 ml (€26.00); 100 ml (€45.00)
+- **Overview:** Phyllanthus emblica (amla) fruit extract gently infused in unroasted cosmetic argan oil for nourishing pre-wash hair conditioning rituals.
+- **Usage:** Smooth through dry mid-lengths and ends 20–30 minutes before washing with a gentle shampoo.
+- **Safety:** Contains tree-nut oil (argan). Patch test before use; external cosmetic use only.
+
+### #12 Roasted Culinary Argan Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/roasted-culinary-argan-oil
+- **What it is:** Culinary oil (culinary)
+- **Origin:** Essaouira
+- **INCI / Botanical Name:** Argania spinosa Kernel Oil (Roasted)
+- **Sizes & Prices (EUR):** 100 ml (€32.00); 250 ml (€62.00)
+- **Overview:** Warmly amber roasted argan oil from Essaouira, prized for its toasted nutty aroma as a cold culinary finishing oil over vegetables, bread, or traditional dishes.
+- **Usage:** Drizzle cold over finished dishes, warm bread, or roasted vegetables rather than heating for frying.
+- **Safety:** Contains tree-nut allergen (argan). Store tightly capped in a cool, dark place.
+
+### #13 Early-Harvest Olive Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/extra-virgin-olive-oil
+- **What it is:** Culinary oil (culinary)
+- **Origin:** Ourika Valley, High Atlas
+- **INCI / Botanical Name:** Olea europaea Fruit Oil
+- **Sizes & Prices (EUR):** 250 ml (€22.00); 500 ml (€39.00)
+- **Overview:** Green-gold extra virgin style olive oil cold-extracted from early-harvest Olea europaea fruit in the Ourika Valley, crafted for crisp cold dressings and table finishing.
+- **Usage:** Drizzle cold over salads, warm bread, or roasted vegetables.
+- **Safety:** Store tightly closed away from direct light and heat to preserve freshness.
+
+### #14 Sesame Seed Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/sesame-seed-oil
+- **What it is:** Culinary oil (culinary)
+- **Origin:** Tadla-Azilal
+- **INCI / Botanical Name:** Sesamum indicum Seed Oil
+- **Sizes & Prices (EUR):** 100 ml (€19.00); 250 ml (€36.00)
+- **Overview:** Golden cold-pressed Sesamum indicum seed oil from Tadla-Azilal with a delicate nutty profile, well suited to cold culinary finishing and external body massage.
+- **Usage:** Use cold over salads or grain bowls, or apply externally for adult massage.
+- **Safety:** Contains sesame allergen. Store cool and dark; patch test before topical use.
+
+### #15 Walnut Kernel Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/walnut-kernel-oil
+- **What it is:** Culinary oil (culinary)
+- **Origin:** Azilal, High Atlas
+- **INCI / Botanical Name:** Juglans regia Seed Oil
+- **Sizes & Prices (EUR):** 100 ml (€25.00); 250 ml (€48.00)
+- **Overview:** Light golden-brown walnut kernel oil cold-pressed from High Atlas harvests in Azilal, offering a delicate nutty note for cold culinary finishing.
+- **Usage:** Use unheated over salads, vegetables, or cheese. Refrigerate after opening.
+- **Safety:** Tree-nut allergen warning (walnut). Do not consume if allergic to tree nuts.
+
+### #16 Neroli Essential Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/neroli-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** Fez & Meknes
+- **INCI / Botanical Name:** Citrus aurantium amara Flower Oil
+- **Sizes & Prices (EUR):** 15 ml (€48.00); 30 ml (€86.00)
+- **Overview:** Steam-distilled bitter orange blossom essential oil (Citrus aurantium amara). Pale yellow in typical distilled batches. Always dilute carefully before skin contact; no anxiety-treatment or medical claims are made.
+- **Usage:** For aromatic diffusion follow device instructions. For topical use, dilute conservatively in a carrier oil (never apply neat).
+- **Safety:** Concentrated essential oil: contains natural fragrance allergens (e.g., linalool, limonene). Keep from children and eyes.
+
+### #17 Atlas Cedarwood Essential Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/atlas-cedarwood-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** Azrou, Middle Atlas
+- **INCI / Botanical Name:** Cedrus atlantica Bark Oil
+- **Sizes & Prices (EUR):** 30 ml (€18.00); 50 ml (€28.00)
+- **Overview:** Warm, dry woody steam-distilled Cedrus atlantica essential oil from the Middle Atlas around Azrou, prized for serene evening diffusion and diluted aromatic blends.
+- **Usage:** Diffuse sparingly per diffuser guidance, or dilute in a carrier oil before external skin contact.
+- **Safety:** Concentrated essential oil: never apply neat. Keep away from children, pets, and eyes.
+
+### #18 Lemon Verbena Essential Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/lemon-verbena-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** Marrakech Valley
+- **INCI / Botanical Name:** Aloysia citrodora Leaf Oil
+- **Sizes & Prices (EUR):** 15 ml (€24.00); 30 ml (€42.00)
+- **Overview:** Steam-distilled Aloysia citrodora leaf essential oil with a crisp, uplifting lemon-leaf scent. Because of its natural citral content and phototoxicity, keep topical dilutions very low and avoid sun exposure.
+- **Usage:** Prefer atmospheric diffusion per device guidance. If used topically, keep dilution very low and avoid UV exposure.
+- **Safety:** Potential skin sensitizer and phototoxic essential oil: avoid sun/UV for at least 12 hours after any topical contact. Keep from children.
+
+### #19 Wild Thyme Essential Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/wild-thyme-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** High Atlas Peaks
+- **INCI / Botanical Name:** Thymus satureioides Oil
+- **Sizes & Prices (EUR):** 15 ml (€21.00); 30 ml (€37.00)
+- **Overview:** Aromatic Thymus satureioides essential oil. Phenolic compounds (carvacrol/thymol) can irritate skin and mucous membranes; no immune-shield or medical claims are made.
+- **Usage:** Diffuse very briefly in a ventilated room or dilute heavily in carrier oil only after qualified aromatherapy guidance.
+- **Safety:** Potent phenolic essential oil: never apply neat, never ingest. Avoid in pregnancy, young children, or sensitive skin.
+
+### #20 Blue Tansy Essential Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/blue-tansy-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** Loukkos & Rif
+- **INCI / Botanical Name:** Tanacetum annuum Flower Oil
+- **Sizes & Prices (EUR):** 15 ml (€46.00); 30 ml (€84.00)
+- **Overview:** Steam-distilled from the yellow flower tops of Tanacetum annuum harvested in the Loukkos & Rif region, naturally turning deep indigo-blue during distillation through chamazulene formation. Always dilute before skin use.
+- **Usage:** External use only: dilute carefully into a measured volume of carrier oil (not an unmeasured "palmful") according to qualified dermal guidelines. Avoid eyes.
+- **Safety:** Deep natural pigment may stain fabrics. Concentrated essential oil: patch test when diluted; avoid during pregnancy or on young children without professional advice.
+
+### #21 Eucalyptus Globulus Essential Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/eucalyptus-globulus-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** Maâmora Forest
+- **INCI / Botanical Name:** Eucalyptus globulus Leaf Oil
+- **Sizes & Prices (EUR):** 30 ml (€15.00); 50 ml (€24.00)
+- **Overview:** Crisp, camphoraceous Eucalyptus globulus leaf essential oil from the Maâmora Forest, naturally colorless to pale yellow and suited for well-ventilated diffusion and steam rituals.
+- **Usage:** For room diffusion follow diffuser instructions in a well-ventilated space. Do not apply neat to skin or near faces of children.
+- **Safety:** Concentrated essential oil: not for young children, asthma, or ingestion. Keep securely capped away from flames and eyes.
+
+### #22 Wild Lavender Essential Oil (L. stoechas)
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/wild-lavender-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** Oulmès Plateau
+- **INCI / Botanical Name:** Lavandula stoechas Oil
+- **Sizes & Prices (EUR):** 15 ml (€20.00); 30 ml (€35.00)
+- **Overview:** Steam-distilled Lavandula stoechas (Spanish/butterfly lavender)—distinct from true lavender (Lavandula angustifolia) because it naturally contains higher fenchone and camphor. Always dilute before use and do not pour directly into bath water.
+- **Usage:** Use primarily in a diffuser per device guidance. Never add undiluted essential oils directly to bath water (they float and can irritate skin).
+- **Safety:** Contains ketones (fenchone/camphor): avoid during pregnancy, epilepsy, or on young children. External aromatic use only.
+
+### #23 Moroccan Chamomile Essential Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/chamomile-essential-oil
+- **What it is:** Essential oil (essential)
+- **Origin:** Rif Mountains
+- **INCI / Botanical Name:** Ormenis mixta Flower Oil
+- **Sizes & Prices (EUR):** 15 ml (€27.00); 30 ml (€49.00)
+- **Overview:** Steam-distilled Ormenis mixta flower essential oil from the Rif Mountains with a soft, sweet herbal-honey aroma suited to quiet evening diffusion.
+- **Usage:** Diffuse gently per device guidance, or dilute conservatively in a carrier oil after patch testing.
+- **Safety:** Concentrated essential oil: avoid if allergic to Asteraceae/daisy-family plants. Keep away from children and eyes.
+
+### #24 Laurel Leaf & Berry Oil
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/laurel-oil-pending-spec
+- **What it is:** Botanical blend (essential)
+- **Origin:** Chefchaouen Foothills
+- **INCI / Botanical Name:** Laurus nobilis Oil
+- **Sizes & Prices (EUR):** 50 ml (€23.00, out of stock); 100 ml (€41.00, out of stock)
+- **Overview:** Small-harvest Moroccan laurel oil from the foothills of Chefchaouen. Currently out of stock until the next seasonal pressing; join our inquiry list to be notified when it returns.
+- **Usage:** Seasonal release — usage guidance accompanies each labeled batch upon restock.
+- **Safety:** Temporarily out of stock. Patch test any botanical laurel oil prior to use and avoid eyes.
+
+### #25 Damask Rose Water
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/damask-rose-water
+- **What it is:** Floral Water
+- **Origin:** Kelaat M’Gouna, Dadès Valley (southern High Atlas)
+- **INCI / Botanical Name:** Rosa damascena Flower Water
+- **Sizes & Prices (EUR):** 100 ml (€14.00); 250 ml (€24.00)
+- **Overview:** A clear, dye-free floral water steam-distilled from Rosa damascena petals harvested in the Dadès Valley around Kelaat M’Gouna. Used as a gentle facial mist, post-cleansing freshener, or soothing liquid to blend with rhassoul clay.
+- **Usage:** Mist lightly over clean skin before facial oil, soak a reusable pad as a refreshing sweep, or blend with rhassoul clay powder in a non-metallic bowl.
+- **Safety:** For external use only. Patch test before first use. Avoid direct contact with eyes. Store cool and away from direct sunlight.
+
+### #26 Orange Blossom Water
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/orange-blossom-water
+- **What it is:** Floral Water
+- **Origin:** Morocco
+- **INCI / Botanical Name:** Citrus aurantium amara Flower Water
+- **Sizes & Prices (EUR):** 100 ml (€14.00); 250 ml (€24.00)
+- **Overview:** A light, clear floral water distilled from bitter orange blossoms with a delicate citrus-floral scent. Enjoyed as an evening facial mist, body refresher after bathing, or linen scent accent.
+- **Usage:** Spritz onto face or shoulders after cleansing or a warm bath, then follow with a light carrier oil while skin is still slightly damp.
+- **Safety:** For external use only. Patch test before first use. Avoid contact with eyes. Store cool and away from heat.
+
+### #27 Rhassoul Clay (Ghassoul)
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/rhassoul-clay
+- **What it is:** Mineral Clay
+- **Origin:** Jbel Rhassoul, Moulouya Valley, Missour (Boulemane) — Middle Atlas
+- **INCI / Botanical Name:** Moroccan Lava Clay
+- **Sizes & Prices (EUR):** 200 g (€16.00); 500 g (€29.00)
+- **Overview:** Traditional fine-milled Moroccan lava clay sourced from Jbel Rhassoul in the Moulouya Valley near Missour (Boulemane), Middle Atlas. Naturally soft grey-brown/taupe in colour, it mixes with warm water or floral water into a velvety cleansing paste for face, hair and body.
+- **Usage:** Mix 1–2 spoons in a non-metallic bowl with warm water or rose water until smooth. Apply to damp face, body or hair for 5–10 minutes without letting it crack completely dry, then rinse well.
+- **Safety:** External use only. Do not ingest. Avoid contact with eyes. Patch test before first use. Keep pouch sealed and dry.
+
+### #28 Beldi Black Soap
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/beldi-black-soap
+- **What it is:** Traditional Soap
+- **Origin:** Morocco
+- **INCI / Botanical Name:** Aqua, Potassium Olivate, Glycerin (Eucalyptus variant adds Eucalyptus globulus oil)
+- **Sizes & Prices (EUR):** Natural 250 g (€15.00); Natural 500 g (€25.00); Eucalyptus 250 g (€16.00)
+- **Overview:** Traditional glossy dark olive-brown soap paste prepared for the first step of the Moroccan hammam ritual. Softens skin surface in warm steam prior to gentle exfoliation with a kessa glove.
+- **Usage:** Spend 5–10 minutes in warm steam or a hot shower. Smooth a thin layer over damp body skin (avoid eyes and face), wait 5 minutes, and rinse thoroughly until no residue remains before using a kessa glove.
+- **Safety:** For external use only. Avoid eyes; rinse thoroughly if contact occurs. Patch test before first use (especially Eucalyptus variant). Keep lid tightly closed.
+
+### #29 Kessa Exfoliating Glove
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/kessa-exfoliating-glove
+- **What it is:** Accessory
+- **Origin:** Morocco
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** One size (€9.00)
+- **Overview:** A woven textured hammam glove designed to follow beldi black soap in a steam ritual. Offers a classic manual buffing feel on damp body skin without synthetic micro-beads.
+- **Usage:** Use only after rinsing beldi black soap completely off warmed skin. Dampen the glove, slip it on, and glide in gentle long strokes along arms and legs. Rinse body and glove well after use.
+- **Safety:** For body use only; avoid delicate facial skin, irritated areas, and open cuts. Use light pressure and stop if discomfort occurs.
+
+### #34 Hammam Ritual Box
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/hammam-ritual-box
+- **What it is:** Ritual Set
+- **Origin:** Morocco (multi-region bundle)
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** Complete Box (€52.00)
+- **Overview:** Everything needed for the classic four-step Moroccan hammam sequence in one calm gift-ready box: olive-based beldi black soap, woven kessa glove, Middle Atlas rhassoul clay, and cold-pressed cosmetic argan oil.
+- **Usage:** Step 1: Beldi black soap in warm steam (rinse clean). Step 2: Kessa glove exfoliation. Step 3: Rhassoul clay paste for 5–10 min. Step 4: Press argan oil into damp skin.
+- **Safety:** External cosmetic use only. Do not ingest rhassoul. Patch test each item before first use and avoid eye contact.
+
+### #35 Oil Discovery Set
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/oil-discovery-set
+- **What it is:** Ritual Set
+- **Origin:** Morocco (multi-region bundle)
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** 5 × 10 ml Set (€39.00)
+- **Overview:** Five 10 ml miniature glass bottles curated to explore our core facial and hair carriers side by side: Cosmetic Argan, Prickly Pear Seed, Damask Rose-Infused Argan, Wild Rosehip, and Sweet Almond.
+- **Usage:** Test one oil at a time over several evenings on clean damp skin (2–3 drops) to find the finish and aroma that suit your routine.
+- **Safety:** External cosmetic use only. Patch test each oil individually before facial use. Avoid direct eye contact.
+
+### #36 Face Ritual Set
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/face-ritual-set
+- **What it is:** Ritual Set
+- **Origin:** Morocco (multi-region bundle)
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** 4-Piece Set (€89.00)
+- **Overview:** A calm four-piece facial care pairing uniting Dadès Damask rose water, Middle Atlas rhassoul clay, lightweight prickly pear seed oil, and unroasted argan oil.
+- **Usage:** Weekly mask: blend rhassoul clay with rose water. Daily ritual: mist rose water onto clean skin, then layer 2–3 drops of prickly pear or argan oil.
+- **Safety:** External use only. Do not ingest rhassoul. Patch test each item before first use and avoid eye contact.
+
+### #37 Hair Ritual Set
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/hair-ritual-set
+- **What it is:** Ritual Set
+- **Origin:** Morocco (multi-region bundle)
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** 3-Piece Set (€49.00)
+- **Overview:** A simple three-piece hair care ritual: smooth Amla-Infused Argan Oil through lengths before washing, cleanse gently with Middle Atlas rhassoul paste, and detangle calmly with an Atlas cedar comb.
+- **Usage:** Work a few drops of Amla-Argan oil through ends with the cedar comb 30 min before bathing. Rinse with a smooth rhassoul paste mixed with warm water, then gently pat hair dry.
+- **Safety:** External use only. Do not ingest rhassoul. Keep cedar comb dry between uses and avoid eyes while rinsing.
+
+### #38 Gift Box
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/gift-box
+- **What it is:** Ritual Set
+- **Origin:** Morocco (multi-region bundle)
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** Gift Box (€49.00)
+- **Overview:** A quiet, ready-to-gift trio combining Damask rose water, unroasted cosmetic argan oil, and dried damask rosebuds for bath or tray décor. Add a short personal note (up to 200 characters) directly inside your bag.
+- **Usage:** Add rosebuds to a warm bath soak, mist skin with rose water afterwards, and press 2–3 drops of argan oil onto damp skin.
+- **Safety:** Rosebuds are strictly NOT for consumption (bath & décor only). Patch test cosmetic items before first use.
+
+### #30 Atlas Cedar Wood Comb
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/atlas-cedar-wood-comb
+- **What it is:** Accessory
+- **Origin:** Middle Atlas, Morocco
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** One size (€19.00)
+- **Overview:** A smooth, wide-tooth pocket comb carved from aromatic Atlas cedar wood. Designed for gentle everyday detangling and evenly distributing hair oil through dry or slightly damp lengths.
+- **Usage:** Start from the ends and work upward gently. After oiling hair, draw the wide teeth through mid-lengths and ends to distribute evenly.
+- **Safety:** Natural wood varies in grain and colour. Keep away from standing water and heat radiators to prevent warping.
+
+### #31 Amber Glass Dropper Bottle
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/amber-glass-dropper-bottle
+- **What it is:** Accessory
+- **Origin:** Morocco
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** 30 ml (€6.00)
+- **Overview:** A clean, unlabelled 30 ml amber glass bottle paired with a glass pipette dropper for precise blending, decanting from larger 250 ml refills, or travel.
+- **Usage:** Decant your favourite carrier oil or diluted essential oil blend into the dry bottle. Label clearly with date and contents if mixing blends.
+- **Safety:** Glass is fragile; keep out of reach of children. Do not fill with boiling liquids. Check compatibility before long-term essential oil storage.
+
+### #33 Dried Damask Rosebuds
+- **URL:** https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/dried-damask-rosebuds
+- **What it is:** Accessory
+- **Origin:** Dadès Valley, Morocco
+- **INCI / Botanical Name:** See product details
+- **Sizes & Prices (EUR):** 50 g (€12.00)
+- **Overview:** Whole muted-pink dried damask rosebuds for warm bath soaks, steam bowls, or calm linen-tray décor. Strictly for external bath and decorative use — not for tea, cooking, or consumption.
+- **Usage:** Scatter a small handful into a warm bath or foot-soak bowl, or arrange loosely inside a ceramic dish or linen sachet for subtle décor.
+- **Safety:** NOT FOR CONSUMPTION. Bath and decorative use only. Keep out of reach of children and pets. Use a drain strainer to collect petals after bathing.

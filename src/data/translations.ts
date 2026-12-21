@@ -9,9 +9,17 @@ export const LANGUAGES: { code: Language; label: string; native: string; dir: 'l
   { code: 'ar', label: 'AR', native: 'العربية', dir: 'rtl', bcp47: 'ar-MA' },
 ];
 
+/**
+ * Fixed indicative display rates relative to authoritative EUR catalog prices.
+ * Authoritative billing/inquiry totals are always computed in EUR server-side.
+ * Review and update quarterly before launch.
+ */
+export const CURRENCY_RATES_UPDATED_AT = '2026-12-21';
+
 export const CURRENCY_RATES: Record<Currency, { rate: number; estimated: boolean }> = {
   EUR: { rate: 1, estimated: false },
   USD: { rate: 1.09, estimated: true },
+  GBP: { rate: 0.86, estimated: true },
   MAD: { rate: 10.85, estimated: true },
 };
 
@@ -291,7 +299,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       menu: 'Menu',
       language: 'Language',
       currency: 'Currency',
-      estimatedCurrencyNote: 'Displayed USD and MAD values are estimates converted from EUR.',
+      estimatedCurrencyNote: 'Displayed USD, GBP, and MAD values are indicative estimates converted from EUR.',
       retry: 'Try again',
       cancel: 'Cancel',
       copied: 'Copied',
@@ -595,7 +603,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       menu: 'Menu',
       language: 'Langue',
       currency: 'Devise',
-      estimatedCurrencyNote: 'Les montants USD et MAD affichés sont des estimations converties depuis l’EUR.',
+      estimatedCurrencyNote: 'Les montants USD, GBP et MAD affichés sont des estimations indicatives converties depuis l’EUR.',
       retry: 'Réessayer',
       cancel: 'Annuler',
       copied: 'Copié',
@@ -867,7 +875,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       menu: 'Menü',
       language: 'Sprache',
       currency: 'Währung',
-      estimatedCurrencyNote: 'Angezeigte USD- und MAD-Werte sind unverbindliche Umrechnungen aus EUR.',
+      estimatedCurrencyNote: 'Angezeigte USD-, GBP- und MAD-Werte sind unverbindliche Umrechnungen aus EUR.',
       retry: 'Erneut versuchen',
       cancel: 'Abbrechen',
       copied: 'Kopiert',
@@ -1139,7 +1147,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       menu: 'Menú',
       language: 'Idioma',
       currency: 'Moneda',
-      estimatedCurrencyNote: 'Los importes en USD y MAD son estimaciones convertidas desde EUR.',
+      estimatedCurrencyNote: 'Los importes en USD, GBP y MAD son estimaciones indicativas convertidas desde EUR.',
       retry: 'Reintentar',
       cancel: 'Cancelar',
       copied: 'Copiado',
@@ -1411,7 +1419,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       menu: '菜单',
       language: '语言',
       currency: '货币',
-      estimatedCurrencyNote: '所显示的 USD 与 MAD 金额均为按 EUR 换算的预估值。',
+      estimatedCurrencyNote: '所显示的 USD、GBP 与 MAD 金额均为按 EUR 换算的参考预估值。',
       retry: '重试',
       cancel: '取消',
       copied: '已复制',
@@ -1683,7 +1691,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       menu: 'القائمة',
       language: 'اللغة',
       currency: 'العملة',
-      estimatedCurrencyNote: 'القيم المعروضة بالدولار والدرهم هي تقديرات محولة من اليورو (EUR).',
+      estimatedCurrencyNote: 'القيم المعروضة بالدولار والجنيه الإسترليني والدرهم هي تقديرات استرشادية محولة من اليورو (EUR).',
       retry: 'إعادة المحاولة',
       cancel: 'إلغاء',
       copied: 'تم النسخ',

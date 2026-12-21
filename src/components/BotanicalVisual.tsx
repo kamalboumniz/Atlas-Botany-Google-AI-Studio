@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   imageSrcSet,
   imageUrl,
@@ -228,7 +228,7 @@ export function OilImageFrame({
       {/* Soft caustic shadow matching the illustrative oil tone */}
       <div
         aria-hidden="true"
-        className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-[50%] h-[14%] rounded-full blur-md"
+        className="absolute bottom-[10%] start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[50%] h-[14%] rounded-full blur-md"
         style={{
           background: `radial-gradient(ellipse at center, ${palette.glow} 0%, rgba(24,20,14,0.12) 60%, transparent 82%)`,
         }}
@@ -268,7 +268,7 @@ export function OilImageFrame({
         >
           <div
             aria-hidden="true"
-            className="absolute top-0 left-1/2 -translate-x-1/2 w-[5px] h-[15%] bg-gradient-to-r from-white/55 via-transparent to-white/40 border-x border-white/30"
+            className="absolute top-0 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[5px] h-[15%] bg-gradient-to-r from-white/55 via-transparent to-white/40 border-x border-white/30"
           />
           <div
             aria-hidden="true"

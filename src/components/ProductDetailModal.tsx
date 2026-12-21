@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -10,9 +10,11 @@ import {
   Loader2,
   Minus,
   Plus,
+  RefreshCw,
   ShoppingBag,
   Square,
   Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
@@ -31,7 +33,7 @@ import {
   isOilProduct,
   isSetProduct,
 } from '../data/catalog';
-import { isShowOwnerNotesEnabled } from '../utils/featureFlags';
+import { isShowOwnerNotesEnabled, isVerifiedClaimsEnabled } from '../utils/featureFlags';
 import { buildProductNarration } from '../utils/voiceNarration';
 import type { CatalogProduct, Currency, Language } from '../types';
 
@@ -83,6 +85,13 @@ export function ProductDetailModal({
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [voiceState, setVoiceState] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [voiceError, setVoiceError] = useState('');
+  const [audioMuted, setAudioMuted] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('atlasbotany_audio_muted') === 'true';
+    } catch {
+      return false;
+    }
+  });
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const voiceReqRef = useRef(0);
   const addedTimerRef = useRef<number | null>(null);
@@ -135,6 +144,7 @@ export function ProductDetailModal({
   const setValueEur = isSet ? getSetValueEur(product) : 0;
   const setSavingsEur = isSet ? getDisplaySetSavingsEur(product) : 0;
   const showOwnerNotes = isShowOwnerNotesEnabled();
+  const verifiedClaims = isVerifiedClaimsEnabled();
   const crossSell = getCrossSellProducts(product, 3);
   const hasInci = 'inci' in product && Boolean(product.inci);
   const hasMaterial = 'material' in product && Boolean(product.material?.[lang]);
@@ -167,10 +177,31 @@ export function ProductDetailModal({
     }
   };
 
+  const toggleMute = () => {
+    setAudioMuted((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('atlasbotany_audio_muted', next ? 'true' : 'false');
+      } catch {
+        // ignore storage errors
+      }
+      if (next) stopVoice();
+      return next;
+    });
+  };
+
   const handlePlayVoice = async () => {
     if (voiceState === 'playing') {
       stopVoice();
       return;
+    }
+    if (audioMuted) {
+      setAudioMuted(false);
+      try {
+        localStorage.setItem('atlasbotany_audio_muted', 'false');
+      } catch {
+        // ignore storage errors
+      }
     }
     const reqId = ++voiceReqRef.current;
     setVoiceState('loading');
@@ -440,30 +471,53 @@ export function ProductDetailModal({
                 <div className="text-[11px] uppercase tracking-[0.12em] text-[#6B675E]">
                   {t.product.voiceTitle}
                 </div>
-                {voiceError && <p className="text-[11px] text-[#9A3A3A] mt-0.5">{voiceError}</p>}
-              </div>
-              <button
-                type="button"
-                onClick={handlePlayVoice}
-                className="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[#181816] bg-white text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
-              >
-                {voiceState === 'loading' ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    {t.product.voiceLoading}
-                  </>
-                ) : voiceState === 'playing' ? (
-                  <>
-                    <Square className="w-3 h-3 fill-current" />
-                    {t.product.voiceStop}
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="w-3.5 h-3.5" />
-                    {t.product.voicePlay}
-                  </>
+                {voiceError && (
+                  <div role="alert" className="text-[11px] text-[#9A3A3A] mt-1 flex flex-wrap items-center gap-2">
+                    <span>{voiceError}</span>
+                    <button
+                      type="button"
+                      onClick={() => void handlePlayVoice()}
+                      className="inline-flex items-center gap-1 underline underline-offset-2 font-medium cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      {t.common.retry}
+                    </button>
+                  </div>
                 )}
-              </button>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'}
+                  aria-pressed={audioMuted}
+                  className="p-2 border border-[#D7D2C7] bg-white text-[#5C584F] hover:text-[#181816] cursor-pointer"
+                >
+                  {audioMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 opacity-70" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handlePlayVoice()}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border border-[#181816] bg-white text-[#181816] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors cursor-pointer"
+                >
+                  {voiceState === 'loading' ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      {t.product.voiceLoading}
+                    </>
+                  ) : voiceState === 'playing' ? (
+                    <>
+                      <Square className="w-3 h-3 fill-current" />
+                      {t.product.voiceStop}
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      {t.product.voicePlay}
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -498,8 +552,8 @@ export function ProductDetailModal({
               </h2>
               <p className="text-sm text-[#6B675E] mt-1">{product.subtitle[lang]}</p>
 
-              {/* PDO badge shown strictly only when pdoVerified === true */}
-              {product.pdoVerified === true && (
+              {/* Trust/PDO badge shown strictly ONLY when VERIFIED_CLAIMS flag is true AND pdoVerified === true */}
+              {verifiedClaims && product.pdoVerified === true && (
                 <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#F2F5ED] border border-[#C6D2B5] text-[11px] text-[#3B4C2B]">
                   <BadgeCheck className="w-3.5 h-3.5" />
                   <span>{ct.catalogUi.pdoBadge}</span>

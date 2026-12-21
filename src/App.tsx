@@ -1,15 +1,17 @@
-import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
   Globe,
   Heart,
   Menu,
+  RefreshCw,
   Search,
   ShoppingBag,
   SlidersHorizontal,
   Square,
   Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import {
@@ -27,10 +29,12 @@ import {
 import { CATALOG_TRANSLATIONS } from './data/translationsCatalog';
 import { MEDIA_IMAGE_BASES, ORIGIN_IMAGE_BASES, SKU_IMAGE_BASES, USER_ATTACHED_BASES } from './data/assets';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from './data/translations';
-import { buildAtlasBotanyJsonLd } from './utils/seoSchema';
+import { buildAtlasBotanyJsonLd, buildHomePath, buildProductPath } from './utils/seoSchema';
 import { isShowOwnerNotesEnabled } from './utils/featureFlags';
 import { ambientEngine } from './utils/ambientAudio';
 import { buildHeroNarration } from './utils/voiceNarration';
+import { buildClientUrl, ensureLanguageFontLoaded, parseRouteFromLocation } from './hooks/useUrlSync';
+import { useVoiceNarration } from './hooks/useVoiceNarration';
 import { AtlasEmblem, OilImageFrame, ResponsivePicture } from './components/BotanicalVisual';
 import { FavoriteButton, getFavoriteAnnouncement } from './components/FavoriteButton';
 import { AccessibleDialog } from './components/AccessibleDialog';
@@ -67,54 +71,6 @@ const PolicyModal = lazy(() =>
   import('./components/PolicyModal').then((m) => ({ default: m.PolicyModal }))
 );
 
-function parseLangFromUrl(): Language {
-  if (typeof window === 'undefined') return 'en';
-  const raw = new URLSearchParams(window.location.search).get('lang');
-  if (raw === 'fr' || raw === 'de' || raw === 'es' || raw === 'zh' || raw === 'ar') return raw;
-  return 'en';
-}
-
-const VALID_COLLECTIONS = new Set<string>(['oils', 'floral_waters', 'hammam', 'sets', 'accessories']);
-const VALID_USE_AREAS = new Set<string>(['face', 'hair', 'body']);
-
-function parseProductFromLocation(): CatalogProduct | null {
-  if (typeof window === 'undefined') return null;
-  const hash = window.location.hash || '';
-  const prodMatch = hash.match(/^#\/product\/([^/?#]+)/);
-  if (prodMatch) {
-    const slug = decodeURIComponent(prodMatch[1]);
-    return CATALOG.find((p) => p.slug === slug || p.id === slug) || null;
-  }
-  const slug = new URLSearchParams(window.location.search).get('oil');
-  if (!slug) return null;
-  return CATALOG.find((p) => p.slug === slug || p.id === slug) || null;
-}
-
-function parseCollectionFromHash(): CollectionId | 'all' {
-  if (typeof window === 'undefined') return 'all';
-  const hash = window.location.hash || '';
-  const match = hash.match(/^#\/shop\/([^/?#]+)/);
-  if (match && VALID_COLLECTIONS.has(match[1])) {
-    return match[1] as CollectionId;
-  }
-  return 'all';
-}
-
-function parseUseAreaFromHash(): UseArea | 'all' {
-  if (typeof window === 'undefined') return 'all';
-  const hash = window.location.hash || '';
-  const match = hash.match(/^#\/need\/([^/?#]+)/);
-  if (match && VALID_USE_AREAS.has(match[1])) {
-    return match[1] as UseArea;
-  }
-  return 'all';
-}
-
-function parseQueryFromUrl(): string {
-  if (typeof window === 'undefined') return '';
-  return new URLSearchParams(window.location.search).get('q') || '';
-}
-
 function normalizeForSearch(value: string): string {
   return value
     .toLowerCase()
@@ -122,14 +78,47 @@ function normalizeForSearch(value: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+function getOrAssignHeroCtaVariant(): 'A' | 'B' {
+  if (typeof window === 'undefined') return 'A';
+  try {
+    const existing = localStorage.getItem('atlasbotany_hero_cta_variant');
+    if (existing === 'A' || existing === 'B') return existing;
+    const assigned: 'A' | 'B' = Math.random() < 0.5 ? 'A' : 'B';
+    localStorage.setItem('atlasbotany_hero_cta_variant', assigned);
+    return assigned;
+  } catch {
+    return 'A';
+  }
+}
+
+function DialogLoadingSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 z-50 bg-[#181816]/35 flex items-center justify-center p-4"
+    >
+      <div className="w-full max-w-md bg-[#FAF9F7] border border-[#E4E0D8] p-6 space-y-4 motion-safe:animate-pulse">
+        <div className="h-6 w-2/3 bg-[#E4E0D8]" />
+        <div className="h-4 w-full bg-[#ECE8DF]" />
+        <div className="h-4 w-5/6 bg-[#ECE8DF]" />
+        <div className="h-10 w-full bg-[#E4E0D8]" />
+        <span className="sr-only">Loading dialog</span>
+      </div>
+    </div>
+  );
+}
+
 const POLICY_IDS: PolicyId[] = ['contact', 'privacy', 'shipping', 'returns', 'terms'];
 
 export default function App() {
-  const [lang, setLang] = useState<Language>(parseLangFromUrl);
+  const initialRoute = useMemo(() => parseRouteFromLocation(), []);
+  const [lang, setLang] = useState<Language>(initialRoute.lang);
+  const [heroCtaVariant] = useState<'A' | 'B'>(getOrAssignHeroCtaVariant);
   const [currency, setCurrency] = useState<Currency>(() => {
     try {
       const saved = localStorage.getItem('atlasbotany_currency');
-      if (saved === 'EUR' || saved === 'USD' || saved === 'MAD') return saved;
+      if (saved === 'EUR' || saved === 'USD' || saved === 'GBP' || saved === 'MAD') return saved;
     } catch {
       // ignore storage errors
     }
@@ -157,14 +146,15 @@ export default function App() {
   });
 
   const [bannerVisible, setBannerVisible] = useState(true);
-  const [activeCollection, setActiveCollection] = useState<CollectionId | 'all'>(parseCollectionFromHash);
-  const [activeUseArea, setActiveUseArea] = useState<UseArea | 'all'>(parseUseAreaFromHash);
+  const [activeCollection, setActiveCollection] = useState<CollectionId | 'all'>(initialRoute.collection);
+  const [activeUseArea, setActiveUseArea] = useState<UseArea | 'all'>(initialRoute.useArea);
   const [activeCategory, setActiveCategory] = useState<OilCategory | 'all'>('all');
   const [filterMode, setFilterMode] = useState<'all' | 'bestSeller' | 'new'>('all');
-  const [searchQuery, setSearchQuery] = useState(parseQueryFromUrl);
+  const [searchQuery, setSearchQuery] = useState(initialRoute.query);
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(initialRoute.query);
   const [sortBy, setSortBy] = useState<'featured' | 'priceAsc' | 'priceDesc' | 'name'>('featured');
   const [visibleCount, setVisibleCount] = useState(12);
-  const [selectedOil, setSelectedOil] = useState<CatalogProduct | null>(parseProductFromLocation);
+  const [selectedOil, setSelectedOil] = useState<CatalogProduct | null>(initialRoute.product);
 
   const [megaOpen, setMegaOpen] = useState(false);
   const [megaFocusFirst, setMegaFocusFirst] = useState(false);
@@ -182,24 +172,33 @@ export default function App() {
 
   // Audio state
   const [ambientPlaying, setAmbientPlaying] = useState(false);
-  const [activeVoiceId, setActiveVoiceId] = useState<string | null>(null);
-  const [loadingVoiceId, setLoadingVoiceId] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const voiceReqRef = useRef(0);
+  const {
+    activeVoiceId,
+    loadingVoiceId,
+    voiceError,
+    audioMuted,
+    toggleAudioMuted,
+    playVoice,
+    stopVoice,
+    retryVoice,
+  } = useVoiceNarration(lang);
+
   const addedCardTimerRef = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const shopBtnRef = useRef<HTMLButtonElement | null>(null);
   const hoverOpenedAtRef = useRef<number>(0);
   const megaLeaveTimerRef = useRef<number | null>(null);
 
+  // Debounce catalog search query (280ms) for smoother typing and INP
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
   useEffect(() => {
     return () => {
-      voiceReqRef.current += 1;
-      if (audioRef.current) {
-        audioRef.current.pause();
-        if (audioRef.current.src.startsWith('blob:')) URL.revokeObjectURL(audioRef.current.src);
-        audioRef.current = null;
-      }
       if (addedCardTimerRef.current !== null) {
         window.clearTimeout(addedCardTimerRef.current);
         addedCardTimerRef.current = null;
@@ -218,32 +217,32 @@ export default function App() {
   const activeCollections = useMemo(() => getActiveCollections(), []);
   const activeUseAreas = useMemo(() => getActiveUseAreas(), []);
 
-  // Helper to sync URL cleanly without reloading (supports hash deep links)
+  // Helper to sync real crawlable path URLs without reloading
   const syncUrl = useCallback(
     (
-      next: { lang?: Language; oil?: CatalogProduct | null; q?: string; hash?: string },
+      next: {
+        lang?: Language;
+        oil?: CatalogProduct | null;
+        collection?: CollectionId | 'all';
+        useArea?: UseArea | 'all';
+        q?: string;
+        anchor?: string;
+      },
       replace = false
     ) => {
       if (typeof window === 'undefined') return;
-      const params = new URLSearchParams(window.location.search);
-      const nextLang = next.lang !== undefined ? next.lang : lang;
-      params.set('lang', nextLang);
-
-      if (next.oil !== undefined) {
-        params.delete('oil');
-      }
-
-      if (next.q !== undefined) {
-        if (next.q.trim()) params.set('q', next.q.trim());
-        else params.delete('q');
-      }
-
-      const nextHash = next.hash !== undefined ? next.hash : window.location.hash;
-      const nextUrl = `${window.location.pathname}?${params.toString()}${nextHash}`;
+      const nextUrl = buildClientUrl({
+        lang: next.lang !== undefined ? next.lang : lang,
+        product: next.oil !== undefined ? next.oil : selectedOil,
+        collection: next.collection !== undefined ? next.collection : activeCollection,
+        useArea: next.useArea !== undefined ? next.useArea : activeUseArea,
+        query: next.q !== undefined ? next.q : searchQuery,
+        anchor: next.anchor,
+      });
       if (replace) window.history.replaceState({}, '', nextUrl);
       else window.history.pushState({}, '', nextUrl);
     },
-    [lang]
+    [lang, selectedOil, activeCollection, activeUseArea, searchQuery]
   );
 
   const scrollToCollection = useCallback(() => {
@@ -270,30 +269,39 @@ export default function App() {
     }
   }, []);
 
-  // Scroll to #collection on initial load if deep-linked to #/shop/... or #/need/...
+  // Migrate legacy #/product/, #/shop/, #/need/, or ?oil= URLs on first load & scroll when collection deep-linked
   useEffect(() => {
-    const hash = window.location.hash || '';
-    if (/^#\/(shop|need)\//.test(hash)) {
+    if (initialRoute.shouldReplaceLegacyHash) {
+      const nextUrl = buildClientUrl({
+        lang: initialRoute.lang,
+        product: initialRoute.product,
+        collection: initialRoute.collection,
+        useArea: initialRoute.useArea,
+        query: initialRoute.query,
+      });
+      window.history.replaceState({}, '', nextUrl);
+    }
+    if (initialRoute.collection !== 'all' || initialRoute.useArea !== 'all') {
       scrollToCollection();
     }
-  }, [scrollToCollection]);
+  }, [initialRoute, scrollToCollection]);
 
   // Reset pagination whenever filters, search, or sort change
   useEffect(() => {
     setVisibleCount(12);
-  }, [activeCollection, activeUseArea, activeCategory, filterMode, searchQuery, sortBy]);
+  }, [activeCollection, activeUseArea, activeCategory, filterMode, debouncedSearchQuery, sortBy]);
 
   // Popstate & hashchange listener so Browser Back/Forward stays in sync with modal & filters
   useEffect(() => {
     const syncFromLocation = () => {
-      setLang(parseLangFromUrl());
-      setSelectedOil(parseProductFromLocation());
-      const nextCol = parseCollectionFromHash();
-      const nextArea = parseUseAreaFromHash();
-      setActiveCollection(nextCol);
-      setActiveUseArea(nextArea);
-      setSearchQuery(parseQueryFromUrl());
-      if (/^#\/(shop|need)\//.test(window.location.hash || '')) {
+      const next = parseRouteFromLocation();
+      setLang(next.lang);
+      setSelectedOil(next.product);
+      setActiveCollection(next.collection);
+      setActiveUseArea(next.useArea);
+      setSearchQuery(next.query);
+      setDebouncedSearchQuery(next.query);
+      if (next.collection !== 'all' || next.useArea !== 'all') {
         scrollToCollection();
       }
     };
@@ -342,10 +350,11 @@ export default function App() {
     }
   }, [currency]);
 
-  // Keep <html lang/dir>, <title>, and client JSON-LD synchronized
+  // Keep <html lang/dir>, <title>, on-demand fonts, and client JSON-LD synchronized
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+    ensureLanguageFontLoaded(lang);
     document.title = selectedOil ? `${selectedOil.name[lang]} — AtlasBotany` : t.seoTitle;
     const jsonScript = document.getElementById('atlasbotany-jsonld');
     if (jsonScript) {
@@ -353,11 +362,13 @@ export default function App() {
         buildAtlasBotanyJsonLd(
           lang,
           window.location.origin,
-          selectedOil
+          selectedOil,
+          activeCollection === 'all' ? null : activeCollection,
+          activeUseArea === 'all' ? null : activeUseArea
         )
       );
     }
-  }, [lang, isRtl, selectedOil, t.seoTitle]);
+  }, [lang, isRtl, selectedOil, activeCollection, activeUseArea, t.seoTitle]);
 
   const handleChangeLang = (nextLang: Language) => {
     setLang(nextLang);
@@ -366,20 +377,20 @@ export default function App() {
 
   const handleOpenProduct = (product: CatalogProduct) => {
     setSelectedOil(product);
-    syncUrl({ oil: product, hash: `#/product/${encodeURIComponent(product.slug)}` }, false);
+    syncUrl({ oil: product }, false);
   };
 
   const handleCloseOil = () => {
     setSelectedOil(null);
-    const fallbackHash = activeCollection !== 'all' ? `#/shop/${activeCollection}` : '#collection';
-    syncUrl({ oil: null, hash: fallbackHash }, false);
+    syncUrl({ oil: null, anchor: activeCollection === 'all' && activeUseArea === 'all' ? 'collection' : undefined }, false);
   };
 
   const handleSelectCollection = (collection: CollectionId | 'all', scroll = true) => {
     setActiveCollection(collection);
+    setActiveUseArea('all');
     setFilterMode('all');
     if (collection !== 'oils') setActiveCategory('all');
-    syncUrl({ hash: collection === 'all' ? '#collection' : `#/shop/${collection}` }, false);
+    syncUrl({ oil: null, collection, useArea: 'all', anchor: collection === 'all' ? 'collection' : undefined }, false);
     if (scroll) {
       scrollToCollection();
     }
@@ -387,12 +398,11 @@ export default function App() {
 
   const handleSelectUseArea = (area: UseArea | 'all', scroll = true) => {
     setActiveUseArea(area);
+    setActiveCollection('all');
     setFilterMode('all');
-    if (area !== 'all') {
-      syncUrl({ hash: `#/need/${area}` }, false);
-      if (scroll) {
-        scrollToCollection();
-      }
+    syncUrl({ oil: null, collection: 'all', useArea: area, anchor: area === 'all' ? 'collection' : undefined }, false);
+    if (scroll && area !== 'all') {
+      scrollToCollection();
     }
   };
 
@@ -401,7 +411,7 @@ export default function App() {
     setActiveUseArea('all');
     setActiveCategory('all');
     setFilterMode(mode);
-    syncUrl({ hash: '#collection' }, false);
+    syncUrl({ oil: null, collection: 'all', useArea: 'all', anchor: 'collection' }, false);
     scrollToCollection();
   };
 
@@ -441,7 +451,7 @@ export default function App() {
     setLiveAnnouncement(`${product.name[lang]} (${size}) — ${t.catalog.added}`);
     if (openBag) {
       setSelectedOil(null);
-      syncUrl({ oil: null, hash: '#collection' }, true);
+      syncUrl({ oil: null, anchor: 'collection' }, true);
       setBagOpen(true);
     } else {
       setAddedCardId(product.id);
@@ -469,63 +479,6 @@ export default function App() {
     setCart((prev) => prev.filter((item) => !(item.productId === productId && item.size === size)));
   };
 
-  const stopVoice = useCallback(() => {
-    voiceReqRef.current += 1;
-    if (audioRef.current) {
-      audioRef.current.pause();
-      if (audioRef.current.src.startsWith('blob:')) URL.revokeObjectURL(audioRef.current.src);
-      audioRef.current = null;
-    }
-    setActiveVoiceId(null);
-    setLoadingVoiceId(null);
-  }, []);
-
-  const playVoice = useCallback(
-    async (text: string, id: string) => {
-      if (activeVoiceId === id) {
-        stopVoice();
-        return;
-      }
-      stopVoice();
-      const reqId = ++voiceReqRef.current;
-      setLoadingVoiceId(id);
-      try {
-        const bcp47 = LANGUAGES.find((l) => l.code === lang)?.bcp47 || 'en-US';
-        const res = await fetch('/api/media/voice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, language: bcp47 }),
-        });
-        if (reqId !== voiceReqRef.current) return;
-        if (!res.ok) throw new Error('Voice unavailable');
-        const blob = await res.blob();
-        if (reqId !== voiceReqRef.current) return;
-        const url = URL.createObjectURL(blob);
-        const audio = new Audio(url);
-        audioRef.current = audio;
-        audio.onended = () => {
-          if (audioRef.current === audio) audioRef.current = null;
-          setActiveVoiceId(null);
-          URL.revokeObjectURL(url);
-        };
-        await audio.play();
-        if (reqId !== voiceReqRef.current) {
-          audio.pause();
-          URL.revokeObjectURL(url);
-          if (audioRef.current === audio) audioRef.current = null;
-          return;
-        }
-        setActiveVoiceId(id);
-      } catch {
-        if (reqId !== voiceReqRef.current) return;
-        setActiveVoiceId(null);
-      } finally {
-        if (reqId === voiceReqRef.current) setLoadingVoiceId(null);
-      }
-    },
-    [activeVoiceId, lang, stopVoice]
-  );
-
   const handleToggleAmbient = () => {
     if (ambientEngine.isPlaying()) {
       ambientEngine.stop();
@@ -537,7 +490,7 @@ export default function App() {
   };
 
   const filteredProducts = useMemo(() => {
-    const needle = normalizeForSearch(searchQuery.trim());
+    const needle = normalizeForSearch(debouncedSearchQuery.trim());
     const list = CATALOG.filter((product) => {
       if (activeCollection !== 'all' && product.collection !== activeCollection) return false;
       if (activeUseArea !== 'all' && !(product.useAreas || []).includes(activeUseArea)) return false;
@@ -568,7 +521,7 @@ export default function App() {
     else if (sortBy === 'name') sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
     else sorted.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
     return sorted;
-  }, [activeCollection, activeUseArea, activeCategory, filterMode, searchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
+  }, [activeCollection, activeUseArea, activeCategory, filterMode, debouncedSearchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
 
   const savedOils = useMemo(() => CATALOG.filter((p) => savedIds.includes(p.id)), [savedIds]);
   const bagCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -636,7 +589,7 @@ export default function App() {
                 <Menu className="w-5 h-5" />
               </button>
               <a
-                href={`/?lang=${lang}`}
+                href={buildHomePath(lang)}
                 onClick={(e) => {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -754,6 +707,7 @@ export default function App() {
                 >
                   <option value="EUR">EUR</option>
                   <option value="USD">USD</option>
+                  <option value="GBP">GBP</option>
                   <option value="MAD">MAD</option>
                 </select>
               </label>
@@ -819,9 +773,10 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <a
                     href="#collection"
+                    data-cta-variant={heroCtaVariant}
                     className="px-6 py-3.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] text-xs uppercase tracking-[0.14em] font-medium transition-colors"
                   >
-                    {t.hero.primaryCta}
+                    {heroCtaVariant === 'A' ? t.hero.primaryCta : `${ct.nav.rituals} · ${t.hero.primaryCta}`}
                   </a>
                   <button
                     type="button"
@@ -830,26 +785,48 @@ export default function App() {
                   >
                     {t.hero.secondaryCta}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      playVoice(buildHeroNarration(lang), 'hero-story')
-                    }
-                    className="inline-flex items-center gap-2 px-4 py-3.5 text-xs text-[#4F533A] hover:text-[#181816] cursor-pointer"
-                  >
-                    {activeVoiceId === 'hero-story' ? (
-                      <>
-                        <Square className="w-3.5 h-3.5 fill-current" />
-                        <span>{t.hero.stopAudio}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="w-3.5 h-3.5" />
-                        <span>{t.hero.listenStory}</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => void playVoice(buildHeroNarration(lang), 'hero-story')}
+                      className="inline-flex items-center gap-2 px-3 py-3.5 text-xs text-[#4F533A] hover:text-[#181816] cursor-pointer"
+                    >
+                      {activeVoiceId === 'hero-story' ? (
+                        <>
+                          <Square className="w-3.5 h-3.5 fill-current" />
+                          <span>{t.hero.stopAudio}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 className="w-3.5 h-3.5" />
+                          <span>{t.hero.listenStory}</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleAudioMuted}
+                      aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'}
+                      aria-pressed={audioMuted}
+                      className="p-2 text-[#5C584F] hover:text-[#181816] cursor-pointer"
+                    >
+                      {audioMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 opacity-60" />}
+                    </button>
+                  </div>
                 </div>
+                {voiceError && voiceError.id === 'hero-story' && (
+                  <div role="alert" className="text-xs text-[#9A3A3A] flex flex-wrap items-center gap-2">
+                    <span>{voiceError.message}</span>
+                    <button
+                      type="button"
+                      onClick={retryVoice}
+                      className="inline-flex items-center gap-1 underline underline-offset-2 font-medium cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>{t.common.retry}</span>
+                    </button>
+                  </div>
+                )}
 
                 {/* Honest Fact Bar (computed from CATALOG and COLLECTIONS) */}
                 <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[#E4E0D8]">
@@ -983,7 +960,7 @@ export default function App() {
             {/* Row 0: Need Segmented Control + Search/Filter bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
               <div
-                role="group"
+                role="tablist"
                 aria-label={ct.useAreas.label}
                 className="inline-flex items-center border border-[#D7D2C7] bg-white p-0.5 self-start overflow-x-auto max-w-full"
               >
@@ -994,6 +971,7 @@ export default function App() {
                   <button
                     key={area}
                     type="button"
+                    aria-pressed={activeUseArea === area}
                     onClick={() => handleSelectUseArea(area, false)}
                     className={`px-3 py-1.5 text-xs whitespace-nowrap transition-colors cursor-pointer ${
                       activeUseArea === area
@@ -1047,9 +1025,14 @@ export default function App() {
 
             {/* Row 1: Sticky horizontally scrollable collection chips */}
             <div className="sticky top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 sm:py-3 bg-[#FAF9F7]/95 backdrop-blur-xs border-b border-[#E4E0D8]">
-              <div className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div
+                role="tablist"
+                aria-label={ct.catalogUi.heading}
+                className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 <button
                   type="button"
+                  aria-pressed={activeCollection === 'all' && filterMode === 'all'}
                   onClick={() => handleSelectCollection('all', false)}
                   className={`snap-start shrink-0 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     activeCollection === 'all' && filterMode === 'all'
@@ -1063,6 +1046,7 @@ export default function App() {
                   <button
                     key={col.id}
                     type="button"
+                    aria-pressed={activeCollection === col.id}
                     onClick={() => handleSelectCollection(col.id, false)}
                     className={`snap-start shrink-0 inline-flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                       activeCollection === col.id
@@ -1083,11 +1067,12 @@ export default function App() {
 
             {/* Row 2: Oils sub-filters (desktop only — on mobile inside Filter & sort sheet) */}
             {activeCollection === 'oils' && (
-              <div className="hidden sm:flex flex-wrap items-center gap-2 pt-3">
+              <div role="tablist" aria-label={ct.collections.oils} className="hidden sm:flex flex-wrap items-center gap-2 pt-3">
                 {categories.map((cat) => (
                   <button
                     key={cat}
                     type="button"
+                    aria-pressed={activeCategory === cat}
                     onClick={() => setActiveCategory(cat)}
                     className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
                       activeCategory === cat
@@ -1120,7 +1105,7 @@ export default function App() {
                     setActiveCategory('all');
                     setFilterMode('all');
                     handleSearchChange('');
-                    syncUrl({ hash: '#collection', q: '' }, false);
+                    syncUrl({ oil: null, collection: 'all', useArea: 'all', q: '', anchor: 'collection' }, false);
                   }}
                   className="text-[#4F533A] hover:text-[#181816] underline underline-offset-4 cursor-pointer"
                 >
@@ -1140,7 +1125,7 @@ export default function App() {
                     setActiveCategory('all');
                     setFilterMode('all');
                     handleSearchChange('');
-                    syncUrl({ hash: '#collection', q: '' }, false);
+                    syncUrl({ oil: null, collection: 'all', useArea: 'all', q: '', anchor: 'collection' }, false);
                   }}
                   className="mt-4 px-5 py-2 border border-[#181816] text-xs cursor-pointer"
                 >
@@ -1154,7 +1139,7 @@ export default function App() {
                   const firstAvailable = product.variants.find((v) => v.inStock);
                   const minPrice = getStartingPriceEur(product);
                   const saved = savedIds.includes(product.id);
-                  const href = `?lang=${lang}#/product/${encodeURIComponent(product.slug)}`;
+                  const href = buildProductPath(lang, product.slug);
                   const isAdded = addedCardId === product.id;
                   const meta = getCollectionMeta(product.collection);
                   const setSavings = isSetProduct(product) ? getDisplaySetSavingsEur(product) : 0;
@@ -1174,38 +1159,29 @@ export default function App() {
                   return (
                     <article
                       key={product.id}
-                      className="group bg-white border border-[#E4E0D8] flex flex-col justify-between transition-colors hover:border-[#B9B2A3]"
+                      className="relative group bg-white border border-[#E4E0D8] flex flex-col justify-between transition-colors hover:border-[#B9B2A3]"
                     >
                       <div>
                         <div className="relative">
-                          <a
-                            href={href}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              handleOpenProduct(product);
-                            }}
-                            className="block"
-                          >
-                            <OilImageFrame
-                              oil={product}
-                              alt={product.name[lang]}
-                              lang={lang}
-                              aspectClass="aspect-[4/5]"
-                              showIndex={false}
-                              showPreviewTag={false}
-                            />
-                            {badgeLabel && (
-                              <span
-                                className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[10px] font-medium tracking-wide border ${
-                                  setSavings > 0
-                                    ? 'bg-[#4F533A] text-[#FAF9F7] border-[#4F533A]'
-                                    : 'bg-[#FAF9F7]/94 text-[#181816] border-[#DFDBD2]'
-                                }`}
-                              >
-                                {badgeLabel}
-                              </span>
-                            )}
-                          </a>
+                          <OilImageFrame
+                            oil={product}
+                            alt={product.name[lang]}
+                            lang={lang}
+                            aspectClass="aspect-[4/5]"
+                            showIndex={false}
+                            showPreviewTag={false}
+                          />
+                          {badgeLabel && (
+                            <span
+                              className={`absolute top-2.5 start-2.5 z-10 px-2 py-0.5 text-[10px] font-medium tracking-wide border pointer-events-none ${
+                                setSavings > 0
+                                  ? 'bg-[#4F533A] text-[#FAF9F7] border-[#4F533A]'
+                                  : 'bg-[#FAF9F7]/94 text-[#181816] border-[#DFDBD2]'
+                              }`}
+                            >
+                              {badgeLabel}
+                            </span>
+                          )}
                           <FavoriteButton
                             productId={product.id}
                             productName={product.name[lang]}
@@ -1230,6 +1206,7 @@ export default function App() {
                             </span>
                           </div>
 
+                          {/* Single stretched-link per product card to prevent duplicate links for screen readers */}
                           <h3 className="font-display text-lg sm:text-xl font-medium text-[#181816] leading-snug">
                             <a
                               href={href}
@@ -1237,7 +1214,7 @@ export default function App() {
                                 e.preventDefault();
                                 handleOpenProduct(product);
                               }}
-                              className="hover:text-[#4F533A] transition-colors"
+                              className="hover:text-[#4F533A] transition-colors after:content-[''] after:absolute after:inset-0 after:z-10"
                             >
                               {product.name[lang]}
                             </a>
@@ -1267,7 +1244,7 @@ export default function App() {
                             firstAvailable &&
                             addToCart(product, firstAvailable.size, firstAvailable.priceEur, false)
                           }
-                          className="px-2.5 sm:px-3 py-2 text-[11px] bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] disabled:bg-[#B8B3A7] disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer shrink-0"
+                          className="relative z-20 px-2.5 sm:px-3 py-2 text-[11px] bg-[#181816] text-[#FAF9F7] hover:bg-[#2F2F2B] disabled:bg-[#B8B3A7] disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer shrink-0"
                         >
                           {isAdded ? <Check className="w-3 h-3" /> : null}
                           <span>{isAdded ? t.catalog.added : t.catalog.quickAdd}</span>
@@ -1795,7 +1772,7 @@ export default function App() {
         </div>
       </AccessibleDialog>
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<DialogLoadingSkeleton />}>
         {advisorOpen && (
           <AdvisorDrawer
             open={advisorOpen}

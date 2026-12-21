@@ -52,17 +52,43 @@ export function priceOrderItems(
   }
 
   const byId = new Map(catalog.map((p) => [p.id, p]));
-  const lines: PricedCartLine[] = [];
+  const merged = new Map<string, { productId: string; size: string; quantity: number }>();
 
   for (const raw of requested) {
     const productId = String(raw?.productId || raw?.oilId || '').trim();
     const size = String(raw?.size || '').trim();
-    const qty = Math.floor(Number(raw?.quantity));
+    const rawQty = Number(raw?.quantity);
 
-    if (!productId || !size || !Number.isFinite(qty) || qty < 1 || qty > 50) {
-      return { valid: false, error: `Invalid item entry: ${productId || 'unknown'}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
+    if (!productId || !size || !Number.isFinite(rawQty) || !Number.isInteger(rawQty) || rawQty < 1 || rawQty > 50) {
+      return {
+        valid: false,
+        error: `Invalid quantity or item entry: ${productId || 'unknown'}. Quantities must be whole numbers between 1 and 50.`,
+        lines: [],
+        subtotalEur: 0,
+        shippingEur: 0,
+        totalEur: 0,
+      };
     }
 
+    const lineKey = `${productId}::${size}`;
+    const existing = merged.get(lineKey);
+    const nextQty = (existing?.quantity ?? 0) + rawQty;
+    if (nextQty > 50) {
+      return {
+        valid: false,
+        error: `Maximum quantity of 50 exceeded for ${productId} (${size}).`,
+        lines: [],
+        subtotalEur: 0,
+        shippingEur: 0,
+        totalEur: 0,
+      };
+    }
+    merged.set(lineKey, { productId, size, quantity: nextQty });
+  }
+
+  const lines: PricedCartLine[] = [];
+
+  for (const { productId, size, quantity: qty } of merged.values()) {
     const product = byId.get(productId);
     if (!product) {
       return { valid: false, error: `Unknown product: ${productId}.`, lines: [], subtotalEur: 0, shippingEur: 0, totalEur: 0 };
