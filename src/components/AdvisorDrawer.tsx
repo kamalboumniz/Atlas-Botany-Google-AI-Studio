@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Loader2, RefreshCw, Send, X } from 'lucide-react';
+import { Loader2, Send, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { CATALOG } from '../data/catalog';
 import { TRANSLATIONS } from '../data/translations';
@@ -27,7 +27,6 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lastPrompt, setLastPrompt] = useState<string>('');
 
   // Build lookup of localized and English product names (longest first for clean matching)
   const productMatchers = useMemo(() => {
@@ -40,15 +39,12 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
     return entries.sort((a, b) => b.label.length - a.label.length);
   }, [lang]);
 
-  const ask = async (prompt: string, isRetry = false) => {
+  const ask = async (prompt: string) => {
     const clean = prompt.trim();
     if (!clean || loading) return;
     setError(null);
-    setLastPrompt(clean);
-    if (!isRetry) {
-      setMessages((prev) => [...prev, { role: 'user', text: clean }]);
-      setInput('');
-    }
+    setMessages((prev) => [...prev, { role: 'user', text: clean }]);
+    setInput('');
     setLoading(true);
 
     try {
@@ -164,19 +160,8 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
         )}
 
         {error && (
-          <div role="alert" className="p-3 text-xs text-[#7B281E] border border-[#E7C6C0] bg-[#FDF4F2] space-y-2">
-            <p>{error}</p>
-            {lastPrompt && (
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void ask(lastPrompt, true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#7B281E] bg-white/80 hover:bg-white text-[11px] font-medium cursor-pointer"
-              >
-                <RefreshCw className="w-3 h-3" />
-                <span>{t.common.retry}</span>
-              </button>
-            )}
+          <div role="alert" className="p-3 text-xs text-[#7B281E] border border-[#E7C6C0] bg-[#FDF4F2]">
+            {error}
           </div>
         )}
       </div>

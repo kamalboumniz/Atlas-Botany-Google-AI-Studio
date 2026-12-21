@@ -1,3 +1,4 @@
+import React from 'react';
 import { X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { TRANSLATIONS } from '../data/translations';

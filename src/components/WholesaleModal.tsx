@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { CATALOG } from '../data/catalog';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
@@ -24,8 +24,6 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [errorCanRetry, setErrorCanRetry] = useState(false);
-  const [errorKind, setErrorKind] = useState<'validation' | 'unavailable' | 'network' | null>(null);
   const [reference, setReference] = useState<string | null>(null);
   const idempotencyKeyRef = useRef<string | null>(null);
 
@@ -60,11 +58,10 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
     onClose();
   };
 
-  const submitInquiry = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (submitting) return;
     setErrorMsg('');
-    setErrorCanRetry(false);
-    setErrorKind(null);
 
     const selectedSummary = selectedIds
       .map((id) => wholesaleProducts.find((p) => p.id === id)?.name.en)
@@ -79,7 +76,6 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
       !combinedProducts
     ) {
       setErrorMsg(t.wholesale.validationError);
-      setErrorKind('validation');
       return;
     }
 
@@ -110,25 +106,16 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorKind(res.status === 503 ? 'unavailable' : res.status >= 500 ? 'network' : 'validation');
-        setErrorCanRetry(res.status === 503 || res.status >= 500 || res.status === 429);
         setErrorMsg(data?.error || t.wholesale.serverUnavailableError);
         return;
       }
       idempotencyKeyRef.current = null;
       setReference(data.reference || 'RECEIVED');
     } catch {
-      setErrorKind('network');
-      setErrorCanRetry(true);
       setErrorMsg(t.wholesale.serverUnavailableError);
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    void submitInquiry();
   };
 
   return (
@@ -179,27 +166,10 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
             {errorMsg && (
               <div
                 role="alert"
-                className={`border p-3 text-xs space-y-2 leading-relaxed ${
-                  errorKind === 'unavailable'
-                    ? 'bg-[#FFF7EA] border-[#E6CDA4] text-[#6B4A1E]'
-                    : 'bg-[#FDF4F2] border-[#E7C6C0] text-[#7B281E]'
-                }`}
+                className="bg-[#FDF4F2] border border-[#E7C6C0] p-3 text-xs text-[#7B281E] flex gap-2 leading-relaxed"
               >
-                <div className="flex gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{errorMsg}</span>
-                </div>
-                {errorCanRetry && (
-                  <button
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => void submitInquiry()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-current bg-white/80 hover:bg-white text-[11px] font-medium cursor-pointer"
-                  >
-                    <RefreshCw className="w-3 h-3" />
-                    <span>{t.common.retry}</span>
-                  </button>
-                )}
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
               </div>
             )}
 

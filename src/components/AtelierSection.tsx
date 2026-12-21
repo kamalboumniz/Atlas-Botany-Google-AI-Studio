@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Film, Loader2, Music, Pause, Play, Square, Volume2 } from 'lucide-react';
 import { MEDIA_IMAGE_BASES, USER_ATTACHED_ASSETS, USER_ATTACHED_BASES } from '../data/assets';
 import { ResponsivePicture } from './BotanicalVisual';

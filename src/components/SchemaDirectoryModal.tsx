@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Check, Copy, ExternalLink, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { buildAtlasBotanyJsonLd } from '../utils/seoSchema';

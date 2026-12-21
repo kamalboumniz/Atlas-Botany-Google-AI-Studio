@@ -1,66 +1,18 @@
-# AtlasBotany
+# AtlasBotany (Pre-Launch Preview)
 
-> Moroccan botanical oils, steam-distilled floral waters, hammam essentials, curated ritual sets, and natural accessories in clear glass. Multilingual storefront (en, fr, de, es, zh, ar RTL).
+> Pre-launch preview catalog of 24 Moroccan botanical carrier oils, culinary pressings, macerated oils, and essential oils. Certifications, COAs, street address, reviews, and live payment checkout are NOT yet verified or enabled.
 
-Status: **Pre-launch preview**. Certifications, organic claims, COAs, GC-MS reports, and verified batch photographs are pending owner verification. Orders run through an inquiry workflow (no card is charged online).
+## Important Disclosures
+- This is a **preview storefront**. No live card payments, COD, or wire transfers are processed.
+- Order inquiries (`POST /api/order-inquiry`) and wholesale inquiries (`POST /api/wholesale-inquiry`) return HTTP `503` unless a live webhook backend is configured.
+- Product #03 (`damask-rose-infused-argan-oil`) is a **Damask rose–infused argan oil** (macerate), NOT pure distilled rose essential oil.
+- Product #24 (`laurel-oil-pending-spec`) is temporarily paused/out of stock pending owner confirmation of whether it is pressed berry oil, leaf essential oil, or a blend.
+- Essential oils must be diluted before skin contact and carry safety cautions.
 
-## Key Facts
-- Catalog size: 37 products across 5 collections (oils, floral_waters, hammam, sets, accessories)
-- Use areas: face, hair, body
-- Reference currency: EUR (indicative display conversion available in USD, GBP, MAD)
-- Shipping estimate: €9.50 flat rate below €120; free at €120+
-- Returns: Unopened, sealed items eligible for return inquiry within 14 days of delivery
-- Contact: contact@atlasbotany.com
-
-## Collections
-- [oils](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/shop/oils): 24 items
-- [floral_waters](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/shop/floral_waters): 2 items
-- [hammam](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/shop/hammam): 3 items
-- [sets](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/shop/sets): 5 items
-- [accessories](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/shop/accessories): 3 items
-
-## Product Quick Index
-- [#01 Prickly Pear Seed Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/prickly-pear-seed-oil): Carrier oil · €58.00–€165.00 · Aït Baâmrane, Anti-Atlas
-- [#02 Cosmetic Argan Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/cosmetic-argan-oil): Carrier oil · €16.00–€98.00 · Taroudant, Souss-Massa
-- [#03 Damask Rose–Infused Argan Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/damask-rose-infused-argan-oil): Botanical macerate · €36.00–€64.00 · Kelâat M’Gouna, Valley of Roses
-- [#04 Pomegranate Seed Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/pomegranate-seed-oil): Carrier oil · €34.00–€52.00 · Beni Mellal, High Atlas
-- [#05 Rosehip Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/rosehip-oil): Carrier oil · €30.00–€46.00 · Ifrane, Middle Atlas
-- [#06 Saffron-Infused Argan Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/saffron-infused-argan-oil): Botanical macerate · €44.00–€72.00 · Taliouine, High Atlas
-- [#07 Black Seed (Nigella) Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/black-seed-nigella-oil): Carrier oil · €24.00–€86.00 · Doukkala & Chaouia
-- [#08 Rosemary Essential Oil (ct. 1,8-Cineole)](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/rosemary-essential-oil): Essential oil · €19.00–€29.00 · Oriental High Atlas
-- [#09 Sweet Almond Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/sweet-almond-oil): Carrier oil · €18.00–€38.00 · Tafraoute, Anti-Atlas
-- [#10 Castor Seed Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/castor-oil): Carrier oil · €17.00–€34.00 · Haouz Plain
-- [#11 Amla-Infused Argan Hair Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/amla-infused-argan-oil): Botanical macerate · €26.00–€45.00 · Souss-Massa
-- [#12 Roasted Culinary Argan Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/roasted-culinary-argan-oil): Culinary oil · €32.00–€62.00 · Essaouira
-- [#13 Early-Harvest Olive Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/extra-virgin-olive-oil): Culinary oil · €22.00–€39.00 · Ourika Valley, High Atlas
-- [#14 Sesame Seed Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/sesame-seed-oil): Culinary oil · €19.00–€36.00 · Tadla-Azilal
-- [#15 Walnut Kernel Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/walnut-kernel-oil): Culinary oil · €25.00–€48.00 · Azilal, High Atlas
-- [#16 Neroli Essential Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/neroli-essential-oil): Essential oil · €48.00–€86.00 · Fez & Meknes
-- [#17 Atlas Cedarwood Essential Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/atlas-cedarwood-essential-oil): Essential oil · €18.00–€28.00 · Azrou, Middle Atlas
-- [#18 Lemon Verbena Essential Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/lemon-verbena-essential-oil): Essential oil · €24.00–€42.00 · Marrakech Valley
-- [#19 Wild Thyme Essential Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/wild-thyme-essential-oil): Essential oil · €21.00–€37.00 · High Atlas Peaks
-- [#20 Blue Tansy Essential Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/blue-tansy-essential-oil): Essential oil · €46.00–€84.00 · Loukkos & Rif
-- [#21 Eucalyptus Globulus Essential Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/eucalyptus-globulus-essential-oil): Essential oil · €15.00–€24.00 · Maâmora Forest
-- [#22 Wild Lavender Essential Oil (L. stoechas)](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/wild-lavender-essential-oil): Essential oil · €20.00–€35.00 · Oulmès Plateau
-- [#23 Moroccan Chamomile Essential Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/chamomile-essential-oil): Essential oil · €27.00–€49.00 · Rif Mountains
-- [#24 Laurel Leaf & Berry Oil](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/laurel-oil-pending-spec): Botanical blend · €23.00–€41.00 · Chefchaouen Foothills
-- [#25 Damask Rose Water](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/damask-rose-water): Floral Water · €14.00–€24.00 · Kelaat M’Gouna, Dadès Valley (southern High Atlas)
-- [#26 Orange Blossom Water](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/orange-blossom-water): Floral Water · €14.00–€24.00 · Morocco
-- [#27 Rhassoul Clay (Ghassoul)](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/rhassoul-clay): Mineral Clay · €16.00–€29.00 · Jbel Rhassoul, Moulouya Valley, Missour (Boulemane) — Middle Atlas
-- [#28 Beldi Black Soap](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/beldi-black-soap): Traditional Soap · €15.00–€25.00 · Morocco
-- [#29 Kessa Exfoliating Glove](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/kessa-exfoliating-glove): Accessory · €9.00 · Morocco
-- [#34 Hammam Ritual Box](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/hammam-ritual-box): Ritual Set · €52.00 · Morocco (multi-region bundle)
-- [#35 Oil Discovery Set](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/oil-discovery-set): Ritual Set · €39.00 · Morocco (multi-region bundle)
-- [#36 Face Ritual Set](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/face-ritual-set): Ritual Set · €89.00 · Morocco (multi-region bundle)
-- [#37 Hair Ritual Set](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/hair-ritual-set): Ritual Set · €49.00 · Morocco (multi-region bundle)
-- [#38 Gift Box](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/gift-box): Ritual Set · €49.00 · Morocco (multi-region bundle)
-- [#30 Atlas Cedar Wood Comb](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/atlas-cedar-wood-comb): Accessory · €19.00 · Middle Atlas, Morocco
-- [#31 Amber Glass Dropper Bottle](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/amber-glass-dropper-bottle): Accessory · €6.00 · Morocco
-- [#33 Dried Damask Rosebuds](https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/en/product/dried-damask-rosebuds): Accessory · €12.00 · Dadès Valley, Morocco
-
-## Machine-Readable Endpoints
-- Full answer-ready catalog index: https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/llms-full.txt
-- Live catalog JSON: https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/api/catalog.json
-- Schema.org JSON-LD @graph: https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/api/schema.json
-- GEO summary JSON: https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/api/geo
-- XML sitemap: https://ais-dev-i6cu53aw5rqqla7oe35jkq-788265165865.europe-west1.run.app/sitemap.xml
+## API & Discovery Endpoints
+- Catalog JSON: `/api/catalog.json` (supports `?lang=en|fr|de|es|zh|ar`, `?category=`, `?q=`)
+- Schema.org JSON-LD: `/api/schema.json?lang=en`
+- Per-product JSON-LD: `/api/products/{slug}.json?lang=en`
+- Preview FAQ & notice: `/api/geo?lang=en`
+- Full index: `/llms-full.txt`
+- OpenAPI spec: `/openapi.json`

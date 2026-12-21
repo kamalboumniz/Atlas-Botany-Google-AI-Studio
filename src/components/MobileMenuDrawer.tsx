@@ -1,3 +1,4 @@
+import React from 'react';
 import { ChevronRight, Heart, MessageSquareText, Search, X } from 'lucide-react';
 import { AccessibleDialog } from './AccessibleDialog';
 import { AtlasEmblem } from './BotanicalVisual';
@@ -259,8 +260,8 @@ export function MobileMenuDrawer({
 
         <div className="space-y-2">
           <p className="text-[11px] uppercase tracking-[0.14em] text-[#6B675E]">{t.common.currency}</p>
-          <div className="grid grid-cols-4 gap-1.5">
-            {(['EUR', 'USD', 'GBP', 'MAD'] as Currency[]).map((c) => (
+          <div className="grid grid-cols-3 gap-1.5">
+            {(['EUR', 'USD', 'MAD'] as Currency[]).map((c) => (
               <button
                 key={c}
                 type="button"
