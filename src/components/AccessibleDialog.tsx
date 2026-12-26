@@ -109,9 +109,10 @@ export function AccessibleDialog({
   if (variant === 'drawer-end' || variant === 'drawer-start') {
     const alignClass = variant === 'drawer-end' ? 'justify-end' : 'justify-start';
     const borderClass = variant === 'drawer-end' ? 'border-s' : 'border-e';
+    const animClass = variant === 'drawer-end' ? 'animate-drawer-end' : 'animate-drawer-start';
     return (
       <div
-        className={`fixed inset-0 z-50 flex ${alignClass} bg-[#181816]/45 backdrop-blur-xs`}
+        className={`fixed inset-0 z-50 flex ${alignClass} bg-[#1B1916]/48 backdrop-blur-xs animate-backdrop-in`}
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -123,7 +124,7 @@ export function AccessibleDialog({
           aria-modal="true"
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
-          className={`w-full ${maxWidthClass} bg-[#FAF9F7] h-full flex flex-col shadow-2xl ${borderClass} border-[#E4E0D8] outline-none ${className}`}
+          className={`w-full ${maxWidthClass} bg-[#F3EEE4] h-full flex flex-col shadow-[0_24px_64px_rgba(27,25,22,0.28)] ${borderClass} border-[#DDD4C4] outline-none ${animClass} ${className}`}
         >
           {children}
         </div>
@@ -133,7 +134,7 @@ export function AccessibleDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#181816]/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#1B1916]/52 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-backdrop-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -145,7 +146,7 @@ export function AccessibleDialog({
         aria-modal="true"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        className={`bg-[#FAF9F7] w-full ${maxWidthClass} max-h-[92vh] overflow-y-auto border border-[#E4E0D8] shadow-2xl relative outline-none ${className}`}
+        className={`bg-[#F3EEE4] w-full ${maxWidthClass} max-h-[92vh] overflow-y-auto border border-[#DDD4C4] shadow-[0_28px_72px_rgba(27,25,22,0.3)] relative outline-none animate-modal-in ${className}`}
       >
         {children}
       </div>

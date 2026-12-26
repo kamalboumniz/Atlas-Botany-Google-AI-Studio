@@ -37,19 +37,19 @@ export function SavedDrawer({
       maxWidthClass="max-w-md"
       ariaLabelledBy="saved-drawer-title"
     >
-      <div className="px-6 py-4 bg-white border-b border-[#E4E0D8] flex items-center justify-between">
+      <div className="px-6 py-4 bg-[#FBF9F4] border-b border-[#DDD4C4] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Heart className="w-4 h-4 text-[#4F533A]" strokeWidth={1.6} />
-          <h2 id="saved-drawer-title" className="font-display text-2xl font-medium text-[#181816]">
+          <Heart className="w-4 h-4 text-[#3D4632]" strokeWidth={1.6} />
+          <h2 id="saved-drawer-title" className="font-display text-2xl font-medium text-[#1B1916]">
             {t.saved.title}
           </h2>
-          <span className="font-mono text-xs text-[#6B675E] tabular-nums">({savedItems.length})</span>
+          <span className="font-mono text-xs text-[#6E6659] tabular-nums">({savedItems.length})</span>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={t.common.close}
-          className="p-2 text-[#5C584F] hover:text-[#181816] border border-transparent hover:border-[#E4E0D8] transition-colors cursor-pointer"
+          className="p-2 text-[#575148] hover:text-[#1B1916] border border-transparent hover:border-[#DDD4C4] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -58,9 +58,9 @@ export function SavedDrawer({
       <div className="flex-1 overflow-y-auto p-6 space-y-4">
         {savedItems.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center py-12">
-            <Heart className="w-8 h-8 text-[#C5BFB2] mb-3" strokeWidth={1.4} />
-            <h3 className="font-display text-2xl text-[#181816]">{t.saved.emptyTitle}</h3>
-            <p className="text-sm text-[#6B675E] mt-2 max-w-xs">{t.saved.emptyBody}</p>
+            <Heart className="w-8 h-8 text-[#C2B8A3] mb-3" strokeWidth={1.4} />
+            <h3 className="font-display text-2xl text-[#1B1916]">{t.saved.emptyTitle}</h3>
+            <p className="text-sm text-[#6E6659] mt-2 max-w-xs">{t.saved.emptyBody}</p>
           </div>
         ) : (
           savedItems.map((item) => {
@@ -70,7 +70,10 @@ export function SavedDrawer({
                 ? item.inci
                 : ct.collections[item.collection || 'oils'];
             return (
-              <div key={item.id} className="bg-white border border-[#E4E0D8] p-3 flex gap-3">
+              <div
+                key={item.id}
+                className="bg-[#FBF9F4] border border-[#DDD4C4] hover:border-[#BFB49F] transition-colors p-3 flex gap-3"
+              >
                 <a
                   href={href}
                   onClick={(e) => {
@@ -99,16 +102,16 @@ export function SavedDrawer({
                         onClose();
                         onOpenProduct(item);
                       }}
-                      className="font-display text-lg text-[#181816] hover:text-[#4F533A] leading-tight block truncate"
+                      className="font-display text-lg text-[#1B1916] hover:text-[#3D4632] leading-tight block truncate transition-colors"
                     >
                       {item.name[lang]}
                     </a>
-                    <p className="text-[11px] font-mono text-[#6B675E] truncate mt-0.5">
+                    <p className="text-[11px] font-mono text-[#6E6659] truncate mt-0.5">
                       <bdi dir={'inci' in item && item.inci ? 'ltr' : undefined}>{secondaryLine}</bdi>
                     </p>
                   </div>
                   <div className="flex items-center justify-between pt-2">
-                    <span className="font-mono text-xs text-[#181816] tabular-nums">
+                    <span className="font-mono text-xs text-[#1B1916] tabular-nums">
                       <bdi dir="ltr">{formatPrice(getStartingPriceEur(item), currency, lang)}</bdi>
                     </span>
                     <div className="flex items-center gap-2">
@@ -119,7 +122,7 @@ export function SavedDrawer({
                           onClose();
                           onOpenProduct(item);
                         }}
-                        className="text-xs text-[#4F533A] hover:underline font-medium"
+                        className="text-xs text-[#3D4632] hover:underline font-medium"
                       >
                         {t.saved.viewProduct}
                       </a>
@@ -127,7 +130,7 @@ export function SavedDrawer({
                         type="button"
                         onClick={() => onRemove(item.id)}
                         aria-label={`${t.saved.remove}: ${item.name[lang]}`}
-                        className="p-1 text-[#7D786E] hover:text-[#9A3A3A] cursor-pointer"
+                        className="p-1 text-[#6E6659] hover:text-[#9A3A3A] transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

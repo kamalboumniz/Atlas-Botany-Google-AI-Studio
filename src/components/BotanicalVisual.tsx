@@ -32,6 +32,22 @@ export function AtlasEmblem({ className = 'w-6 h-6' }: { className?: string }) {
   );
 }
 
+/**
+ * Quiet architectural botanical rule used sparingly to pace major editorial chapters.
+ */
+export function BotanicalDivider({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex items-center justify-center gap-4 text-[#8B6B3E]/70 ${className}`}
+    >
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D6CCB9] to-[#C8BA9F]" />
+      <AtlasEmblem className="w-5 h-4 shrink-0" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D6CCB9] to-[#C8BA9F]" />
+    </div>
+  );
+}
+
 interface ResponsivePictureProps {
   base: string;
   alt: string;
@@ -177,7 +193,7 @@ export function OilImageFrame({
 
   if (dedicatedBase && !failed) {
     return (
-      <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#EFECE6] ${className}`}>
+      <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#E9E2D4] ${className}`}>
         <ResponsivePicture
           base={dedicatedBase}
           alt={alt}
@@ -188,15 +204,15 @@ export function OilImageFrame({
           thumbnail={thumbnail}
           objectPosition={hasRefPackshot ? oil.imagePosition || '50% 50%' : '50% 50%'}
           onError={() => setFailed(true)}
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
         />
         {showBadges && showIndex && (
-          <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FAF9F7]/92 backdrop-blur-xs text-[#181816] border border-[#E4E0D8]/80 font-mono text-[11px] tabular-nums tracking-wide">
+          <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FBF9F4]/92 backdrop-blur-xs text-[#1B1916] border border-[#DDD4C4]/90 font-mono text-[11px] tabular-nums tracking-wide">
             No. {oil.number}
           </div>
         )}
         {showBadges && showPreviewTag && (
-          <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#181816]/72 text-[#FAF9F7] text-[10px] tracking-wide">
+          <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#1B1916]/76 text-[#FBF9F4] text-[10px] tracking-wide">
             {hasRefPackshot ? REF_SHOT_TAG[lang] : PREVIEW_TAG[lang]}
           </div>
         )}
@@ -213,22 +229,22 @@ export function OilImageFrame({
 
   return (
     <div
-      className={`relative ${aspectClass} w-full overflow-hidden bg-[#F1ECE3] flex items-center justify-center ${className}`}
+      className={`relative ${aspectClass} w-full overflow-hidden bg-[#EBE4D6] flex items-center justify-center ${className}`}
     >
-      {/* Clean mineral alabaster studio sweep (no unrelated photo blurred behind bottle) */}
+      {/* Clean mineral travertine studio sweep */}
       <div
         aria-hidden="true"
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, #F6F3EC 0%, #EFE9DD 66%, #E2D9C8 69%, #D7CCB7 100%)',
+            'linear-gradient(180deg, #F3EEE4 0%, #EAE2D3 66%, #DDD2BE 69%, #D1C4AC 100%)',
         }}
       />
 
       {/* Soft caustic shadow matching the illustrative oil tone */}
       <div
         aria-hidden="true"
-        className="absolute bottom-[10%] left-1/2 -translate-x-1/2 w-[50%] h-[14%] rounded-full blur-md"
+        className="absolute bottom-[10%] start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[50%] h-[14%] rounded-full blur-md"
         style={{
           background: `radial-gradient(ellipse at center, ${palette.glow} 0%, rgba(24,20,14,0.12) 60%, transparent 82%)`,
         }}
@@ -268,7 +284,7 @@ export function OilImageFrame({
         >
           <div
             aria-hidden="true"
-            className="absolute top-0 left-1/2 -translate-x-1/2 w-[5px] h-[15%] bg-gradient-to-r from-white/55 via-transparent to-white/40 border-x border-white/30"
+            className="absolute top-0 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[5px] h-[15%] bg-gradient-to-r from-white/55 via-transparent to-white/40 border-x border-white/30"
           />
           <div
             aria-hidden="true"
@@ -315,18 +331,13 @@ export function OilImageFrame({
       </div>
 
       {showBadges && showIndex && (
-        <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FAF9F7]/92 backdrop-blur-xs text-[#181816] border border-[#E4E0D8]/80 font-mono text-[11px] tabular-nums tracking-wide flex items-center gap-1.5 z-20">
-          <span
-            className="w-2 h-2 rounded-full border border-black/15 shrink-0"
-            style={{ backgroundColor: palette.mid }}
-            aria-hidden="true"
-          />
+        <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FBF9F4]/92 backdrop-blur-xs text-[#1B1916] border border-[#DDD4C4]/90 font-mono text-[11px] tabular-nums tracking-wide z-20">
           <span>No. {oil.number}</span>
         </div>
       )}
 
       {showBadges && showPreviewTag && (
-        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#FAF9F7]/90 border border-[#DFD8CA] text-[#5C584F] text-[10px] tracking-wide z-20">
+        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#FBF9F4]/92 border border-[#DDD4C4] text-[#575148] text-[10px] tracking-wide z-20">
           {PREVIEW_TAG[lang]}
         </div>
       )}

@@ -26,12 +26,12 @@ export function PolicyModal({ policyId, lang, onClose, onSelectPolicy }: PolicyM
     >
       {policy && policyId && (
         <div className="p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E0D8]">
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#DDD4C4]">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.16em] text-[#82673C] font-medium">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#8B6B3E] font-medium">
                 {policy.updated}
               </p>
-              <h2 id="policy-modal-title" className="font-display text-3xl font-medium text-[#181816] mt-1">
+              <h2 id="policy-modal-title" className="font-display text-3xl font-medium text-[#1B1916] mt-1">
                 {policy.title}
               </h2>
             </div>
@@ -39,13 +39,13 @@ export function PolicyModal({ policyId, lang, onClose, onSelectPolicy }: PolicyM
               type="button"
               onClick={onClose}
               aria-label={t.common.close}
-              className="p-2 text-[#5C584F] hover:text-[#181816] border border-[#E4E0D8] bg-white cursor-pointer"
+              className="p-2 text-[#575148] hover:text-[#1B1916] border border-[#DDD4C4] bg-[#FBF9F4] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex flex-wrap gap-2 py-4 border-b border-[#ECE8DF]">
+          <div className="flex flex-wrap gap-2 py-4 border-b border-[#E8E1D3]">
             {POLICY_IDS.map((id) => (
               <button
                 key={id}
@@ -53,8 +53,8 @@ export function PolicyModal({ policyId, lang, onClose, onSelectPolicy }: PolicyM
                 onClick={() => onSelectPolicy(id)}
                 className={`px-2.5 py-1 text-xs border transition-colors cursor-pointer ${
                   id === policyId
-                    ? 'bg-[#181816] text-[#FAF9F7] border-[#181816]'
-                    : 'bg-white text-[#5C584F] border-[#E4E0D8] hover:border-[#181816]'
+                    ? 'bg-[#1B1916] text-[#FBF9F4] border-[#1B1916]'
+                    : 'bg-[#FBF9F4] text-[#575148] border-[#DDD4C4] hover:border-[#3D4632]'
                 }`}
               >
                 {t.policies[id].title}
@@ -62,17 +62,17 @@ export function PolicyModal({ policyId, lang, onClose, onSelectPolicy }: PolicyM
             ))}
           </div>
 
-          <div className="py-6 space-y-4 text-sm text-[#4A463E] leading-relaxed">
+          <div className="py-6 space-y-4 text-sm text-[#575148] leading-relaxed">
             {policy.body.map((paragraph, idx) => (
               <p key={idx}>{paragraph}</p>
             ))}
           </div>
 
-          <div className="pt-4 border-t border-[#E4E0D8] flex justify-end">
+          <div className="pt-4 border-t border-[#DDD4C4] flex justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 bg-[#181816] text-[#FAF9F7] text-xs uppercase tracking-[0.14em] cursor-pointer"
+              className="px-5 py-2.5 bg-[#1B1916] hover:bg-[#3D4632] text-[#FBF9F4] text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
             >
               {t.common.close}
             </button>

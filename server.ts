@@ -218,11 +218,11 @@ function renderNotFoundPage(req: Request): string {
     <meta name="robots" content="noindex, nofollow" />
     <title>404 — AtlasBotany</title>
     <style>
-      body { font-family: system-ui, -apple-system, sans-serif; background: #FAF9F7; color: #181816; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; padding: 24px; }
-      main { max-width: 440px; border: 1px solid #E4E0D8; background: #FFFFFF; padding: 32px; }
+      body { font-family: system-ui, -apple-system, sans-serif; background: #F3EEE4; color: #1B1916; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; padding: 24px; }
+      main { max-width: 440px; border: 1px solid #DDD4C4; background: #FBF9F4; padding: 32px; }
       h1 { font-family: Georgia, serif; font-size: 28px; margin: 0 0 12px; font-weight: 500; }
-      p { color: #5C584F; font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
-      a { display: inline-block; background: #181816; color: #FAF9F7; text-decoration: none; padding: 10px 18px; font-size: 13px; }
+      p { color: #575148; font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+      a { display: inline-block; background: #1B1916; color: #FBF9F4; text-decoration: none; padding: 10px 18px; font-size: 13px; }
     </style>
   </head>
   <body>

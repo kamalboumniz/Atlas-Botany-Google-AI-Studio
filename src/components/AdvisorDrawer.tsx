@@ -86,7 +86,7 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
             onClose();
             onOpenProduct(found.product);
           }}
-          className="text-[#4F533A] font-medium underline underline-offset-2 hover:text-[#181816] cursor-pointer"
+          className="text-[#3D4632] font-medium underline underline-offset-2 hover:text-[#1B1916] cursor-pointer"
         >
           {part}
         </button>
@@ -102,36 +102,36 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
       maxWidthClass="max-w-md"
       ariaLabelledBy="advisor-drawer-title"
     >
-      <div className="flex items-start justify-between gap-4 px-6 py-5 bg-white border-b border-[#E4E0D8]">
+      <div className="flex items-start justify-between gap-4 px-6 py-5 bg-[#FBF9F4] border-b border-[#DDD4C4]">
         <div>
-          <h2 id="advisor-drawer-title" className="font-display text-2xl font-semibold text-[#181816]">
+          <h2 id="advisor-drawer-title" className="font-display text-2xl font-semibold text-[#1B1916]">
             {t.advisor.title}
           </h2>
-          <p className="text-xs text-[#5C5952] mt-1 leading-relaxed">{t.advisor.subtitle}</p>
+          <p className="text-xs text-[#575148] mt-1 leading-relaxed">{t.advisor.subtitle}</p>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={t.common.close}
-          className="w-9 h-9 flex items-center justify-center border border-[#E4E0D8] hover:bg-[#181816] hover:text-[#FAF9F7] transition-colors shrink-0 cursor-pointer"
+          className="w-9 h-9 flex items-center justify-center border border-[#DDD4C4] text-[#575148] hover:bg-[#1B1916] hover:text-[#FBF9F4] transition-colors shrink-0 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="px-6 py-2.5 bg-[#F2F0EC] border-b border-[#E4E0D8] text-[11px] text-[#5C5952]">
+      <div className="px-6 py-2.5 bg-[#E9E2D4] border-b border-[#DDD4C4] text-[11px] text-[#575148]">
         {t.advisor.privacyNote}
       </div>
 
       <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
         {messages.length === 0 && (
-          <div className="space-y-3 py-4">
+          <div className="space-y-2.5 py-3">
             {t.advisor.starterQuestions.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => ask(q)}
-                className="w-full text-start px-4 py-3 text-xs border border-[#D8D3C8] bg-white text-[#181816] hover:border-[#181816] transition-colors cursor-pointer"
+                className="w-full text-start px-4 py-3 text-xs border border-[#D4CBB9] bg-[#FBF9F4] text-[#1B1916] hover:border-[#3D4632] hover:bg-[#F3EEE4]/70 transition-colors cursor-pointer"
               >
                 {q}
               </button>
@@ -144,8 +144,8 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
             key={idx}
             className={`p-4 text-xs leading-relaxed whitespace-pre-line ${
               m.role === 'user'
-                ? 'bg-[#181816] text-[#FAF9F7] ms-8'
-                : 'bg-white text-[#181816] border border-[#E4E0D8] me-4'
+                ? 'bg-[#1B1916] text-[#FBF9F4] ms-8'
+                : 'bg-[#FBF9F4] text-[#1B1916] border border-[#DDD4C4] me-4'
             }`}
           >
             {m.role === 'assistant' ? renderLinkedAnswer(m.text) : m.text}
@@ -153,8 +153,8 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
         ))}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-[#5C5952] px-2">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          <div className="flex items-center gap-2 text-xs text-[#575148] px-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#3D4632]" />
             <span>{t.advisor.thinking}</span>
           </div>
         )}
@@ -171,19 +171,19 @@ export function AdvisorDrawer({ open, onClose, lang, onOpenProduct }: AdvisorDra
           e.preventDefault();
           ask(input);
         }}
-        className="p-4 border-t border-[#E4E0D8] bg-[#F2F0EC] flex gap-2"
+        className="p-4 border-t border-[#DDD4C4] bg-[#E9E2D4] flex gap-2"
       >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t.advisor.placeholder}
           aria-label={t.advisor.placeholder}
-          className="flex-1 px-3.5 py-2.5 text-xs bg-[#FAF9F7] border border-[#D8D3C8] text-[#181816] focus:outline-none focus:border-[#181816]"
+          className="flex-1 px-3.5 py-2.5 text-xs bg-[#FBF9F4] border border-[#D4CBB9] text-[#1B1916] focus:outline-none focus:border-[#3D4632] transition-colors"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
-          className="px-4 py-2.5 bg-[#4F533A] text-[#FAF9F7] text-xs font-semibold hover:bg-[#3E422D] transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="px-4 py-2.5 bg-[#3D4632] text-[#FBF9F4] text-xs font-semibold hover:bg-[#2F3726] transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           <Send className="w-3.5 h-3.5" />
           <span>{t.advisor.send}</span>

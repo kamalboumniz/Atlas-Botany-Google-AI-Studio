@@ -126,18 +126,18 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
       ariaLabelledBy="wholesale-modal-title"
     >
       <div className="p-6 sm:p-8">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E0D8]">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#DDD4C4]">
           <div>
-            <h2 id="wholesale-modal-title" className="font-display text-3xl font-medium text-[#181816]">
+            <h2 id="wholesale-modal-title" className="font-display text-3xl font-medium text-[#1B1916]">
               {t.wholesale.title}
             </h2>
-            <p className="text-xs text-[#6B675E] mt-1 leading-relaxed">{t.wholesale.subtitle}</p>
+            <p className="text-xs text-[#6E6659] mt-1 leading-relaxed">{t.wholesale.subtitle}</p>
           </div>
           <button
             type="button"
             onClick={resetAndClose}
             aria-label={t.common.close}
-            className="p-2 text-[#5C584F] hover:text-[#181816] border border-[#E4E0D8] bg-white cursor-pointer"
+            className="p-2 text-[#575148] hover:text-[#1B1916] border border-[#DDD4C4] bg-[#FBF9F4] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -145,17 +145,17 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
 
         {reference ? (
           <div className="py-10 text-center space-y-4">
-            <CheckCircle2 className="w-10 h-10 text-[#4F533A] mx-auto" strokeWidth={1.5} />
-            <h3 className="font-display text-3xl text-[#181816]">{t.wholesale.successTitle}</h3>
-            <p className="text-sm text-[#5C584F] leading-relaxed">{t.wholesale.successBody}</p>
-            <p className="font-mono text-xs text-[#181816] bg-white border border-[#E4E0D8] inline-block px-3 py-1.5">
+            <CheckCircle2 className="w-10 h-10 text-[#3D4632] mx-auto" strokeWidth={1.5} />
+            <h3 className="font-display text-3xl text-[#1B1916]">{t.wholesale.successTitle}</h3>
+            <p className="text-sm text-[#575148] leading-relaxed">{t.wholesale.successBody}</p>
+            <p className="font-mono text-xs text-[#1B1916] bg-[#FBF9F4] border border-[#DDD4C4] inline-block px-3 py-1.5">
               <bdi dir="ltr">{reference}</bdi>
             </p>
             <div>
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="mt-2 px-6 py-2.5 bg-[#181816] text-[#FAF9F7] text-xs uppercase tracking-[0.14em] cursor-pointer"
+                className="mt-2 px-6 py-2.5 bg-[#1B1916] hover:bg-[#3D4632] text-[#FBF9F4] text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
               >
                 {t.common.close}
               </button>
@@ -174,7 +174,7 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
             )}
 
             <div>
-              <label htmlFor="ws-company" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+              <label htmlFor="ws-company" className="block text-[11px] uppercase tracking-[0.12em] text-[#575148] mb-1">
                 {t.wholesale.company} *
               </label>
               <input
@@ -182,13 +182,13 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
                 required
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
+                className="w-full px-3 py-2.5 bg-[#FBF9F4] border border-[#D4CBB9] text-sm outline-none focus:border-[#3D4632] transition-colors"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ws-email" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                <label htmlFor="ws-email" className="block text-[11px] uppercase tracking-[0.12em] text-[#575148] mb-1">
                   {t.wholesale.email} *
                 </label>
                 <input
@@ -197,11 +197,11 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
+                  className="w-full px-3 py-2.5 bg-[#FBF9F4] border border-[#D4CBB9] text-sm outline-none focus:border-[#3D4632] transition-colors"
                 />
               </div>
               <div>
-                <label htmlFor="ws-country" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+                <label htmlFor="ws-country" className="block text-[11px] uppercase tracking-[0.12em] text-[#575148] mb-1">
                   {t.bag.country} *
                 </label>
                 <input
@@ -209,20 +209,20 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
                   required
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
+                  className="w-full px-3 py-2.5 bg-[#FBF9F4] border border-[#D4CBB9] text-sm outline-none focus:border-[#3D4632] transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="ws-volume" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+              <label htmlFor="ws-volume" className="block text-[11px] uppercase tracking-[0.12em] text-[#575148] mb-1">
                 {t.wholesale.volume} *
               </label>
               <select
                 id="ws-volume"
                 value={volume}
                 onChange={(e) => setVolume(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816]"
+                className="w-full px-3 py-2.5 bg-[#FBF9F4] border border-[#D4CBB9] text-sm outline-none focus:border-[#3D4632] transition-colors"
               >
                 <option value="1L – 5L">1L – 5L</option>
                 <option value="5L – 25L">5L – 25L</option>
@@ -233,25 +233,25 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
 
             {/* Selectable catalog items where wholesaleAvailable === true */}
             <div>
-              <span className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1.5">
+              <span className="block text-[11px] uppercase tracking-[0.12em] text-[#575148] mb-1.5">
                 {t.wholesale.oils} *
               </span>
-              <div className="max-h-36 overflow-y-auto bg-white border border-[#D7D2C7] p-2.5 space-y-1.5">
+              <div className="max-h-36 overflow-y-auto bg-[#FBF9F4] border border-[#D4CBB9] p-2.5 space-y-1.5">
                 {wholesaleProducts.map((p) => {
                   const checked = selectedIds.includes(p.id);
                   return (
                     <label
                       key={p.id}
-                      className="flex items-center gap-2 text-xs text-[#181816] cursor-pointer py-0.5"
+                      className="flex items-center gap-2 text-xs text-[#1B1916] cursor-pointer py-0.5"
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleProduct(p.id)}
-                        className="accent-[#4F533A]"
+                        className="accent-[#3D4632]"
                       />
                       <span className="truncate">{p.name[lang]}</span>
-                      <span className="text-[10px] text-[#7D786E] ms-auto shrink-0">
+                      <span className="text-[10px] text-[#6E6659] ms-auto shrink-0">
                         {ct.collections[p.collection || 'oils']}
                       </span>
                     </label>
@@ -264,12 +264,12 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
                 value={oils}
                 onChange={(e) => setOils(e.target.value)}
                 placeholder={t.bag.notes}
-                className="mt-2 w-full px-3 py-2 bg-white border border-[#D7D2C7] text-xs outline-none focus:border-[#181816] resize-none"
+                className="mt-2 w-full px-3 py-2 bg-[#FBF9F4] border border-[#D4CBB9] text-xs outline-none focus:border-[#3D4632] resize-none transition-colors"
               />
             </div>
 
             <div>
-              <label htmlFor="ws-notes" className="block text-[11px] uppercase tracking-[0.12em] text-[#5C584F] mb-1">
+              <label htmlFor="ws-notes" className="block text-[11px] uppercase tracking-[0.12em] text-[#575148] mb-1">
                 {t.bag.notes}
               </label>
               <textarea
@@ -277,14 +277,14 @@ export function WholesaleModal({ open, lang, onClose }: WholesaleModalProps) {
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2.5 bg-white border border-[#D7D2C7] text-sm outline-none focus:border-[#181816] resize-none"
+                className="w-full px-3 py-2.5 bg-[#FBF9F4] border border-[#D4CBB9] text-sm outline-none focus:border-[#3D4632] resize-none transition-colors"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-[#181816] text-[#FAF9F7] hover:bg-[#2E2E2A] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full py-3.5 bg-[#1B1916] text-[#FBF9F4] hover:bg-[#3D4632] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               {submitting ? (
                 <>
