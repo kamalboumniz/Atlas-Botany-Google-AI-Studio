@@ -254,7 +254,7 @@ export function ProductDetailModal({
       maxWidthClass="max-w-5xl"
       ariaLabelledBy="product-modal-title"
     >
-      <div className="relative bg-[#F3EEE4]">
+      <div className="relative bg-[#E5ECE0]">
         <button
           type="button"
           onClick={() => {
@@ -262,20 +262,20 @@ export function ProductDetailModal({
             onClose();
           }}
           aria-label={t.common.close}
-          className="sticky top-3 float-end me-3 mt-3 z-30 p-2 bg-[#FBF9F4]/95 border border-[#DDD4C4] text-[#1B1916] hover:bg-white hover:border-[#3D4632] transition-colors cursor-pointer"
+          className="sticky top-3 float-end me-3 mt-3 z-30 p-2 bg-[#FDFCF9]/95 border border-[#BAC6B0] text-[#181D15] hover:bg-white hover:border-[#2A3423] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 clear-both -mt-10 lg:mt-0">
           {/* Visual column */}
-          <div className="lg:col-span-5 bg-[#E9E2D4] flex flex-col justify-between border-b lg:border-b-0 lg:border-e border-[#DDD4C4]">
+          <div className="lg:col-span-5 bg-[#D7E0D0] flex flex-col justify-between border-b lg:border-b-0 lg:border-e border-[#BAC6B0]">
             <div className="p-5 sm:p-6 lg:p-8 flex-1 flex flex-col justify-center">
               {gallerySlides ? (
                 <div className="space-y-3">
                   {/* Desktop active slide */}
-                  <div className="hidden sm:block p-2 bg-[#FBF9F4] border border-[#DDD4C4] shadow-[0_10px_28px_rgba(27,25,22,0.06)]">
-                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#EBE4D6]">
+                  <div className="hidden sm:block p-2 bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_10px_28px_rgba(24,29,21,0.09)]">
+                    <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#ECEFE8]">
                       <ResponsivePicture
                         base={gallerySlides[galleryIdx].base}
                         alt={gallerySlides[galleryIdx].alt}
@@ -284,7 +284,7 @@ export function ProductDetailModal({
                         sizes="(max-width: 1024px) 90vw, 420px"
                         priority={galleryIdx === 0}
                       />
-                      <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FBF9F4]/92 backdrop-blur-xs text-[#1B1916] border border-[#DDD4C4]/90 font-mono text-[11px] tabular-nums tracking-wide">
+                      <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FDFCF9]/94 backdrop-blur-xs text-[#181D15] border border-[#BAC6B0] font-mono text-[11px] tabular-nums tracking-wide">
                         No. {product.number}
                       </div>
                       <FavoriteButton
@@ -298,7 +298,7 @@ export function ProductDetailModal({
                     </div>
                   </div>
                   {/* Mobile touch swipe scroll-snap gallery */}
-                  <div className="sm:hidden relative border border-[#DDD4C4] bg-[#EBE4D6]">
+                  <div className="sm:hidden relative border border-[#BAC6B0] bg-[#ECEFE8]">
                     <FavoriteButton
                       productId={product.id}
                       productName={product.name[lang]}
@@ -338,7 +338,7 @@ export function ProductDetailModal({
                       aria-label={gl.prev}
                       onClick={() => goToGallerySlide(galleryIdx - 1)}
                       disabled={galleryIdx === 0}
-                      className="absolute start-2 top-1/2 -translate-y-1/2 p-1.5 bg-[#FBF9F4]/92 border border-[#D4CBB9] text-[#1B1916] disabled:opacity-35 cursor-pointer"
+                      className="absolute start-2 top-1/2 -translate-y-1/2 p-1.5 bg-[#FDFCF9]/94 border border-[#BAC6B0] text-[#181D15] disabled:opacity-35 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
                     </button>
@@ -347,7 +347,7 @@ export function ProductDetailModal({
                       aria-label={gl.next}
                       onClick={() => goToGallerySlide(galleryIdx + 1)}
                       disabled={galleryIdx === gallerySlides.length - 1}
-                      className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 bg-[#FBF9F4]/92 border border-[#D4CBB9] text-[#1B1916] disabled:opacity-35 cursor-pointer"
+                      className="absolute end-2 top-1/2 -translate-y-1/2 p-1.5 bg-[#FDFCF9]/94 border border-[#BAC6B0] text-[#181D15] disabled:opacity-35 cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4 rtl:rotate-180" />
                     </button>
@@ -356,7 +356,7 @@ export function ProductDetailModal({
                         <span
                           key={slide.base}
                           className={`h-1 transition-all ${
-                            idx === galleryIdx ? 'w-5 bg-[#1B1916]' : 'w-2 bg-[#FBF9F4]/85'
+                            idx === galleryIdx ? 'w-5 bg-[#2A3423]' : 'w-2 bg-[#FDFCF9]/85'
                           }`}
                         />
                       ))}
@@ -371,10 +371,10 @@ export function ProductDetailModal({
                         onClick={() => goToGallerySlide(idx)}
                         aria-label={slide.label}
                         aria-pressed={idx === galleryIdx}
-                        className={`relative aspect-[4/5] overflow-hidden border transition-all cursor-pointer bg-[#EBE4D6] ${
+                        className={`relative aspect-[4/5] overflow-hidden border transition-all cursor-pointer bg-[#ECEFE8] ${
                           idx === galleryIdx
-                            ? 'border-[#3D4632] ring-1 ring-[#3D4632]'
-                            : 'border-[#D4CBB9] opacity-75 hover:opacity-100'
+                            ? 'border-[#2A3423] ring-1 ring-[#2A3423]'
+                            : 'border-[#BAC6B0] opacity-75 hover:opacity-100'
                         }`}
                       >
                         <img
@@ -391,7 +391,7 @@ export function ProductDetailModal({
                   </div>
                 </div>
               ) : (
-                <div className="relative p-2 bg-[#FBF9F4] border border-[#DDD4C4] shadow-[0_10px_28px_rgba(27,25,22,0.06)]">
+                <div className="relative p-2 bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_10px_28px_rgba(24,29,21,0.09)]">
                   <OilImageFrame
                     oil={product}
                     alt={product.name[lang]}
@@ -410,13 +410,13 @@ export function ProductDetailModal({
                 </div>
               )}
               {(showOwnerNotes ? product.photoNote?.[lang] : ct.catalogUi.customerPhotoNote) && (
-                <p className="mt-3 text-[11px] leading-relaxed text-[#575148] bg-[#FBF9F4] border border-[#DDD4C4] p-2.5">
+                <p className="mt-3 text-[11px] leading-relaxed text-[#485042] bg-[#FDFCF9] border border-[#BAC6B0] p-2.5">
                   {showOwnerNotes && product.photoNote
                     ? product.photoNote[lang]
                     : ct.catalogUi.customerPhotoNote}
                 </p>
               )}
-              <div className="mt-4 flex items-center justify-between text-xs text-[#6E6659]">
+              <div className="mt-4 flex items-center justify-between text-xs text-[#5D6656]">
                 <span className="font-mono tabular-nums">
                   <bdi dir="ltr">SKU AB-{product.number}-{activeVariant.size.replace(/\s+/g, '').toUpperCase()}</bdi>
                 </span>
@@ -425,7 +425,7 @@ export function ProductDetailModal({
                     href={`/api/products/${encodeURIComponent(product.slug)}.json?lang=${lang}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-[#1B1916] underline-offset-4 hover:underline"
+                    className="inline-flex items-center gap-1 hover:text-[#181D15] underline-offset-4 hover:underline"
                   >
                     <Code2 className="w-3.5 h-3.5" />
                     {t.product.jsonLdLink}
@@ -434,7 +434,7 @@ export function ProductDetailModal({
               </div>
             </div>
 
-            <div className="px-5 sm:px-6 py-4 border-t border-[#DDD4C4] bg-[#FBF9F4] flex items-center justify-between gap-3">
+            <div className="px-5 sm:px-6 py-4 border-t border-[#BAC6B0] bg-[#FDFCF9] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-[11px] uppercase tracking-[0.14em] text-[#8B6B3E] font-medium">
                   {t.product.voiceTitle}
@@ -446,8 +446,8 @@ export function ProductDetailModal({
                 onClick={handlePlayVoice}
                 className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors cursor-pointer ${
                   voiceState === 'playing'
-                    ? 'border-[#3D4632] bg-[#3D4632] text-[#FBF9F4]'
-                    : 'border-[#1B1916] bg-[#FBF9F4] text-[#1B1916] hover:bg-[#1B1916] hover:text-[#FBF9F4]'
+                    ? 'border-[#2A3423] bg-[#2A3423] text-[#FDFCF9]'
+                    : 'border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9]'
                 }`}
               >
                 {voiceState === 'loading' ? (
@@ -485,23 +485,23 @@ export function ProductDetailModal({
                 <button
                   type="button"
                   onClick={() => onToggleSave(product.id)}
-                  className="inline-flex items-center gap-1.5 text-xs text-[#575148] hover:text-[#1B1916] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-[#485042] hover:text-[#181D15] transition-colors cursor-pointer"
                 >
-                  <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#3D4632] text-[#3D4632]' : ''}`} />
+                  <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#2A3423] text-[#2A3423]' : ''}`} />
                   {isSaved ? t.catalog.saved : t.catalog.save}
                 </button>
               </div>
               <h2
                 id="product-modal-title"
-                className="font-display text-3xl sm:text-4xl font-medium text-[#1B1916] mt-1.5 leading-tight"
+                className="font-display text-3xl sm:text-4xl font-medium text-[#181D15] mt-1.5 leading-tight"
               >
                 {product.name[lang]}
               </h2>
-              <p className="text-sm text-[#6E6659] mt-1">{product.subtitle[lang]}</p>
+              <p className="text-sm text-[#5D6656] mt-1">{product.subtitle[lang]}</p>
 
               {/* PDO badge shown strictly only when pdoVerified === true */}
               {product.pdoVerified === true && (
-                <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#EEF2E7] border border-[#C1CEAE] text-[11px] text-[#334124]">
+                <div className="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FDFCF9] border border-[#BAC6B0] text-[11px] text-[#2A3423]">
                   <BadgeCheck className="w-3.5 h-3.5" />
                   <span>{ct.catalogUi.pdoBadge}</span>
                 </div>
@@ -512,23 +512,23 @@ export function ProductDetailModal({
             </div>
 
             {/* Price & Set Savings Summary */}
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-y border-[#DDD4C4] py-3.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-3 border-y border-[#BAC6B0] py-3.5">
               <div>
-                <div className="font-mono text-2xl font-medium text-[#1B1916] tabular-nums">
+                <div className="font-mono text-2xl font-medium text-[#181D15] tabular-nums">
                   <bdi dir="ltr">{formatPrice(activeVariant.priceEur, currency, lang)}</bdi>
                 </div>
                 {currency !== 'EUR' && (
-                  <p className="text-[10px] text-[#6E6659]">{t.common.estimatedCurrencyNote}</p>
+                  <p className="text-[10px] text-[#5D6656]">{t.common.estimatedCurrencyNote}</p>
                 )}
               </div>
               <div className="text-end">
-                <span className={`text-xs font-medium ${isAvailable ? 'text-[#3D4632]' : 'text-[#9A3A3A]'}`}>
+                <span className={`text-xs font-medium ${isAvailable ? 'text-[#2A3423]' : 'text-[#9A3A3A]'}`}>
                   {isAvailable ? t.catalog.inStock : t.catalog.outOfStock}
                 </span>
                 {isSet && setSavingsEur >= 3 && (
-                  <div className="font-mono text-[11px] text-[#3D4632] mt-0.5 tabular-nums">
+                  <div className="font-mono text-[11px] text-[#2A3423] mt-0.5 tabular-nums">
                     {ct.catalogUi.valueLabel}{' '}
-                    <span className="line-through text-[#6E6659]">
+                    <span className="line-through text-[#5D6656]">
                       <bdi dir="ltr">{formatPrice(Math.round(setValueEur), currency, lang)}</bdi>
                     </span>{' '}
                     · {ct.catalogUi.saveLabel}{' '}
@@ -540,7 +540,7 @@ export function ProductDetailModal({
 
             {/* Variant selector */}
             <div className="space-y-2">
-              <span className="text-[11px] uppercase tracking-[0.16em] text-[#6E6659] block">
+              <span className="text-[11px] uppercase tracking-[0.16em] text-[#5D6656] block">
                 {t.product.selectSize}
               </span>
               <div className="flex flex-wrap gap-2">
@@ -554,8 +554,8 @@ export function ProductDetailModal({
                       aria-pressed={active}
                       className={`px-4 py-2 text-xs font-mono border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#1B1916] text-[#FBF9F4] border-[#1B1916]'
-                          : 'bg-[#FBF9F4] text-[#1B1916] border-[#D4CBB9] hover:border-[#3D4632]'
+                          ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
+                          : 'bg-[#FDFCF9] text-[#181D15] border-[#BAC6B0] hover:border-[#2A3423]'
                       } ${!variant.inStock ? 'opacity-60' : ''}`}
                     >
                       <bdi dir="ltr">{variant.size}</bdi> ·{' '}
@@ -568,23 +568,23 @@ export function ProductDetailModal({
 
             {/* Quantity + Desktop Primary Actions */}
             <div className="hidden lg:flex items-center gap-2.5 pt-1">
-              <div className="inline-flex items-center border border-[#D4CBB9] bg-[#FBF9F4]">
+              <div className="inline-flex items-center border border-[#BAC6B0] bg-[#FDFCF9]">
                 <button
                   type="button"
                   aria-label={`${ct.catalogUi.quantity} -`}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="p-3 text-[#575148] hover:text-[#1B1916] hover:bg-[#EFE8DB] transition-colors cursor-pointer"
+                  className="p-3 text-[#485042] hover:text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="w-8 text-center font-mono text-xs tabular-nums" aria-live="polite">
+                <span className="w-8 text-center font-mono text-xs tabular-nums text-[#181D15]" aria-live="polite">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   aria-label={`${ct.catalogUi.quantity} +`}
                   onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                  className="p-3 text-[#575148] hover:text-[#1B1916] hover:bg-[#EFE8DB] transition-colors cursor-pointer"
+                  className="p-3 text-[#485042] hover:text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -593,10 +593,10 @@ export function ProductDetailModal({
                 type="button"
                 disabled={!isAvailable}
                 onClick={() => handleAdd(false)}
-                className={`flex-1 px-5 py-3.5 disabled:bg-[#B8B0A0] disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                className={`flex-1 px-5 py-3.5 disabled:bg-[#B2BCA9] disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                   addedFeedback
-                    ? 'bg-[#3D4632] text-[#FBF9F4]'
-                    : 'bg-[#1B1916] text-[#FBF9F4] hover:bg-[#3D4632]'
+                    ? 'bg-[#3A4830] text-[#FDFCF9]'
+                    : 'bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15]'
                 }`}
               >
                 {addedFeedback ? (
@@ -615,7 +615,7 @@ export function ProductDetailModal({
                 type="button"
                 disabled={!isAvailable}
                 onClick={() => handleAdd(true)}
-                className="px-5 py-3.5 border border-[#1B1916] bg-[#FBF9F4] text-[#1B1916] hover:bg-[#E9E2D4] disabled:opacity-50 disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer"
+                className="px-5 py-3.5 border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] disabled:opacity-50 disabled:cursor-not-allowed text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer"
               >
                 {t.product.buyNow}
               </button>
@@ -630,13 +630,13 @@ export function ProductDetailModal({
 
             {/* Sets: What's inside */}
             {isSet && (
-              <div className="border border-[#DDD4C4] bg-[#FBF9F4] p-4 space-y-3">
+              <div className="border border-[#BAC6B0] bg-[#FDFCF9] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#3D4632] font-medium">
+                  <h3 className="text-[11px] uppercase tracking-[0.16em] text-[#2A3423] font-medium">
                     {ct.catalogUi.whatsInside}
                   </h3>
                   {setSavingsEur >= 3 && (
-                    <span className="font-mono text-[11px] text-[#3D4632] tabular-nums">
+                    <span className="font-mono text-[11px] text-[#2A3423] tabular-nums">
                       {ct.catalogUi.badgeSave.replace(
                         '{amount}',
                         formatPrice(setSavingsEur, currency, lang).replace(/\.00\b/, '')
@@ -658,9 +658,9 @@ export function ProductDetailModal({
                         <button
                           type="button"
                           onClick={() => handleSelectRelated(compProduct)}
-                          className="w-full flex items-center gap-3 text-start hover:bg-[#F3EEE4] p-1.5 -m-1.5 transition-colors cursor-pointer"
+                          className="w-full flex items-center gap-3 text-start hover:bg-[#EEF2EA] p-1.5 -m-1.5 transition-colors cursor-pointer"
                         >
-                          <div className="w-11 shrink-0 border border-[#DDD4C4]">
+                          <div className="w-11 shrink-0 border border-[#BAC6B0]">
                             <OilImageFrame
                               oil={compProduct}
                               alt={compProduct.name[lang]}
@@ -672,16 +672,16 @@ export function ProductDetailModal({
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-display text-base text-[#1B1916] truncate">
+                            <div className="font-display text-base text-[#181D15] truncate">
                               {compProduct.name[lang]}
                             </div>
-                            <div className="font-mono text-[11px] text-[#6E6659] tabular-nums">
+                            <div className="font-mono text-[11px] text-[#5D6656] tabular-nums">
                               {comp.quantity > 1 ? `${comp.quantity} × ` : ''}
                               <bdi dir="ltr">{displayLabel}</bdi>
                             </div>
                           </div>
                           {compStandalonePrice > 0 && (
-                            <span className="font-mono text-[11px] text-[#575148] tabular-nums shrink-0">
+                            <span className="font-mono text-[11px] text-[#485042] tabular-nums shrink-0">
                               <bdi dir="ltr">
                                 {formatPrice(compStandalonePrice, currency, lang).replace(/\.00\b/, '')}
                               </bdi>
@@ -700,7 +700,7 @@ export function ProductDetailModal({
               <div
                 role="tablist"
                 aria-label={product.name[lang]}
-                className="flex border-b border-[#DDD4C4] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex border-b border-[#BAC6B0] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {tabs.map((tab) => {
                   const selected = activeTab === tab.id;
@@ -715,8 +715,8 @@ export function ProductDetailModal({
                       onClick={() => setActiveTab(tab.id)}
                       className={`shrink-0 px-3.5 py-2.5 text-xs uppercase tracking-[0.12em] border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                         selected
-                          ? 'border-[#3D4632] text-[#1B1916] font-medium'
-                          : 'border-transparent text-[#6E6659] hover:text-[#1B1916]'
+                          ? 'border-[#2A3423] text-[#181D15] font-medium'
+                          : 'border-transparent text-[#5D6656] hover:text-[#181D15]'
                       }`}
                     >
                       {tab.label}
@@ -733,7 +733,7 @@ export function ProductDetailModal({
                     aria-labelledby="tab-description"
                     className="space-y-4"
                   >
-                    <p className="text-sm leading-relaxed text-[#575148]">{product.description[lang]}</p>
+                    <p className="text-sm leading-relaxed text-[#485042]">{product.description[lang]}</p>
 
                     {product.benefits[lang].length > 0 && (
                       <div>
@@ -742,7 +742,7 @@ export function ProductDetailModal({
                         </h3>
                         <ul className="space-y-1.5">
                           {product.benefits[lang].map((b, i) => (
-                            <li key={i} className="text-sm text-[#575148] flex items-start gap-2.5">
+                            <li key={i} className="text-sm text-[#485042] flex items-start gap-2.5">
                               <span className="w-2.5 h-px bg-[#8B6B3E] mt-2.5 shrink-0" aria-hidden="true" />
                               <span>{b}</span>
                             </li>
@@ -753,23 +753,23 @@ export function ProductDetailModal({
 
                     {/* Oil technical fields (or minimal non-empty INCI / Material for non-oils) */}
                     {(isOil || hasInci || hasMaterial) && (
-                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs bg-[#FBF9F4] border border-[#DDD4C4] p-4">
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs bg-[#FDFCF9] border border-[#BAC6B0] p-4">
                         {isOil && (
                           <div>
-                            <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                            <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                               {t.product.formulation}
                             </dt>
-                            <dd className="text-[#1B1916] font-medium mt-0.5">
+                            <dd className="text-[#181D15] font-medium mt-0.5">
                               {t.formulationLabels[product.formulationType]}
                             </dd>
                           </div>
                         )}
                         {hasInci && (
                           <div>
-                            <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                            <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                               {t.product.inci}
                             </dt>
-                            <dd className="font-mono text-[#1B1916] mt-0.5">
+                            <dd className="font-mono text-[#181D15] mt-0.5">
                               <bdi dir="ltr">{'inci' in product ? product.inci : ''}</bdi>
                             </dd>
                           </div>
@@ -777,24 +777,24 @@ export function ProductDetailModal({
                         {isOil && (
                           <>
                             <div>
-                              <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                              <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                                 {t.product.plantPart}
                               </dt>
-                              <dd className="text-[#1B1916] mt-0.5">{product.plantPart}</dd>
+                              <dd className="text-[#181D15] mt-0.5">{product.plantPart}</dd>
                             </div>
                             <div>
-                              <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                              <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                                 {t.product.extraction}
                               </dt>
-                              <dd className="text-[#1B1916] mt-0.5">
+                              <dd className="text-[#181D15] mt-0.5">
                                 {t.extractionLabels[product.extractionKey]}
                               </dd>
                             </div>
                             <div>
-                              <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                              <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                                 {t.product.certifications}
                               </dt>
-                              <dd className="text-[#575148] mt-0.5">
+                              <dd className="text-[#485042] mt-0.5">
                                 {product.certifications.length > 0
                                   ? product.certifications.join(' · ')
                                   : t.product.certPending}
@@ -802,10 +802,10 @@ export function ProductDetailModal({
                             </div>
                             {product.keyCompounds.length > 0 && (
                               <div>
-                                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                                   {ct.catalogUi.keyCompoundsLabel}
                                 </dt>
-                                <dd className="text-[#575148] mt-0.5">
+                                <dd className="text-[#485042] mt-0.5">
                                   {product.keyCompounds.join(', ')}
                                 </dd>
                               </div>
@@ -814,10 +814,10 @@ export function ProductDetailModal({
                         )}
                         {!isOil && hasMaterial && 'material' in product && product.material && (
                           <div className="sm:col-span-2">
-                            <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                            <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                               {ct.catalogUi.materialLabel}
                             </dt>
-                            <dd className="text-[#1B1916] mt-0.5">{product.material[lang]}</dd>
+                            <dd className="text-[#181D15] mt-0.5">{product.material[lang]}</dd>
                           </div>
                         )}
                       </dl>
@@ -832,8 +832,8 @@ export function ProductDetailModal({
                     aria-labelledby="tab-ritual"
                     className="space-y-3"
                   >
-                    <p className="text-sm leading-relaxed text-[#575148]">{product.ritual[lang]}</p>
-                    <p className="text-xs text-[#575148] leading-relaxed bg-[#E9E2D4] border border-[#DDD4C4] p-3">
+                    <p className="text-sm leading-relaxed text-[#485042]">{product.ritual[lang]}</p>
+                    <p className="text-xs text-[#485042] leading-relaxed bg-[#FDFCF9] border border-[#BAC6B0] p-3">
                       {t.product.deliveryInfo}
                     </p>
                   </div>
@@ -846,12 +846,12 @@ export function ProductDetailModal({
                     aria-labelledby="tab-origin"
                     className="space-y-3"
                   >
-                    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs bg-[#FBF9F4] border border-[#DDD4C4] p-4">
+                    <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs bg-[#FDFCF9] border border-[#BAC6B0] p-4">
                       <div>
-                        <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                        <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                           {t.product.origin}
                         </dt>
-                        <dd className="text-[#1B1916] mt-0.5">
+                        <dd className="text-[#181D15] mt-0.5">
                           {/pending supplier/i.test(product.region)
                             ? ct.catalogUi.regionPending
                             : product.region}
@@ -859,25 +859,25 @@ export function ProductDetailModal({
                       </div>
                       {isOil && product.harvestSeason && (
                         <div>
-                          <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                          <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                             {t.product.harvest}
                           </dt>
-                          <dd className="text-[#1B1916] mt-0.5">{product.harvestSeason}</dd>
+                          <dd className="text-[#181D15] mt-0.5">{product.harvestSeason}</dd>
                         </div>
                       )}
                       {typeof shelfLifeMonths === 'number' && shelfLifeMonths > 0 && (
                         <div>
-                          <dt className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659]">
+                          <dt className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656]">
                             {t.product.shelfLife}
                           </dt>
-                          <dd className="text-[#1B1916] mt-0.5 tabular-nums">
+                          <dd className="text-[#181D15] mt-0.5 tabular-nums">
                             {shelfLifeMonths} {t.product.months}
                           </dd>
                         </div>
                       )}
                     </dl>
                     {product.wholesaleAvailable && (
-                      <p className="text-[11px] text-[#6E6659]">{t.product.wholesaleNote}</p>
+                      <p className="text-[11px] text-[#5D6656]">{t.product.wholesaleNote}</p>
                     )}
                   </div>
                 )}
@@ -902,8 +902,8 @@ export function ProductDetailModal({
                       {product.safetyNote[lang]}
                     </div>
                     {hasCare && 'careInstructions' in product && product.careInstructions && (
-                      <div className="bg-[#FBF9F4] border border-[#DDD4C4] p-3.5 text-xs text-[#575148] leading-relaxed">
-                        <div className="font-semibold uppercase tracking-[0.12em] text-[10px] text-[#3D4632] mb-1">
+                      <div className="bg-[#FDFCF9] border border-[#BAC6B0] p-3.5 text-xs text-[#485042] leading-relaxed">
+                        <div className="font-semibold uppercase tracking-[0.12em] text-[10px] text-[#2A3423] mb-1">
                           {ct.catalogUi.careTitle}
                         </div>
                         {product.careInstructions[lang]}
@@ -918,15 +918,15 @@ export function ProductDetailModal({
 
         {/* Cross-sell: Complete your ritual (max 3 related items, zero duplicates) */}
         {crossSell.length > 0 && (
-          <div className="border-t border-[#DDD4C4] bg-[#E9E2D4] p-5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
-            <h3 className="font-display text-2xl font-medium text-[#1B1916] mb-4">
+          <div className="border-t border-[#BAC6B0] bg-[#D7E0D0] p-5 sm:p-6 lg:p-8 pb-24 lg:pb-8">
+            <h3 className="font-display text-2xl font-medium text-[#181D15] mb-4">
               {ct.catalogUi.completeRitual}
             </h3>
             <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 -mx-5 px-5 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {crossSell.map((item) => (
                 <article
                   key={item.id}
-                  className="w-[68%] shrink-0 snap-start sm:w-auto relative group bg-[#FBF9F4] border border-[#DDD4C4] hover:border-[#BFB49F] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(27,25,22,0.08)] transition-all duration-300 flex flex-col"
+                  className="w-[68%] shrink-0 snap-start sm:w-auto relative group bg-[#FDFCF9] border border-[#BAC6B0] hover:border-[#6E7F5E] shadow-[0_4px_14px_rgba(24,29,21,0.07)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(24,29,21,0.14)] transition-all duration-300 flex flex-col"
                 >
                   <FavoriteButton
                     productId={item.id}
@@ -955,12 +955,12 @@ export function ProductDetailModal({
                         <div className="text-[10px] uppercase tracking-[0.12em] text-[#8B6B3E] truncate">
                           {ct.collections[item.collection || 'oils']}
                         </div>
-                        <div className="font-display text-sm sm:text-base text-[#1B1916] group-hover:text-[#3D4632] leading-snug line-clamp-2 mt-0.5 transition-colors">
+                        <div className="font-display text-sm sm:text-base text-[#181D15] group-hover:text-[#2A3423] leading-snug line-clamp-2 mt-0.5 transition-colors">
                           {item.name[lang]}
                         </div>
                       </div>
-                      <div className="font-mono text-[11px] text-[#3D4632] tabular-nums pt-1">
-                        <span className="font-sans text-[10px] text-[#6E6659] me-1">
+                      <div className="font-mono text-[11px] text-[#2A3423] tabular-nums pt-1">
+                        <span className="font-sans text-[10px] text-[#5D6656] me-1">
                           {ct.catalogUi.fromPrice}
                         </span>
                         <bdi dir="ltr">
@@ -976,22 +976,22 @@ export function ProductDetailModal({
         )}
 
         {/* Mobile sticky Add to bag bar */}
-        <div className="lg:hidden sticky bottom-0 inset-x-0 z-30 bg-[#F3EEE4]/96 backdrop-blur-md border-t border-[#DDD4C4] px-4 py-3 flex items-center gap-2.5">
-          <div className="inline-flex items-center border border-[#D4CBB9] bg-[#FBF9F4] shrink-0">
+        <div className="lg:hidden sticky bottom-0 inset-x-0 z-30 bg-[#E5ECE0]/96 backdrop-blur-md border-t border-[#BAC6B0] px-4 py-3 flex items-center gap-2.5">
+          <div className="inline-flex items-center border border-[#BAC6B0] bg-[#FDFCF9] shrink-0">
             <button
               type="button"
               aria-label={`${ct.catalogUi.quantity} -`}
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="p-2.5 text-[#575148]"
+              className="p-2.5 text-[#485042]"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
-            <span className="w-7 text-center font-mono text-xs tabular-nums">{quantity}</span>
+            <span className="w-7 text-center font-mono text-xs tabular-nums text-[#181D15]">{quantity}</span>
             <button
               type="button"
               aria-label={`${ct.catalogUi.quantity} +`}
               onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-              className="p-2.5 text-[#575148]"
+              className="p-2.5 text-[#485042]"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -1000,8 +1000,8 @@ export function ProductDetailModal({
             type="button"
             disabled={!isAvailable}
             onClick={() => handleAdd(false)}
-            className={`flex-1 px-4 py-3 disabled:bg-[#B8B0A0] text-xs uppercase tracking-[0.12em] font-medium flex items-center justify-center gap-2 transition-colors ${
-              addedFeedback ? 'bg-[#3D4632] text-[#FBF9F4]' : 'bg-[#1B1916] text-[#FBF9F4]'
+            className={`flex-1 px-4 py-3 disabled:bg-[#B2BCA9] text-xs uppercase tracking-[0.12em] font-medium flex items-center justify-center gap-2 transition-colors ${
+              addedFeedback ? 'bg-[#3A4830] text-[#FDFCF9]' : 'bg-[#2A3423] text-[#FDFCF9]'
             }`}
           >
             {addedFeedback ? (

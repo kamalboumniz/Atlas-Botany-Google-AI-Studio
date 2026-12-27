@@ -197,18 +197,18 @@ export function AtelierSection({
     : buildHeroNarration(lang);
 
   return (
-    <section id="atelier" className="py-20 lg:py-24 surface-tadelakt border-y border-[#D6CCB9]">
+    <section id="atelier" className="scroll-mt-36 py-20 lg:py-24 surface-tadelakt border-y border-[#B5C3A9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#D6CCB9]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#B5C3A9]">
           <div>
-            <p className="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#8B6B3E] font-medium">
-              <span className="h-px w-6 bg-[#8B6B3E]/70" aria-hidden="true" />
+            <p className="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
+              <span className="h-px w-6 bg-[#8B6B3E]" aria-hidden="true" />
               {t.atelier.kicker}
             </p>
-            <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#1B1916] mt-2">
+            <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181D15] mt-2">
               {t.atelier.heading}
             </h2>
-            <p className="text-sm text-[#575148] mt-2 max-w-2xl leading-relaxed">
+            <p className="text-sm text-[#485042] mt-2 max-w-2xl leading-relaxed">
               {t.atelier.subtitle}
             </p>
           </div>
@@ -227,8 +227,8 @@ export function AtelierSection({
                 onClick={() => setTab(id)}
                 className={`px-4 py-2 text-xs font-medium border flex items-center gap-2 transition-colors cursor-pointer ${
                   tab === id
-                    ? 'bg-[#1B1916] text-[#FBF9F4] border-[#1B1916]'
-                    : 'bg-[#FBF9F4] text-[#1B1916] border-[#D4CBB9] hover:border-[#3D4632]'
+                    ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
+                    : 'bg-[#FDFCF9] text-[#181D15] border-[#BAC6B0] hover:border-[#2A3423]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -241,8 +241,8 @@ export function AtelierSection({
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Media Preview Stage */}
           <div className="lg:col-span-7 space-y-3">
-            <div className="p-2 bg-[#FBF9F4] border border-[#DDD4C4] shadow-[0_14px_34px_rgba(27,25,22,0.08)]">
-              <div className="relative aspect-[16/9] bg-[#1B1916] overflow-hidden">
+            <div className="p-2 bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_14px_34px_rgba(24,29,21,0.12)]">
+              <div className="relative aspect-[16/9] bg-[#181D15] overflow-hidden">
                 {videoUrl ? (
                   <video src={videoUrl} controls className="w-full h-full object-cover" />
                 ) : (
@@ -254,7 +254,7 @@ export function AtelierSection({
                         width={1200}
                         height={675}
                         sizes="(max-width: 1024px) 100vw, 58vw"
-                        className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#1B1916]' : 'object-cover'}`}
+                        className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#181D15]' : 'object-cover'}`}
                       />
                     ) : (
                       <img
@@ -262,18 +262,18 @@ export function AtelierSection({
                         alt={currentSlide.captionByLang[lang]}
                         loading="lazy"
                         decoding="async"
-                        className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#1B1916]' : 'object-cover'}`}
+                        className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#181D15]' : 'object-cover'}`}
                       />
                     )}
                     {currentSlide.conceptBadge && (
-                      <span className="absolute top-3 start-3 px-2.5 py-1 bg-[#1B1916]/85 text-[#FBF9F4] border border-[#FBF9F4]/25 font-mono text-[10px] uppercase tracking-[0.14em]">
+                      <span className="absolute top-3 start-3 px-2.5 py-1 bg-[#181D15]/85 text-[#FDFCF9] border border-[#FDFCF9]/25 font-mono text-[10px] uppercase tracking-[0.14em]">
                         {currentSlide.conceptBadge[lang]}
                       </span>
                     )}
                   </>
                 )}
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B1916]/88 via-[#1B1916]/45 to-transparent p-4 flex items-end justify-between gap-4">
-                  <p className="text-xs text-[#FBF9F4] leading-snug max-w-xl">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#181D15]/88 via-[#181D15]/45 to-transparent p-4 flex items-end justify-between gap-4">
+                  <p className="text-xs text-[#FDFCF9] leading-snug max-w-xl">
                     {currentSlide.captionByLang[lang]}
                   </p>
                   {!videoUrl && (
@@ -282,7 +282,7 @@ export function AtelierSection({
                       onClick={() => setFilmPlaying((p) => !p)}
                       aria-pressed={!filmPlaying}
                       aria-label={filmPlaying ? t.atelier.pauseFilm : t.atelier.playFilm}
-                      className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FBF9F4]/95 text-[#1B1916] hover:bg-white text-xs font-medium transition-colors cursor-pointer"
+                      className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FDFCF9]/95 text-[#181D15] hover:bg-white text-xs font-medium transition-colors cursor-pointer"
                     >
                       {filmPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                       <span>{filmPlaying ? t.atelier.pauseFilm : t.atelier.playFilm}</span>
@@ -301,7 +301,7 @@ export function AtelierSection({
                     onClick={() => setSlideIdx(idx)}
                     aria-label={`${t.atelier.slideLabel} ${idx + 1}`}
                     className={`h-1.5 flex-1 transition-colors cursor-pointer ${
-                      idx === slideIdx ? 'bg-[#3D4632]' : 'bg-[#D4CBB9] hover:bg-[#8B6B3E]'
+                      idx === slideIdx ? 'bg-[#2A3423]' : 'bg-[#AAB89E] hover:bg-[#8B6B3E]'
                     }`}
                   />
                 ))}
@@ -310,10 +310,10 @@ export function AtelierSection({
           </div>
 
           {/* Controls panel */}
-          <div className="lg:col-span-5 bg-[#FBF9F4] border border-[#DDD4C4] p-6 space-y-5 shadow-[0_8px_24px_rgba(27,25,22,0.04)]">
+          <div className="lg:col-span-5 bg-[#FDFCF9] border border-[#BAC6B0] p-6 space-y-5 shadow-[0_8px_24px_rgba(24,29,21,0.08)]">
             {tab === 'film' && (
               <div className="space-y-4">
-                <label htmlFor="atelier-video-prompt" className="block text-xs uppercase tracking-[0.14em] text-[#3D4632] font-medium">
+                <label htmlFor="atelier-video-prompt" className="block text-xs uppercase tracking-[0.14em] text-[#2A3423] font-medium">
                   {t.atelier.videoPromptLabel}
                 </label>
                 <textarea
@@ -322,9 +322,9 @@ export function AtelierSection({
                   value={videoPrompt}
                   onChange={(e) => setVideoPrompt(e.target.value)}
                   placeholder={t.atelier.videoPlaceholder}
-                  className="w-full p-3 bg-[#F3EEE4] border border-[#D4CBB9] text-xs outline-none focus:border-[#3D4632] resize-none transition-colors"
+                  className="w-full p-3 bg-[#EEF2EA] border border-[#BAC6B0] text-xs text-[#181D15] outline-none focus:bg-[#FDFCF9] focus:border-[#2A3423] resize-none transition-colors"
                 />
-                <p className="text-[11px] text-[#6E6659] leading-relaxed">{t.atelier.paidNotice}</p>
+                <p className="text-[11px] text-[#5D6656] leading-relaxed">{t.atelier.paidNotice}</p>
                 {videoError && (
                   <p role="alert" className="text-xs text-[#7B281E] bg-[#FDF4F2] border border-[#E7C6C0] p-2.5">
                     {videoError}
@@ -334,7 +334,7 @@ export function AtelierSection({
                   type="button"
                   disabled={videoLoading}
                   onClick={handleGenerateVideo}
-                  className="w-full py-3 bg-[#1B1916] hover:bg-[#3D4632] text-[#FBF9F4] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 bg-[#2A3423] hover:bg-[#181D15] text-[#FDFCF9] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   {videoLoading ? (
                     <>
@@ -350,25 +350,25 @@ export function AtelierSection({
 
             {tab === 'music' && (
               <div className="space-y-4">
-                <div className="pb-4 border-b border-[#E8E1D3] flex items-center justify-between gap-3">
+                <div className="pb-4 border-b border-[#E5EAE0] flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-medium text-[#1B1916]">{t.atelier.ambientLabel}</p>
-                    <p className="text-[11px] text-[#6E6659]">{t.atelier.ambientSubtitle}</p>
+                    <p className="text-xs font-medium text-[#181D15]">{t.atelier.ambientLabel}</p>
+                    <p className="text-[11px] text-[#5D6656]">{t.atelier.ambientSubtitle}</p>
                   </div>
                   <button
                     type="button"
                     onClick={onToggleAmbient}
                     className={`shrink-0 px-3 py-1.5 border text-xs font-medium transition-colors cursor-pointer ${
                       ambientPlaying
-                        ? 'border-[#3D4632] bg-[#3D4632] text-[#FBF9F4]'
-                        : 'border-[#1B1916] text-[#1B1916] hover:bg-[#1B1916] hover:text-[#FBF9F4]'
+                        ? 'border-[#2A3423] bg-[#2A3423] text-[#FDFCF9]'
+                        : 'border-[#2A3423] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9]'
                     }`}
                   >
                     {ambientPlaying ? t.atelier.ambientToggleStop : t.atelier.ambientTogglePlay}
                   </button>
                 </div>
 
-                <label htmlFor="atelier-music-prompt" className="block text-xs uppercase tracking-[0.14em] text-[#3D4632] font-medium">
+                <label htmlFor="atelier-music-prompt" className="block text-xs uppercase tracking-[0.14em] text-[#2A3423] font-medium">
                   {t.atelier.musicPromptLabel}
                 </label>
                 <textarea
@@ -377,9 +377,9 @@ export function AtelierSection({
                   value={musicPrompt}
                   onChange={(e) => setMusicPrompt(e.target.value)}
                   placeholder={t.atelier.musicPlaceholder}
-                  className="w-full p-3 bg-[#F3EEE4] border border-[#D4CBB9] text-xs outline-none focus:border-[#3D4632] resize-none transition-colors"
+                  className="w-full p-3 bg-[#EEF2EA] border border-[#BAC6B0] text-xs text-[#181D15] outline-none focus:bg-[#FDFCF9] focus:border-[#2A3423] resize-none transition-colors"
                 />
-                <p className="text-[11px] text-[#6E6659] leading-relaxed">{t.atelier.paidNotice}</p>
+                <p className="text-[11px] text-[#5D6656] leading-relaxed">{t.atelier.paidNotice}</p>
                 {musicError && (
                   <p role="alert" className="text-xs text-[#7B281E] bg-[#FDF4F2] border border-[#E7C6C0] p-2.5">
                     {musicError}
@@ -390,7 +390,7 @@ export function AtelierSection({
                   type="button"
                   disabled={musicLoading}
                   onClick={handleGenerateMusic}
-                  className="w-full py-3 bg-[#1B1916] hover:bg-[#3D4632] text-[#FBF9F4] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-3 bg-[#2A3423] hover:bg-[#181D15] text-[#FDFCF9] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   {musicLoading ? (
                     <>
@@ -406,14 +406,14 @@ export function AtelierSection({
 
             {tab === 'voice' && (
               <div className="space-y-4">
-                <label htmlFor="atelier-voice-select" className="block text-xs uppercase tracking-[0.14em] text-[#3D4632] font-medium">
+                <label htmlFor="atelier-voice-select" className="block text-xs uppercase tracking-[0.14em] text-[#2A3423] font-medium">
                   {t.atelier.narrationPrompt}
                 </label>
                 <select
                   id="atelier-voice-select"
                   value={selectedOilId}
                   onChange={(e) => setSelectedOilId(e.target.value)}
-                  className="w-full p-2.5 bg-[#F3EEE4] border border-[#D4CBB9] text-xs outline-none focus:border-[#3D4632] transition-colors"
+                  className="w-full p-2.5 bg-[#EEF2EA] border border-[#BAC6B0] text-xs text-[#181D15] outline-none focus:bg-[#FDFCF9] focus:border-[#2A3423] transition-colors"
                 >
                   <option value="story">{t.hero.kicker}</option>
                   {OILS.map((oil) => (
@@ -423,7 +423,7 @@ export function AtelierSection({
                   ))}
                 </select>
 
-                <div className="p-3.5 bg-[#F3EEE4] border border-[#DDD4C4] text-[11px] text-[#575148] leading-relaxed">
+                <div className="p-3.5 bg-[#EEF2EA] border border-[#BAC6B0] text-[11px] text-[#485042] leading-relaxed">
                   <div className="uppercase tracking-[0.14em] text-[10px] text-[#8B6B3E] font-medium mb-1">
                     {t.atelier.transcriptLabel}
                   </div>
@@ -434,7 +434,7 @@ export function AtelierSection({
                   <button
                     type="button"
                     onClick={onStopVoice}
-                    className="w-full py-3 border border-[#3D4632] bg-[#3D4632]/10 text-[#3D4632] text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full py-3 border border-[#2A3423] bg-[#2A3423]/12 text-[#2A3423] text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <span className="inline-flex items-end gap-0.5 h-3" aria-hidden="true">
                       <span className="w-0.5 h-2 bg-current animate-sound-bar-1" />
@@ -449,7 +449,7 @@ export function AtelierSection({
                     type="button"
                     disabled={loadingVoiceId === `atelier-${selectedOilId}`}
                     onClick={() => onPlayVoice(voiceTranscript, `atelier-${selectedOilId}`)}
-                    className="w-full py-3 bg-[#1B1916] hover:bg-[#3D4632] text-[#FBF9F4] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full py-3 bg-[#2A3423] hover:bg-[#181D15] text-[#FDFCF9] disabled:opacity-60 text-xs uppercase tracking-[0.14em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     {loadingVoiceId === `atelier-${selectedOilId}` ? (
                       <>

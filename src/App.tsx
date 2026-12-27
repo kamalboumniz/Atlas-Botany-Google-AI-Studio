@@ -36,7 +36,6 @@ import { buildHeroNarration } from './utils/voiceNarration';
 import { AtlasEmblem, BotanicalDivider, OilImageFrame, ResponsivePicture } from './components/BotanicalVisual';
 import { FavoriteButton, getFavoriteAnnouncement } from './components/FavoriteButton';
 import { AccessibleDialog } from './components/AccessibleDialog';
-import { ShopMegaMenu } from './components/ShopMegaMenu';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { SavedDrawer } from './components/SavedDrawer';
@@ -162,14 +161,11 @@ export default function App() {
   const [activeCollection, setActiveCollection] = useState<CollectionId | 'all'>(parseCollectionFromHash);
   const [activeUseArea, setActiveUseArea] = useState<UseArea | 'all'>(parseUseAreaFromHash);
   const [activeCategory, setActiveCategory] = useState<OilCategory | 'all'>('all');
-  const [filterMode, setFilterMode] = useState<'all' | 'bestSeller' | 'new'>('all');
   const [searchQuery, setSearchQuery] = useState(parseQueryFromUrl);
   const [sortBy, setSortBy] = useState<'featured' | 'priceAsc' | 'priceDesc' | 'name'>('featured');
   const [visibleCount, setVisibleCount] = useState(12);
   const [selectedOil, setSelectedOil] = useState<CatalogProduct | null>(parseProductFromLocation);
 
-  const [megaOpen, setMegaOpen] = useState(false);
-  const [megaFocusFirst, setMegaFocusFirst] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -194,9 +190,6 @@ export default function App() {
   const addedCardTimerRef = useRef<number | null>(null);
   const bagToastTimerRef = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
-  const shopBtnRef = useRef<HTMLButtonElement | null>(null);
-  const hoverOpenedAtRef = useRef<number>(0);
-  const megaLeaveTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let rafId = 0;
@@ -234,10 +227,6 @@ export default function App() {
       if (bagToastTimerRef.current !== null) {
         window.clearTimeout(bagToastTimerRef.current);
         bagToastTimerRef.current = null;
-      }
-      if (megaLeaveTimerRef.current !== null) {
-        window.clearTimeout(megaLeaveTimerRef.current);
-        megaLeaveTimerRef.current = null;
       }
     };
   }, []);
@@ -289,18 +278,6 @@ export default function App() {
     }, 50);
   }, []);
 
-  const closeMega = useCallback((returnFocus = false) => {
-    if (megaLeaveTimerRef.current) {
-      window.clearTimeout(megaLeaveTimerRef.current);
-      megaLeaveTimerRef.current = null;
-    }
-    setMegaOpen(false);
-    setMegaFocusFirst(false);
-    if (returnFocus) {
-      shopBtnRef.current?.focus();
-    }
-  }, []);
-
   // Scroll to #collection on initial load if deep-linked to #/shop/... or #/need/...
   useEffect(() => {
     const hash = window.location.hash || '';
@@ -312,7 +289,7 @@ export default function App() {
   // Reset pagination whenever filters, search, or sort change
   useEffect(() => {
     setVisibleCount(12);
-  }, [activeCollection, activeUseArea, activeCategory, filterMode, searchQuery, sortBy]);
+  }, [activeCollection, activeUseArea, activeCategory, searchQuery, sortBy]);
 
   // Popstate & hashchange listener so Browser Back/Forward stays in sync with modal & filters
   useEffect(() => {
@@ -335,18 +312,6 @@ export default function App() {
       window.removeEventListener('hashchange', syncFromLocation);
     };
   }, [scrollToCollection]);
-
-  // Close desktop mega-menu when clicking outside the header
-  useEffect(() => {
-    if (!megaOpen) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        closeMega(false);
-      }
-    };
-    window.addEventListener('mousedown', onPointerDown);
-    return () => window.removeEventListener('mousedown', onPointerDown);
-  }, [megaOpen, closeMega]);
 
   // Persist cart, saved items, currency
   useEffect(() => {
@@ -408,7 +373,7 @@ export default function App() {
 
   const handleSelectCollection = (collection: CollectionId | 'all', scroll = true) => {
     setActiveCollection(collection);
-    setFilterMode('all');
+    setActiveUseArea('all');
     if (collection !== 'oils') setActiveCategory('all');
     syncUrl({ hash: collection === 'all' ? '#collection' : `#/shop/${collection}` }, false);
     if (scroll) {
@@ -418,22 +383,16 @@ export default function App() {
 
   const handleSelectUseArea = (area: UseArea | 'all', scroll = true) => {
     setActiveUseArea(area);
-    setFilterMode('all');
     if (area !== 'all') {
+      setActiveCollection('all');
+      setActiveCategory('all');
       syncUrl({ hash: `#/need/${area}` }, false);
       if (scroll) {
         scrollToCollection();
       }
+    } else {
+      syncUrl({ hash: '#collection' }, false);
     }
-  };
-
-  const handleSelectFilterMode = (mode: 'bestSeller' | 'new') => {
-    setActiveCollection('all');
-    setActiveUseArea('all');
-    setActiveCategory('all');
-    setFilterMode(mode);
-    syncUrl({ hash: '#collection' }, false);
-    scrollToCollection();
   };
 
   const handleSearchChange = (value: string) => {
@@ -579,8 +538,6 @@ export default function App() {
     const list = CATALOG.filter((product) => {
       if (activeCollection !== 'all' && product.collection !== activeCollection) return false;
       if (activeUseArea !== 'all' && !(product.useAreas || []).includes(activeUseArea)) return false;
-      if (filterMode === 'bestSeller' && !product.isBestSeller) return false;
-      if (filterMode === 'new' && !product.isNew) return false;
       if (activeCollection === 'oils' && activeCategory !== 'all') {
         if (!isOilProduct(product) || product.category !== activeCategory) return false;
       }
@@ -606,7 +563,7 @@ export default function App() {
     else if (sortBy === 'name') sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
     else sorted.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
     return sorted;
-  }, [activeCollection, activeUseArea, activeCategory, filterMode, searchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
+  }, [activeCollection, activeUseArea, activeCategory, searchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
 
   const savedOils = useMemo(() => CATALOG.filter((p) => savedIds.includes(p.id)), [savedIds]);
   const bagCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -626,11 +583,11 @@ export default function App() {
 
   return (
     <>
-      <div id="app-main-shell" className="min-h-screen text-[#1B1916]">
+      <div id="app-main-shell" className="min-h-screen text-[#181D15]">
         {/* Skip to content link */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#1B1916] focus:text-[#FBF9F4] focus:text-xs"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#2A3423] focus:text-[#FDFCF9] focus:text-xs"
         >
           {t.common.skipToContent}
         </a>
@@ -642,255 +599,292 @@ export default function App() {
 
         {/* Dismissible Owner Preview Notice (only visible in owner mode) */}
         {showOwnerNotes && bannerVisible && (
-          <div className="bg-[#1B1916] text-[#F3EEE4] px-4 py-2 text-[11px] flex items-center justify-center gap-3 border-b border-[#8B6B3E]/30">
+          <div className="bg-[#171C14] text-[#E6ECE0] px-4 py-2 text-[11px] flex items-center justify-center gap-3 border-b border-[#8B6B3E]/30">
             <p className="text-center leading-snug">{t.bannerPreview}</p>
             <button
               type="button"
               onClick={() => setBannerVisible(false)}
               aria-label={t.common.dismissBanner}
-              className="p-1 text-[#C8BEAC] hover:text-white cursor-pointer shrink-0 transition-colors"
+              className="p-1 text-[#C8D1C0] hover:text-white cursor-pointer shrink-0 transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
-        {/* Strict 3-zone editorial Header on sunlit frosted travertine */}
+        {/* Sticky 3-Tier Navigation: Top Language & Currency Band + Main Brand Bar + 1-Click Category Bar */}
         <header
           ref={headerRef}
-          onMouseEnter={() => {
-            if (megaLeaveTimerRef.current) {
-              window.clearTimeout(megaLeaveTimerRef.current);
-              megaLeaveTimerRef.current = null;
-            }
-          }}
-          onMouseLeave={() => {
-            if (megaLeaveTimerRef.current) window.clearTimeout(megaLeaveTimerRef.current);
-            megaLeaveTimerRef.current = window.setTimeout(() => {
-              setMegaOpen(false);
-              setMegaFocusFirst(false);
-            }, 150);
-          }}
-          className="sticky top-0 z-30 bg-[#F3EEE4]/92 backdrop-blur-md border-b border-[#DDD4C4]"
+          className="sticky top-0 z-30 shadow-[0_6px_22px_-12px_rgba(24,29,21,0.22)]"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            {/* Zone 1: Mobile Menu + Brand Wordmark */}
-            <div className="flex items-center gap-3 min-w-0 shrink-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label={t.common.menu}
-                className="lg:hidden p-2 -ms-2 text-[#1B1916] hover:bg-[#E9E2D4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D4632]"
+          {/* Tier 1: Always-visible Top Language & Currency Utility Band */}
+          <div className="bg-[#2A3423] text-[#F4F2EC] border-b border-[#8B6B3E]/35">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3">
+              <div className="hidden lg:flex items-center gap-2 text-[11px] text-[#D7DFCE] shrink-0">
+                <Globe className="w-3.5 h-3.5 text-[#C9B382]" aria-hidden="true" />
+                <span>{t.footer.location}</span>
+              </div>
+
+              <div
+                role="group"
+                aria-label={t.common.language}
+                className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex-1 lg:flex-initial lg:justify-center"
               >
-                <Menu className="w-5 h-5" />
-              </button>
-              <a
-                href={`/?lang=${lang}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="group flex items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D4632] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3EEE4]"
+                {LANGUAGES.map((l) => {
+                  const active = lang === l.code;
+                  return (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => handleChangeLang(l.code)}
+                      aria-pressed={active}
+                      className={`px-2.5 py-0.5 text-[11px] leading-snug whitespace-nowrap border transition-colors cursor-pointer shrink-0 ${
+                        active
+                          ? 'bg-[#FDFCF9] text-[#181D15] border-[#FDFCF9] font-semibold'
+                          : 'bg-transparent text-[#E5EBDF] border-transparent hover:bg-[#3A4830] hover:text-white'
+                      }`}
+                    >
+                      {l.native}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label={t.common.currency}
+                className="hidden sm:flex items-center gap-1 shrink-0"
               >
-                <AtlasEmblem className="w-6 h-5 text-[#3D4632] transition-colors group-hover:text-[#8B6B3E]" />
-                <span className="font-display text-2xl font-semibold tracking-tight text-[#1B1916]">
-                  AtlasBotany
-                </span>
-              </a>
+                {(['EUR', 'USD', 'MAD'] as Currency[]).map((c) => {
+                  const active = currency === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCurrency(c)}
+                      aria-pressed={active}
+                      className={`px-2 py-0.5 font-mono text-[10px] tracking-wider border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#8B6B3E]/40 text-[#FDFCF9] border-[#C9B382]/65 font-semibold'
+                          : 'bg-transparent text-[#C7D1BE] border-transparent hover:text-[#FDFCF9] hover:bg-[#3A4830]'
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </div>
 
-            {/* Zone 2: Minimal Primary Desktop Nav */}
-            <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
-              <button
-                ref={shopBtnRef}
-                type="button"
-                aria-expanded={megaOpen}
-                onMouseEnter={() => {
-                  if (megaLeaveTimerRef.current) {
-                    window.clearTimeout(megaLeaveTimerRef.current);
-                    megaLeaveTimerRef.current = null;
-                  }
-                  if (!megaOpen) {
-                    hoverOpenedAtRef.current = Date.now();
-                    setMegaFocusFirst(false);
-                    setMegaOpen(true);
-                  }
-                }}
-                onClick={() => {
-                  if (megaOpen && Date.now() - hoverOpenedAtRef.current < 300) {
-                    return;
-                  }
-                  if (megaOpen) {
-                    closeMega(false);
-                  } else {
-                    setMegaFocusFirst(false);
-                    setMegaOpen(true);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setMegaFocusFirst(true);
-                    setMegaOpen(true);
-                  } else if (e.key === 'Escape' && megaOpen) {
-                    e.preventDefault();
-                    closeMega(true);
-                  }
-                }}
-                className={`inline-flex items-center gap-1 text-xs uppercase tracking-[0.15em] whitespace-nowrap shrink-0 cursor-pointer py-2 border-b transition-colors ${
-                  megaOpen
-                    ? 'text-[#1B1916] border-[#8B6B3E]'
-                    : 'text-[#4F493F] border-transparent hover:text-[#1B1916] hover:border-[#8B6B3E]/55'
-                }`}
-              >
-                <span>{ct.nav.shop}</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${megaOpen ? 'rotate-180' : ''}`} />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectCollection('sets')}
-                className="text-xs uppercase tracking-[0.15em] text-[#4F493F] hover:text-[#1B1916] border-b border-transparent hover:border-[#8B6B3E]/55 py-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-              >
-                {ct.nav.rituals}
-              </button>
-              <a
-                href="#cooperative"
-                className="text-xs uppercase tracking-[0.15em] text-[#4F493F] hover:text-[#1B1916] border-b border-transparent hover:border-[#8B6B3E]/55 py-2 whitespace-nowrap shrink-0 transition-colors"
-              >
-                {ct.nav.ourAtlas}
-              </a>
-              {showOwnerNotes && (
+          {/* Tier 2: Main Brand & Actions Bar */}
+          <div className="bg-[#FDFCF9]/96 backdrop-blur-md border-b border-[#C6D0BE]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+              {/* Zone 1: Mobile Menu + Brand Wordmark */}
+              <div className="flex items-center gap-3 min-w-0 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label={t.common.menu}
+                  className="lg:hidden p-2 -ms-2 text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423]"
+                >
+                  <Menu className="w-5 h-5" />
+                </button>
                 <a
-                  href="#atelier"
-                  className="text-xs uppercase tracking-[0.15em] text-[#4F493F] hover:text-[#1B1916] border-b border-transparent hover:border-[#8B6B3E]/55 py-2 whitespace-nowrap shrink-0 transition-colors"
+                  href={`/?lang=${lang}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="group flex items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF9]"
                 >
-                  {ct.nav.journal}
-                </a>
-              )}
-              <a
-                href="#faq"
-                className="text-xs uppercase tracking-[0.15em] text-[#4F493F] hover:text-[#1B1916] border-b border-transparent hover:border-[#8B6B3E]/55 py-2 whitespace-nowrap shrink-0 transition-colors"
-              >
-                {ct.nav.faq}
-              </a>
-            </nav>
-
-            {/* Zone 3: Utility Controls */}
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
-                  window.setTimeout(() => {
-                    document.getElementById('catalog-search-input')?.focus();
-                  }, 320);
-                }}
-                aria-label={ct.nav.searchPlaceholder}
-                className="p-2 text-[#1B1916] hover:bg-[#E9E2D4] transition-colors cursor-pointer hidden sm:inline-flex"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-
-              <label className="hidden sm:flex items-center gap-1.5 border border-[#D4CBB9] bg-[#FBF9F4] hover:border-[#B9AD96] px-2.5 py-1.5 text-xs transition-colors">
-                <Globe className="w-3.5 h-3.5 text-[#6E6659]" aria-hidden="true" />
-                <span className="sr-only">{t.common.language}</span>
-                <select
-                  value={lang}
-                  onChange={(e) => handleChangeLang(e.target.value as Language)}
-                  className="bg-transparent text-xs outline-none cursor-pointer text-[#1B1916]"
-                >
-                  {LANGUAGES.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="hidden md:flex items-center border border-[#D4CBB9] bg-[#FBF9F4] hover:border-[#B9AD96] px-2.5 py-1.5 text-xs transition-colors">
-                <span className="sr-only">{t.common.currency}</span>
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value as Currency)}
-                  className="bg-transparent font-mono text-xs outline-none cursor-pointer text-[#1B1916]"
-                >
-                  <option value="EUR">EUR</option>
-                  <option value="USD">USD</option>
-                  <option value="MAD">MAD</option>
-                </select>
-              </label>
-
-              <button
-                type="button"
-                onClick={() => setSavedOpen(true)}
-                aria-label={`${t.nav.saved} (${savedIds.length})`}
-                className="relative p-2 text-[#1B1916] hover:bg-[#E9E2D4] transition-colors cursor-pointer"
-              >
-                <Heart className="w-4 h-4" />
-                {savedIds.length > 0 && (
-                  <span className="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 bg-[#3D4632] text-[#FBF9F4] text-[10px] font-mono tabular-nums flex items-center justify-center rounded-full">
-                    {savedIds.length}
+                  <AtlasEmblem className="w-6 h-5 text-[#2A3423] transition-colors group-hover:text-[#8B6B3E]" />
+                  <span className="font-display text-2xl font-semibold tracking-tight text-[#181D15]">
+                    AtlasBotany
                   </span>
-                )}
-              </button>
+                </a>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => setBagOpen(true)}
-                aria-label={`${t.nav.bag} (${bagCount})`}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1B1916] text-[#FBF9F4] hover:bg-[#3D4632] text-xs whitespace-nowrap transition-colors duration-200 cursor-pointer"
+              {/* Zone 2: Editorial Story & Concierge Links */}
+              <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
+                <a
+                  href="#cooperative"
+                  className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  {ct.nav.ourAtlas}
+                </a>
+                {showOwnerNotes && (
+                  <a
+                    href="#atelier"
+                    className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    {ct.nav.journal}
+                  </a>
+                )}
+                <a
+                  href="#faq"
+                  className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  {ct.nav.faq}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setWholesaleOpen(true)}
+                  className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                >
+                  {t.footer.wholesaleLink}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAdvisorOpen(true)}
+                  className="text-xs uppercase tracking-[0.15em] text-[#2A3423] hover:text-[#181D15] border-b border-[#8B6B3E]/50 hover:border-[#2A3423] py-1.5 whitespace-nowrap shrink-0 cursor-pointer font-medium transition-colors"
+                >
+                  {t.nav.advisor}
+                </button>
+              </nav>
+
+              {/* Zone 3: Search, Saved, Shopping Bag */}
+              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    scrollToCollection();
+                    window.setTimeout(() => {
+                      document.getElementById('catalog-search-input')?.focus();
+                    }, 340);
+                  }}
+                  aria-label={ct.nav.searchPlaceholder}
+                  className="p-2 text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer hidden sm:inline-flex"
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSavedOpen(true)}
+                  aria-label={`${t.nav.saved} (${savedIds.length})`}
+                  className="relative p-2 text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
+                >
+                  <Heart className="w-4 h-4" />
+                  {savedIds.length > 0 && (
+                    <span className="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 bg-[#2A3423] text-[#FDFCF9] text-[10px] font-mono tabular-nums flex items-center justify-center rounded-full">
+                      {savedIds.length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setBagOpen(true)}
+                  aria-label={`${t.nav.bag} (${bagCount})`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15] text-xs whitespace-nowrap transition-colors duration-200 cursor-pointer"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{t.nav.bag}</span>
+                  <span className="font-mono tabular-nums">({bagCount})</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Tier 3: Persistent 1-Click Category & Care-Need Bar */}
+          <div className="bg-[#EEF2EA]/96 backdrop-blur-md border-b border-[#BAC6B0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <nav
+                aria-label={ct.nav.megaByType}
+                className="flex items-center lg:justify-center gap-1.5 py-2 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t.nav.bag}</span>
-                <span className="font-mono tabular-nums">({bagCount})</span>
-              </button>
+                <button
+                  type="button"
+                  aria-current={activeCollection === 'all' && activeUseArea === 'all' ? 'true' : undefined}
+                  onClick={() => handleSelectCollection('all')}
+                  className={`snap-start shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                    activeCollection === 'all' && activeUseArea === 'all'
+                      ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423] shadow-[0_1px_4px_rgba(24,29,21,0.16)]'
+                      : 'bg-transparent text-[#2B3325] border-transparent hover:bg-[#FDFCF9] hover:text-[#181D15] hover:border-[#BAC6B0]'
+                  }`}
+                >
+                  {ct.collections.all}
+                </button>
+                {activeCollections.map((col) => {
+                  const active = activeCollection === col.id && activeUseArea === 'all';
+                  return (
+                    <button
+                      key={col.id}
+                      type="button"
+                      aria-current={active ? 'true' : undefined}
+                      onClick={() => handleSelectCollection(col.id)}
+                      className={`snap-start shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423] shadow-[0_1px_4px_rgba(24,29,21,0.16)]'
+                          : 'bg-transparent text-[#2B3325] border-transparent hover:bg-[#FDFCF9] hover:text-[#181D15] hover:border-[#BAC6B0]'
+                      }`}
+                    >
+                      {ct.collections[col.id]}
+                    </button>
+                  );
+                })}
+
+                <span aria-hidden="true" className="h-4 w-px bg-[#8B6B3E]/45 shrink-0 mx-1.5" />
+
+                <span className="hidden xl:inline text-[10px] uppercase tracking-[0.14em] text-[#5D6656] whitespace-nowrap me-0.5 shrink-0">
+                  {ct.useAreas.label}
+                </span>
+                {activeUseAreas.map((area) => {
+                  const active = activeUseArea === area;
+                  return (
+                    <button
+                      key={area}
+                      type="button"
+                      aria-current={active ? 'true' : undefined}
+                      onClick={() => handleSelectUseArea(area)}
+                      className={`snap-start shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423] shadow-[0_1px_4px_rgba(24,29,21,0.16)]'
+                          : 'bg-transparent text-[#2B3325] border-transparent hover:bg-[#FDFCF9] hover:text-[#181D15] hover:border-[#BAC6B0]'
+                      }`}
+                    >
+                      {ct.useAreas[area]}
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
           </div>
 
           {/* Whisper-thin reading progress rule */}
           <div aria-hidden="true" className="h-[2px] w-full bg-transparent overflow-hidden pointer-events-none">
             <div
-              className="h-full w-full bg-[#8B6B3E]/70 origin-left rtl:origin-right will-change-transform"
+              className="h-full w-full bg-[#8B6B3E]/75 origin-left rtl:origin-right will-change-transform"
               style={{ transform: `scaleX(${scrollProgress})` }}
             />
           </div>
-
-          <ShopMegaMenu
-            open={megaOpen}
-            focusFirstOnOpen={megaFocusFirst}
-            lang={lang}
-            currency={currency}
-            onClose={closeMega}
-            onSelectCollection={(col) => handleSelectCollection(col)}
-            onSelectUseArea={(area) => handleSelectUseArea(area)}
-            onSelectFilterMode={handleSelectFilterMode}
-            onOpenProduct={(id) => {
-              const found = CATALOG_BY_ID[id];
-              if (found) handleOpenProduct(found);
-            }}
-          />
         </header>
 
         <main id="main-content">
           {/* Editorial Hero Section */}
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-16 lg:pb-16">
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               <div className="lg:col-span-6 space-y-6">
-                <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#3D4632] font-medium">
+                <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
                   <span aria-hidden="true" className="w-6 h-px bg-[#8B6B3E]" />
                   <span>{t.hero.kicker}</span>
                 </div>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#1B1916] leading-[1.06] tracking-tight balance-text">
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#181D15] leading-[1.06] tracking-tight balance-text">
                   {t.hero.title}
                 </h1>
-                <p className="text-[15px] sm:text-base text-[#575148] leading-relaxed max-w-xl">
+                <p className="text-[15px] sm:text-base text-[#485042] leading-relaxed max-w-xl">
                   {t.hero.subtitle}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <a
                     href="#collection"
-                    className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#1B1916] text-[#FBF9F4] hover:bg-[#3D4632] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 whitespace-nowrap"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToCollection();
+                    }}
+                    className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 whitespace-nowrap shadow-[0_6px_18px_-8px_rgba(24,29,21,0.35)]"
                   >
                     <span>{t.hero.primaryCta}</span>
                     <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 rtl:motion-safe:group-hover:-translate-x-0.5" />
@@ -898,7 +892,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setWholesaleOpen(true)}
-                    className="px-6 py-3.5 border border-[#1B1916]/80 bg-[#FBF9F4]/80 text-[#1B1916] hover:bg-[#FBF9F4] hover:border-[#1B1916] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                    className="px-6 py-3.5 border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap shadow-[0_3px_10px_rgba(24,29,21,0.06)]"
                   >
                     {t.hero.secondaryCta}
                   </button>
@@ -910,8 +904,8 @@ export default function App() {
                     }
                     className={`inline-flex items-center gap-2 px-4 py-3 text-xs border transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                       activeVoiceId === 'hero-story'
-                        ? 'border-[#3D4632] bg-[#3D4632] text-[#FBF9F4]'
-                        : 'border-transparent text-[#3D4632] hover:bg-[#E9E2D4]/75 hover:text-[#1B1916]'
+                        ? 'border-[#2A3423] bg-[#2A3423] text-[#FDFCF9]'
+                        : 'border-[#BAC6B0] bg-[#FDFCF9]/80 text-[#2A3423] hover:bg-[#FDFCF9] hover:border-[#2A3423] hover:text-[#181D15]'
                     }`}
                   >
                     {loadingVoiceId === 'hero-story' ? (
@@ -940,8 +934,8 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-6">
-                <figure className="bg-[#FBF9F4] p-2.5 sm:p-3 border border-[#DDD4C4] shadow-[0_24px_56px_-26px_rgba(27,25,22,0.22)]">
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#E9E2D4]">
+                <figure className="bg-[#FDFCF9] p-2.5 sm:p-3 border border-[#BAC6B0] shadow-[0_22px_48px_-22px_rgba(24,29,21,0.24)]">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={MEDIA_IMAGE_BASES.hero}
                       alt={t.hero.imageAlt}
@@ -952,7 +946,7 @@ export default function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <figcaption className="pt-3 pb-1 px-1.5 flex items-center justify-between gap-3 text-[11px] text-[#6E6659]">
+                  <figcaption className="pt-3 pb-1 px-1.5 flex items-center justify-between gap-3 text-[11px] text-[#5D6656]">
                     <span>{showOwnerNotes ? t.hero.imageCaption : ct.catalogUi.customerPhotoNote}</span>
                     <span aria-hidden="true" className="hidden sm:inline font-mono text-[10px] text-[#8B6B3E] shrink-0">
                       MA · ATLAS
@@ -963,28 +957,28 @@ export default function App() {
             </div>
 
             {/* Full-Width Architectural Fact Strip below the 2-column hero split */}
-            <dl className="mt-10 lg:mt-14 grid grid-cols-2 lg:grid-cols-4 bg-[#FBF9F4]/85 border border-[#DDD4C4] divide-y sm:divide-y-0 sm:divide-x divide-[#E8E1D3]">
+            <dl className="mt-10 lg:mt-14 grid grid-cols-2 lg:grid-cols-4 bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_6px_20px_-10px_rgba(24,29,21,0.12)] divide-y sm:divide-y-0 sm:divide-x divide-[#E5EAE0]">
               <div className="px-5 py-4 sm:px-6">
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#6E6659]">
+                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#5D6656]">
                   {ct.catalogUi.heroProductsLabel}
                 </dt>
-                <dd className="font-display text-2xl sm:text-[26px] text-[#1B1916] mt-1 tabular-nums leading-none">
+                <dd className="font-display text-2xl sm:text-[26px] text-[#181D15] mt-1 tabular-nums leading-none">
                   {ct.catalogUi.heroProductsValue.replace('{count}', String(CATALOG.length))}
                 </dd>
               </div>
               <div className="px-5 py-4 sm:px-6 lg:col-span-2">
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#6E6659]">
+                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#5D6656]">
                   {ct.catalogUi.heroCollectionsLabel.replace('{count}', String(activeCollections.length))}
                 </dt>
-                <dd className="font-display text-lg sm:text-xl text-[#1B1916] mt-1 leading-snug">
+                <dd className="font-display text-lg sm:text-xl text-[#181D15] mt-1 leading-snug">
                   {activeCollections.map((c) => ct.collections[c.id]).join(' · ')}
                 </dd>
               </div>
               <div className="px-5 py-4 sm:px-6">
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#6E6659]">
+                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#5D6656]">
                   {t.stats.languagesLabel}
                 </dt>
-                <dd className="font-display text-2xl sm:text-[26px] text-[#1B1916] mt-1 tabular-nums leading-none">
+                <dd className="font-display text-2xl sm:text-[26px] text-[#181D15] mt-1 tabular-nums leading-none">
                   {t.stats.languagesValue}
                 </dd>
               </div>
@@ -996,17 +990,17 @@ export default function App() {
             <BotanicalDivider className="mb-12" />
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#3D4632] font-medium">
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
                   {ct.ritualTiles.kicker}
                 </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#1B1916] mt-1.5">
+                <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#181D15] mt-1.5">
                   {ct.ritualTiles.heading}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => handleSelectCollection('all')}
-                className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#3D4632] hover:text-[#1B1916] border-b border-[#8B6B3E]/45 hover:border-[#1B1916] pb-0.5 transition-colors cursor-pointer"
+                className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#2A3423] hover:text-[#181D15] border-b border-[#8B6B3E]/55 hover:border-[#181D15] pb-0.5 transition-colors cursor-pointer"
               >
                 <span>{ct.nav.megaViewAll}</span>
                 <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
@@ -1051,9 +1045,9 @@ export default function App() {
                   key={tile.key}
                   type="button"
                   onClick={tile.onClick}
-                  className="group text-start bg-[#FBF9F4] border border-[#DDD4C4] hover:border-[#B9AD96] shadow-[0_2px_10px_rgba(27,25,22,0.03)] hover:shadow-[0_16px_36px_-18px_rgba(27,25,22,0.18)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden cursor-pointer flex flex-col"
+                  className="group text-start bg-[#FDFCF9] border border-[#BAC6B0] hover:border-[#6E7F5E] shadow-[0_4px_16px_rgba(24,29,21,0.07)] hover:shadow-[0_18px_38px_-16px_rgba(24,29,21,0.2)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden cursor-pointer flex flex-col"
                 >
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#E9E2D4] relative">
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#ECEFE8] relative">
                     <ResponsivePicture
                       base={tile.imgBase}
                       alt={tile.title}
@@ -1070,63 +1064,74 @@ export default function App() {
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-[#8B6B3E] rtl:rotate-180 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                     </div>
-                    <h3 className="font-display text-lg sm:text-xl font-medium text-[#1B1916] group-hover:text-[#3D4632] transition-colors">
+                    <h3 className="font-display text-lg sm:text-xl font-medium text-[#181D15] group-hover:text-[#2A3423] transition-colors">
                       {tile.title}
                     </h3>
-                    <p className="text-xs text-[#575148] line-clamp-1">{tile.sub}</p>
+                    <p className="text-xs text-[#485042] line-clamp-1">{tile.sub}</p>
                   </div>
                 </button>
               ))}
             </div>
           </section>
 
-          {/* The Collection (all 5 active collections, config-driven) */}
-          <section id="collection" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 border-t border-[#DDD4C4]">
+          {/* The Collection (all 5 active collections, navigated via sticky top bar) */}
+          <section
+            id="collection"
+            className="scroll-mt-36 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 border-t border-[#BAC6B0]"
+          >
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#3D4632] font-medium">
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
                   {t.catalog.kicker}
                 </p>
-                <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#1B1916] mt-1.5">
+                <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181D15] mt-1.5">
                   {ct.catalogUi.heading}
                 </h2>
-                <p className="text-sm text-[#575148] mt-2.5 max-w-2xl leading-relaxed">{ct.catalogUi.subheading}</p>
+                <p className="text-sm text-[#485042] mt-2.5 max-w-2xl leading-relaxed">{ct.catalogUi.subheading}</p>
               </div>
               {currency !== 'EUR' && (
-                <p className="text-[11px] text-[#6E6659]">{t.common.estimatedCurrencyNote}</p>
+                <p className="text-[11px] text-[#5D6656]">{t.common.estimatedCurrencyNote}</p>
               )}
             </div>
 
-            {/* Row 0: Need Segmented Control + Search/Filter bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5">
-              <div
-                role="group"
-                aria-label={ct.useAreas.label}
-                className="inline-flex items-center border border-[#D4CBB9] bg-[#FBF9F4] p-0.5 self-start overflow-x-auto max-w-full"
-              >
-                <span className="hidden sm:inline px-2.5 text-[10px] uppercase tracking-[0.14em] text-[#6E6659] whitespace-nowrap">
-                  {ct.useAreas.label}
+            {/* Streamlined Ivory Toolbar: Active Category Status + Search + Sort */}
+            <div className="bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_4px_14px_rgba(24,29,21,0.06)] p-3 sm:px-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="font-display text-xl text-[#181D15] font-medium leading-none">
+                  {activeCollection !== 'all'
+                    ? ct.collections[activeCollection]
+                    : activeUseArea !== 'all'
+                      ? `${ct.useAreas.label} · ${ct.useAreas[activeUseArea]}`
+                      : ct.collections.all}
                 </span>
-                {(['all', ...activeUseAreas] as (UseArea | 'all')[]).map((area) => (
+                <span className="font-mono text-xs text-[#5D6656] tabular-nums">
+                  {ct.catalogUi.resultsCount
+                    .replace('{shown}', String(Math.min(visibleCount, filteredProducts.length)))
+                    .replace('{total}', String(filteredProducts.length))}
+                </span>
+                {(activeCollection !== 'all' ||
+                  activeUseArea !== 'all' ||
+                  activeCategory !== 'all' ||
+                  searchQuery.trim() !== '') && (
                   <button
-                    key={area}
                     type="button"
-                    aria-pressed={activeUseArea === area}
-                    onClick={() => handleSelectUseArea(area, false)}
-                    className={`px-3 py-1.5 text-xs whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                      activeUseArea === area
-                        ? 'bg-[#1B1916] text-[#FBF9F4]'
-                        : 'text-[#4F493F] hover:text-[#1B1916] hover:bg-[#F3EEE4]/70'
-                    }`}
+                    onClick={() => {
+                      setActiveCollection('all');
+                      setActiveUseArea('all');
+                      setActiveCategory('all');
+                      handleSearchChange('');
+                      syncUrl({ hash: '#collection', q: '' }, false);
+                    }}
+                    className="text-xs text-[#2A3423] hover:text-[#181D15] underline underline-offset-4 cursor-pointer"
                   >
-                    {ct.useAreas[area]}
+                    {t.catalog.clearFilters}
                   </button>
-                ))}
+                )}
               </div>
 
               <div className="flex items-center gap-2">
                 <div className="relative flex-1 sm:flex-initial">
-                  <Search className="w-4 h-4 text-[#6E6659] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#5D6656] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="catalog-search-input"
                     type="search"
@@ -1134,14 +1139,14 @@ export default function App() {
                     onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder={ct.nav.searchPlaceholder}
                     aria-label={ct.nav.searchPlaceholder}
-                    className="w-full sm:w-64 ps-9 pe-8 py-2 bg-[#FBF9F4] border border-[#D4CBB9] text-xs text-[#1B1916] placeholder:text-[#867E70] outline-none focus:border-[#1B1916] transition-colors"
+                    className="w-full sm:w-64 ps-9 pe-8 py-2 bg-[#EEF2EA]/75 border border-[#BAC6B0] text-xs text-[#181D15] placeholder:text-[#6B7465] outline-none focus:bg-[#FDFCF9] focus:border-[#2A3423] transition-colors"
                   />
                   {searchQuery.trim() !== '' && (
                     <button
                       type="button"
                       onClick={() => handleSearchChange('')}
                       aria-label={t.catalog.clearFilters}
-                      className="absolute end-2 top-1/2 -translate-y-1/2 p-1 text-[#6E6659] hover:text-[#1B1916] cursor-pointer"
+                      className="absolute end-2 top-1/2 -translate-y-1/2 p-1 text-[#5D6656] hover:text-[#181D15] cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1151,18 +1156,18 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setFilterSheetOpen(true)}
-                  className="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-[#D4CBB9] bg-[#FBF9F4] text-xs text-[#1B1916] whitespace-nowrap cursor-pointer"
+                  className="sm:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-[#BAC6B0] bg-[#EEF2EA] text-xs text-[#181D15] whitespace-nowrap cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>{ct.catalogUi.filterAndSort}</span>
                 </button>
                 {/* Desktop sort */}
-                <label className="hidden sm:flex items-center gap-2 border border-[#D4CBB9] bg-[#FBF9F4] hover:border-[#B9AD96] px-3 py-2 text-xs transition-colors">
-                  <span className="text-[#6E6659] whitespace-nowrap">{t.catalog.sortLabel}</span>
+                <label className="hidden sm:flex items-center gap-2 border border-[#BAC6B0] bg-[#EEF2EA]/75 hover:border-[#6E7F5E] px-3 py-2 text-xs transition-colors">
+                  <span className="text-[#5D6656] whitespace-nowrap">{t.catalog.sortLabel}</span>
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                    className="bg-transparent outline-none cursor-pointer text-[#1B1916]"
+                    className="bg-transparent outline-none cursor-pointer text-[#181D15]"
                   >
                     <option value="featured">{t.catalog.sortFeatured}</option>
                     <option value="priceAsc">{t.catalog.sortPriceAsc}</option>
@@ -1173,48 +1178,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* Row 1: Sticky horizontally scrollable collection tabs (clean typography, zero decorative dots) */}
-            <div className="sticky top-16 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-2.5 sm:py-3 bg-[#F3EEE4]/94 backdrop-blur-md border-y border-[#DDD4C4]">
-              <div
-                role="tablist"
-                aria-label={ct.nav.megaByType}
-                className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeCollection === 'all' && filterMode === 'all'}
-                  onClick={() => handleSelectCollection('all', false)}
-                  className={`snap-start shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                    activeCollection === 'all' && filterMode === 'all'
-                      ? 'bg-[#1B1916] text-[#FBF9F4] border-[#1B1916]'
-                      : 'bg-[#FBF9F4] text-[#4F493F] border-[#D4CBB9] hover:border-[#1B1916] hover:text-[#1B1916]'
-                  }`}
-                >
-                  {ct.collections.all}
-                </button>
-                {activeCollections.map((col) => (
-                  <button
-                    key={col.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeCollection === col.id}
-                    onClick={() => handleSelectCollection(col.id, false)}
-                    className={`snap-start shrink-0 px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                      activeCollection === col.id
-                        ? 'bg-[#1B1916] text-[#FBF9F4] border-[#1B1916]'
-                        : 'bg-[#FBF9F4] text-[#4F493F] border-[#D4CBB9] hover:border-[#1B1916] hover:text-[#1B1916]'
-                    }`}
-                  >
-                    {ct.collections[col.id]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Row 2: Oils sub-filters (desktop only — on mobile inside Filter & sort sheet) */}
+            {/* Optional Oils Sub-category Row (only shown when Botanical Oils is selected) */}
             {activeCollection === 'oils' && (
-              <div className="hidden sm:flex flex-wrap items-center gap-2 pt-3.5">
+              <div className="hidden sm:flex flex-wrap items-center gap-2 pb-5">
                 {categories.map((cat) => (
                   <button
                     key={cat}
@@ -1223,8 +1189,8 @@ export default function App() {
                     onClick={() => setActiveCategory(cat)}
                     className={`px-3.5 py-1.5 text-xs border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                       activeCategory === cat
-                        ? 'bg-[#3D4632] text-[#FBF9F4] border-[#3D4632]'
-                        : 'bg-[#FBF9F4] text-[#4F493F] border-[#D4CBB9] hover:border-[#1B1916] hover:text-[#1B1916]'
+                        ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
+                        : 'bg-[#FDFCF9] text-[#485042] border-[#BAC6B0] hover:border-[#2A3423] hover:text-[#181D15]'
                     }`}
                   >
                     {t.catalog.categories[cat]}
@@ -1233,48 +1199,19 @@ export default function App() {
               </div>
             )}
 
-            <div className="py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E6659]">
-              <span className="font-mono tabular-nums">
-                {ct.catalogUi.resultsCount
-                  .replace('{shown}', String(Math.min(visibleCount, filteredProducts.length)))
-                  .replace('{total}', String(filteredProducts.length))}
-              </span>
-              {(activeCollection !== 'all' ||
-                activeUseArea !== 'all' ||
-                activeCategory !== 'all' ||
-                filterMode !== 'all' ||
-                searchQuery.trim() !== '') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveCollection('all');
-                    setActiveUseArea('all');
-                    setActiveCategory('all');
-                    setFilterMode('all');
-                    handleSearchChange('');
-                    syncUrl({ hash: '#collection', q: '' }, false);
-                  }}
-                  className="text-[#3D4632] hover:text-[#1B1916] underline underline-offset-4 cursor-pointer"
-                >
-                  {t.catalog.clearFilters}
-                </button>
-              )}
-            </div>
-
             {filteredProducts.length === 0 ? (
-              <div className="py-16 text-center bg-[#FBF9F4] border border-[#DDD4C4]">
-                <p className="text-sm text-[#575148]">{t.catalog.noResults}</p>
+              <div className="py-16 text-center bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_4px_16px_rgba(24,29,21,0.06)]">
+                <p className="text-sm text-[#485042]">{t.catalog.noResults}</p>
                 <button
                   type="button"
                   onClick={() => {
                     setActiveCollection('all');
                     setActiveUseArea('all');
                     setActiveCategory('all');
-                    setFilterMode('all');
                     handleSearchChange('');
                     syncUrl({ hash: '#collection', q: '' }, false);
                   }}
-                  className="mt-4 px-5 py-2.5 border border-[#1B1916] bg-[#FBF9F4] hover:bg-[#1B1916] hover:text-[#FBF9F4] text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer"
+                  className="mt-4 px-5 py-2.5 border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer"
                 >
                   {t.catalog.clearFilters}
                 </button>
@@ -1305,7 +1242,7 @@ export default function App() {
                   return (
                     <article
                       key={product.id}
-                      className="group bg-[#FBF9F4] border border-[#DDD4C4] flex flex-col justify-between shadow-[0_2px_10px_rgba(27,25,22,0.03)] hover:border-[#B9AD96] hover:shadow-[0_16px_36px_-18px_rgba(27,25,22,0.18)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200"
+                      className="group bg-[#FDFCF9] border border-[#BAC6B0] flex flex-col justify-between shadow-[0_4px_16px_rgba(24,29,21,0.07)] hover:border-[#6E7F5E] hover:shadow-[0_18px_38px_-16px_rgba(24,29,21,0.2)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200"
                     >
                       <div className="relative">
                         <div className="relative">
@@ -1321,8 +1258,8 @@ export default function App() {
                             <span
                               className={`absolute top-2.5 start-2.5 z-10 pointer-events-none px-2.5 py-0.5 text-[10px] font-medium tracking-wide border ${
                                 setSavings >= 3
-                                  ? 'bg-[#3D4632] text-[#FBF9F4] border-[#3D4632]'
-                                  : 'bg-[#FBF9F4]/92 backdrop-blur-xs text-[#1B1916] border-[#DDD4C4]'
+                                  ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
+                                  : 'bg-[#FDFCF9]/94 backdrop-blur-xs text-[#181D15] border-[#BAC6B0]'
                               }`}
                             >
                               {badgeLabel}
@@ -1339,38 +1276,38 @@ export default function App() {
                         </div>
 
                         <div className="p-3.5 sm:p-4 space-y-1.5">
-                          <p className="text-[10px] uppercase tracking-[0.14em] text-[#6E6659] truncate">
+                          <p className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656] truncate">
                             {isOilProduct(product)
                               ? t.formulationLabels[product.formulationType]
                               : ct.collections[product.collection || 'oils']}
                           </p>
 
-                          <h3 className="font-display text-lg sm:text-[21px] font-medium text-[#1B1916] leading-snug">
+                          <h3 className="font-display text-lg sm:text-[21px] font-medium text-[#181D15] leading-snug">
                             <a
                               href={href}
                               onClick={(e) => {
                                 e.preventDefault();
                                 handleOpenProduct(product);
                               }}
-                              className="hover:text-[#3D4632] transition-colors after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:underline"
+                              className="hover:text-[#2A3423] transition-colors after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:underline"
                             >
                               {product.name[lang]}
                             </a>
                           </h3>
 
-                          <p className="text-xs text-[#575148] line-clamp-1 leading-relaxed">
+                          <p className="text-xs text-[#485042] line-clamp-1 leading-relaxed">
                             {product.subtitle[lang]}
                           </p>
                         </div>
                       </div>
 
-                      <div className="relative z-20 px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-3 border-t border-[#ECE5D8] flex items-center justify-between gap-2">
+                      <div className="relative z-20 px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-3 border-t border-[#E5EAE0] flex items-center justify-between gap-2">
                         <div>
-                          <div className="font-mono text-xs sm:text-sm font-medium text-[#1B1916] tabular-nums">
-                            <span className="text-[10px] font-sans text-[#6E6659] me-1">{ct.catalogUi.fromPrice}</span>
+                          <div className="font-mono text-xs sm:text-sm font-medium text-[#181D15] tabular-nums">
+                            <span className="text-[10px] font-sans text-[#5D6656] me-1">{ct.catalogUi.fromPrice}</span>
                             <bdi dir="ltr">{formatPrice(minPrice, currency, lang)}</bdi>
                           </div>
-                          <div className={`text-[10px] mt-0.5 ${firstAvailable ? 'text-[#3D4632]' : 'text-[#8F342A]'}`}>
+                          <div className={`text-[10px] mt-0.5 ${firstAvailable ? 'text-[#2A3423]' : 'text-[#8F342A]'}`}>
                             {firstAvailable ? firstAvailable.size : t.catalog.outOfStock}
                           </div>
                         </div>
@@ -1382,10 +1319,10 @@ export default function App() {
                             firstAvailable &&
                             addToCart(product, firstAvailable.size, firstAvailable.priceEur, false)
                           }
-                          className={`px-3 sm:px-3.5 py-2 text-[11px] font-medium transition-colors duration-150 flex items-center gap-1 cursor-pointer shrink-0 disabled:bg-[#C3B9A6] disabled:text-[#FBF9F4] disabled:cursor-not-allowed ${
+                          className={`px-3 sm:px-3.5 py-2 text-[11px] font-medium transition-colors duration-150 flex items-center gap-1 cursor-pointer shrink-0 disabled:bg-[#B2BCA9] disabled:text-[#FDFCF9] disabled:cursor-not-allowed ${
                             isAdded
-                              ? 'bg-[#3D4632] text-[#FBF9F4]'
-                              : 'bg-[#1B1916] text-[#FBF9F4] hover:bg-[#3D4632]'
+                              ? 'bg-[#3A4830] text-[#FDFCF9]'
+                              : 'bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15]'
                           }`}
                         >
                           {isAdded ? <Check className="w-3 h-3" /> : null}
@@ -1401,7 +1338,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 12)}
-                    className="px-8 py-3.5 border border-[#1B1916] bg-[#FBF9F4] text-[#1B1916] hover:bg-[#1B1916] hover:text-[#FBF9F4] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 cursor-pointer"
+                    className="px-8 py-3.5 border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.15em] font-medium shadow-[0_4px_14px_rgba(24,29,21,0.07)] transition-colors duration-200 cursor-pointer"
                   >
                     {ct.catalogUi.showMore.replace(
                       '{remaining}',
@@ -1414,19 +1351,19 @@ export default function App() {
             )}
           </section>
 
-          {/* Section 4: The Hammam Ritual (4-step editorial band on carved tadelakt sandstone) */}
-          <section className="w-full surface-tadelakt border-y border-[#D6CCB9]">
+          {/* Section 4: The Hammam Ritual (4-step editorial band on soft Dadès Rose clay) */}
+          <section className="w-full surface-dades-rose border-y border-[#D9C0B5]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-22">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div className="max-w-2xl">
-                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#3D4632] font-medium">
+                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#70463E] font-medium">
                     <span aria-hidden="true" className="w-6 h-px bg-[#8B6B3E]" />
                     <span>{ct.hammamBand.kicker}</span>
                   </div>
-                  <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#1B1916] mt-2">
+                  <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181D15] mt-2">
                     {ct.hammamBand.heading}
                   </h2>
-                  <p className="text-sm text-[#575148] mt-3 leading-relaxed">
+                  <p className="text-sm text-[#4F433E] mt-3 leading-relaxed">
                     {ct.hammamBand.intro}
                   </p>
                 </div>
@@ -1436,7 +1373,7 @@ export default function App() {
                     const box = CATALOG_BY_ID['hammam-ritual-box'];
                     if (box) handleOpenProduct(box);
                   }}
-                  className="group self-start md:self-auto shrink-0 inline-flex items-center gap-2 px-6 py-3.5 bg-[#1B1916] text-[#FBF9F4] hover:bg-[#3D4632] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 cursor-pointer"
+                  className="group self-start md:self-auto shrink-0 inline-flex items-center gap-2 px-6 py-3.5 bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 cursor-pointer shadow-[0_6px_18px_-8px_rgba(24,29,21,0.3)]"
                 >
                   <span>{ct.hammamBand.cta}</span>
                   <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5" />
@@ -1450,7 +1387,7 @@ export default function App() {
                   return (
                     <article
                       key={step.number}
-                      className="relative group bg-[#FBF9F4] border border-[#D8CEBC] hover:border-[#B9AD96] shadow-[0_4px_14px_rgba(27,25,22,0.04)] hover:shadow-[0_16px_36px_-18px_rgba(27,25,22,0.18)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 flex flex-col"
+                      className="relative group bg-[#FDFCF9] border border-[#D7BFB4] hover:border-[#A88475] shadow-[0_4px_16px_rgba(38,22,18,0.08)] hover:shadow-[0_18px_38px_-16px_rgba(38,22,18,0.2)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 flex flex-col"
                     >
                       {target && (
                         <FavoriteButton
@@ -1467,7 +1404,7 @@ export default function App() {
                         onClick={() => target && handleOpenProduct(target)}
                         className="w-full h-full text-start flex flex-col cursor-pointer"
                       >
-                        <div className="aspect-[4/5] w-full overflow-hidden bg-[#E9E2D4] relative">
+                        <div className="aspect-[4/5] w-full overflow-hidden bg-[#ECEFE8] relative">
                           {thumbBase && (
                             <ResponsivePicture
                               base={thumbBase}
@@ -1478,15 +1415,15 @@ export default function App() {
                               className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.04]"
                             />
                           )}
-                          <span className="absolute top-2.5 start-2.5 px-2.5 py-0.5 bg-[#FBF9F4]/94 border border-[#D8CEBC] font-mono text-[11px] tabular-nums text-[#8B6B3E] font-medium">
+                          <span className="absolute top-2.5 start-2.5 px-2.5 py-0.5 bg-[#FDFCF9]/94 border border-[#D7BFB4] font-mono text-[11px] tabular-nums text-[#8B6B3E] font-medium">
                             {step.number}
                           </span>
                         </div>
                         <div className="p-4 sm:p-5 space-y-1.5 flex-1">
-                          <h3 className="font-display text-lg sm:text-xl font-medium text-[#1B1916] group-hover:text-[#3D4632] transition-colors">
+                          <h3 className="font-display text-lg sm:text-xl font-medium text-[#181D15] group-hover:text-[#2A3423] transition-colors">
                             {step.title}
                           </h3>
-                          <p className="text-xs text-[#575148] leading-relaxed">{step.text}</p>
+                          <p className="text-xs text-[#485042] leading-relaxed">{step.text}</p>
                         </div>
                       </button>
                     </article>
@@ -1497,11 +1434,11 @@ export default function App() {
           </section>
 
           {/* Origins & Standards (Honest Framing) — extended with Our Atlas 3 landscapes */}
-          <section id="cooperative" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <section id="cooperative" className="scroll-mt-36 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5">
-                <figure className="bg-[#FBF9F4] p-2.5 border border-[#DDD4C4] shadow-[0_14px_34px_-22px_rgba(27,25,22,0.18)] overflow-hidden">
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#E9E2D4]">
+                <figure className="bg-[#FDFCF9] p-2.5 border border-[#BAC6B0] shadow-[0_14px_34px_-20px_rgba(24,29,21,0.2)] overflow-hidden">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={USER_ATTACHED_BASES.courtyardShowcase}
                       alt={t.hero.imageAlt}
@@ -1511,7 +1448,7 @@ export default function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <figcaption className="pt-2.5 pb-1 px-1 text-[11px] text-[#6E6659]">
+                  <figcaption className="pt-2.5 pb-1 px-1 text-[11px] text-[#5D6656]">
                     {{
                       en: 'AtlasBotany collection — Moroccan courtyard showcase',
                       fr: 'Collection AtlasBotany — mise en scène cour marocaine',
@@ -1522,8 +1459,8 @@ export default function App() {
                     }[lang]}
                   </figcaption>
                 </figure>
-                <figure className="bg-[#FBF9F4] p-2.5 border border-[#DDD4C4] shadow-[0_14px_34px_-22px_rgba(27,25,22,0.16)] overflow-hidden">
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#E9E2D4]">
+                <figure className="bg-[#FDFCF9] p-2.5 border border-[#BAC6B0] shadow-[0_14px_34px_-20px_rgba(24,29,21,0.18)] overflow-hidden">
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={MEDIA_IMAGE_BASES.cooperative}
                       alt={t.cooperative.heading}
@@ -1533,21 +1470,21 @@ export default function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <figcaption className="pt-2.5 pb-1 px-1 text-[11px] text-[#6E6659]">
+                  <figcaption className="pt-2.5 pb-1 px-1 text-[11px] text-[#5D6656]">
                     {t.cooperative.photoDisclosure}
                   </figcaption>
                 </figure>
               </div>
               <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#3D4632] font-medium">
+                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
                     <span aria-hidden="true" className="w-6 h-px bg-[#8B6B3E]" />
                     <span>{t.cooperative.kicker}</span>
                   </div>
-                  <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#1B1916] mt-2">
+                  <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181D15] mt-2">
                     {t.cooperative.heading}
                   </h2>
-                  <p className="text-[15px] text-[#575148] mt-3.5 leading-relaxed max-w-2xl">
+                  <p className="text-[15px] text-[#485042] mt-3.5 leading-relaxed max-w-2xl">
                     {t.cooperative.body}
                   </p>
                 </div>
@@ -1556,14 +1493,14 @@ export default function App() {
                   {t.cooperative.pillars.map((p) => (
                     <div
                       key={p.number}
-                      className="bg-[#FBF9F4] border border-[#DDD4C4] p-5 space-y-2.5 shadow-[0_2px_10px_rgba(27,25,22,0.03)]"
+                      className="bg-[#FDFCF9] border border-[#BAC6B0] p-5 space-y-2.5 shadow-[0_4px_16px_rgba(24,29,21,0.07)]"
                     >
-                      <div className="flex items-center justify-between border-b border-[#ECE5D8] pb-2">
+                      <div className="flex items-center justify-between border-b border-[#E5EAE0] pb-2">
                         <span className="font-mono text-xs text-[#8B6B3E] tabular-nums">{p.number}</span>
-                        <span aria-hidden="true" className="w-4 h-px bg-[#8B6B3E]/50" />
+                        <span aria-hidden="true" className="w-4 h-px bg-[#8B6B3E]/55" />
                       </div>
-                      <h3 className="font-display text-xl text-[#1B1916] leading-snug">{p.title}</h3>
-                      <p className="text-xs text-[#575148] leading-relaxed">{p.text}</p>
+                      <h3 className="font-display text-xl text-[#181D15] leading-snug">{p.title}</h3>
+                      <p className="text-xs text-[#485042] leading-relaxed">{p.text}</p>
                     </div>
                   ))}
                 </div>
@@ -1574,13 +1511,13 @@ export default function App() {
             <div className="mt-16 pt-12">
               <BotanicalDivider className="mb-12" />
               <div className="mb-9 max-w-2xl">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#3D4632] font-medium">
+                <p className="text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
                   {ct.ourAtlas.kicker}
                 </p>
-                <h3 className="font-display text-3xl sm:text-4xl font-medium text-[#1B1916] mt-1.5">
+                <h3 className="font-display text-3xl sm:text-4xl font-medium text-[#181D15] mt-1.5">
                   {ct.ourAtlas.heading}
                 </h3>
-                <p className="text-sm text-[#575148] mt-2 leading-relaxed">
+                <p className="text-sm text-[#485042] mt-2 leading-relaxed">
                   {ct.ourAtlas.subheading}
                 </p>
               </div>
@@ -1596,7 +1533,7 @@ export default function App() {
                   return (
                     <article
                       key={origin.productId}
-                      className="relative group bg-[#FBF9F4] border border-[#DDD4C4] hover:border-[#B9AD96] shadow-[0_2px_10px_rgba(27,25,22,0.03)] hover:shadow-[0_16px_36px_-18px_rgba(27,25,22,0.18)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden flex flex-col"
+                      className="relative group bg-[#FDFCF9] border border-[#BAC6B0] hover:border-[#6E7F5E] shadow-[0_4px_16px_rgba(24,29,21,0.07)] hover:shadow-[0_18px_38px_-16px_rgba(24,29,21,0.2)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden flex flex-col"
                     >
                       {target && (
                         <FavoriteButton
@@ -1613,7 +1550,7 @@ export default function App() {
                         onClick={() => target && handleOpenProduct(target)}
                         className="w-full h-full text-start flex flex-col cursor-pointer"
                       >
-                        <div className="aspect-[3/2] w-full overflow-hidden bg-[#E9E2D4]">
+                        <div className="aspect-[3/2] w-full overflow-hidden bg-[#ECEFE8]">
                           <ResponsivePicture
                             base={imgBase}
                             alt={origin.title}
@@ -1628,11 +1565,11 @@ export default function App() {
                             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B6B3E]">
                               {origin.region}
                             </p>
-                            <h4 className="font-display text-xl sm:text-2xl text-[#1B1916] group-hover:text-[#3D4632] transition-colors flex items-center justify-between gap-2">
+                            <h4 className="font-display text-xl sm:text-2xl text-[#181D15] group-hover:text-[#2A3423] transition-colors flex items-center justify-between gap-2">
                               <span>{origin.title}</span>
                               <ArrowRight className="w-4 h-4 text-[#8B6B3E] rtl:rotate-180 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0" />
                             </h4>
-                            <p className="text-xs text-[#575148] leading-relaxed">{origin.note}</p>
+                            <p className="text-xs text-[#485042] leading-relaxed">{origin.note}</p>
                           </div>
                         </div>
                       </button>
@@ -1647,7 +1584,7 @@ export default function App() {
           {showOwnerNotes && (
             <Suspense
               fallback={
-                <div className="py-16 text-center text-xs text-[#6E6659] border-y border-[#DDD4C4]">
+                <div className="py-16 text-center text-xs text-[#5D6656] border-y border-[#BAC6B0]">
                   {t.common.loading}
                 </div>
               }
@@ -1665,26 +1602,26 @@ export default function App() {
           )}
 
           {/* Honest FAQ */}
-          <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <section id="faq" className="scroll-mt-36 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <BotanicalDivider className="mb-12" />
             <div className="text-center mb-10">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#3D4632] font-medium">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
                 {t.faq.kicker}
               </p>
-              <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#1B1916] mt-2">
+              <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181D15] mt-2">
                 {t.faq.heading}
               </h2>
-              <p className="text-sm text-[#575148] mt-2.5 max-w-xl mx-auto">{t.faq.subtitle}</p>
+              <p className="text-sm text-[#485042] mt-2.5 max-w-xl mx-auto">{t.faq.subtitle}</p>
               <button
                 type="button"
                 onClick={() => setAdvisorOpen(true)}
-                className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-[0.14em] border border-[#1B1916] bg-[#FBF9F4] text-[#1B1916] hover:bg-[#1B1916] hover:text-[#FBF9F4] transition-colors duration-200 cursor-pointer"
+                className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-[0.14em] border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] shadow-[0_3px_12px_rgba(24,29,21,0.06)] transition-colors duration-200 cursor-pointer"
               >
                 {t.nav.advisor}
               </button>
             </div>
 
-            <div className="bg-[#FBF9F4] divide-y divide-[#E8E1D3] border border-[#DDD4C4] shadow-[0_8px_28px_-20px_rgba(27,25,22,0.14)]">
+            <div className="bg-[#FDFCF9] divide-y divide-[#E5EAE0] border border-[#BAC6B0] shadow-[0_8px_28px_-18px_rgba(24,29,21,0.16)]">
               {[...t.faq.items, ...ct.extraFaq].map((item, idx) => {
                 const open = openFaqIdx === idx;
                 return (
@@ -1693,9 +1630,9 @@ export default function App() {
                       type="button"
                       onClick={() => setOpenFaqIdx(open ? null : idx)}
                       aria-expanded={open}
-                      className="w-full px-6 py-4.5 text-start flex items-center justify-between gap-4 hover:bg-[#F3EEE4]/65 transition-colors cursor-pointer"
+                      className="w-full px-6 py-4.5 text-start flex items-center justify-between gap-4 hover:bg-[#EEF2EA]/75 transition-colors cursor-pointer"
                     >
-                      <span className="font-display text-xl text-[#1B1916] leading-snug">{item.q}</span>
+                      <span className="font-display text-xl text-[#181D15] leading-snug">{item.q}</span>
                       <ChevronDown
                         className={`w-4 h-4 text-[#8B6B3E] shrink-0 transition-transform duration-200 ${
                           open ? 'rotate-180' : ''
@@ -1703,7 +1640,7 @@ export default function App() {
                       />
                     </button>
                     {open && (
-                      <div className="px-6 pb-5 pt-0.5 text-sm text-[#575148] leading-relaxed">
+                      <div className="px-6 pb-5 pt-0.5 text-sm text-[#485042] leading-relaxed">
                         {item.a}
                       </div>
                     )}
@@ -1714,43 +1651,43 @@ export default function App() {
           </section>
         </main>
 
-        {/* Footer on deep warm obsidian-cedar with delicate antique brass trim */}
-        <footer className="bg-[#1A1916] text-[#F3EEE4] border-t border-[#8B6B3E]/35">
+        {/* Footer on deep Atlas obsidian-olive with antique brass trim */}
+        <footer className="bg-[#171C14] text-[#E6ECE0] border-t border-[#8B6B3E]/40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${showOwnerNotes ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-10 pb-12 border-b border-[#2F2D27]`}>
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${showOwnerNotes ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-10 pb-12 border-b border-[#2A3324]`}>
               <div className="space-y-3.5">
                 <div className="flex items-center gap-2.5">
                   <AtlasEmblem className="w-6 h-5 text-[#C9B382]" />
-                  <span className="font-display text-2xl font-medium tracking-tight text-[#FBF9F4]">
+                  <span className="font-display text-2xl font-medium tracking-tight text-[#FDFCF9]">
                     AtlasBotany
                   </span>
                 </div>
-                <p className="text-xs text-[#C1B9AA] leading-relaxed max-w-xs">{t.footer.tagline}</p>
+                <p className="text-xs text-[#BDC6B5] leading-relaxed max-w-xs">{t.footer.tagline}</p>
               </div>
 
               <div>
                 <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#C9B382] mb-3.5">
                   {ct.footerShopHeading}
                 </h3>
-                <ul className="space-y-2.5 text-xs text-[#DCD5C8]">
+                <ul className="space-y-2.5 text-xs text-[#D5DDD0]">
                   {activeCollections.map((col) => (
                     <li key={col.id}>
                       <button
                         type="button"
                         onClick={() => handleSelectCollection(col.id)}
-                        className="hover:text-[#FBF9F4] transition-colors cursor-pointer"
+                        className="hover:text-[#FDFCF9] transition-colors cursor-pointer"
                       >
                         {ct.collections[col.id]}
                       </button>
                     </li>
                   ))}
                   <li>
-                    <button type="button" onClick={() => setAdvisorOpen(true)} className="hover:text-[#FBF9F4] transition-colors cursor-pointer">
+                    <button type="button" onClick={() => setAdvisorOpen(true)} className="hover:text-[#FDFCF9] transition-colors cursor-pointer">
                       {t.nav.advisor}
                     </button>
                   </li>
                   <li>
-                    <button type="button" onClick={() => setWholesaleOpen(true)} className="hover:text-[#FBF9F4] transition-colors cursor-pointer">
+                    <button type="button" onClick={() => setWholesaleOpen(true)} className="hover:text-[#FDFCF9] transition-colors cursor-pointer">
                       {t.footer.wholesaleLink}
                     </button>
                   </li>
@@ -1761,13 +1698,13 @@ export default function App() {
                 <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#C9B382] mb-3.5">
                   {t.footer.colPolicies}
                 </h3>
-                <ul className="space-y-2.5 text-xs text-[#DCD5C8]">
+                <ul className="space-y-2.5 text-xs text-[#D5DDD0]">
                   {POLICY_IDS.map((id) => (
                     <li key={id}>
                       <button
                         type="button"
                         onClick={() => setActivePolicy(id)}
-                        className="hover:text-[#FBF9F4] transition-colors cursor-pointer"
+                        className="hover:text-[#FDFCF9] transition-colors cursor-pointer"
                       >
                         {t.policies[id].title}
                       </button>
@@ -1781,21 +1718,21 @@ export default function App() {
                   <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#C9B382] mb-3.5">
                     {t.footer.colAiGeo}
                   </h3>
-                  <ul className="space-y-2.5 text-xs text-[#DCD5C8]">
+                  <ul className="space-y-2.5 text-xs text-[#D5DDD0]">
                     <li>
-                      <button type="button" onClick={() => setSchemaOpen(true)} className="hover:text-[#FBF9F4] transition-colors cursor-pointer">
+                      <button type="button" onClick={() => setSchemaOpen(true)} className="hover:text-[#FDFCF9] transition-colors cursor-pointer">
                         {t.footer.aiDirectoryTitle}
                       </button>
                     </li>
-                    <li><a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="hover:text-[#FBF9F4] transition-colors">/llms.txt</a></li>
-                    <li><a href="/api/catalog.json" target="_blank" rel="noopener noreferrer" className="hover:text-[#FBF9F4] transition-colors">/api/catalog.json</a></li>
-                    <li><a href="/api/schema.json" target="_blank" rel="noopener noreferrer" className="hover:text-[#FBF9F4] transition-colors">/api/schema.json</a></li>
+                    <li><a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="hover:text-[#FDFCF9] transition-colors">/llms.txt</a></li>
+                    <li><a href="/api/catalog.json" target="_blank" rel="noopener noreferrer" className="hover:text-[#FDFCF9] transition-colors">/api/catalog.json</a></li>
+                    <li><a href="/api/schema.json" target="_blank" rel="noopener noreferrer" className="hover:text-[#FDFCF9] transition-colors">/api/schema.json</a></li>
                   </ul>
                 </div>
               )}
             </div>
 
-            <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#A29A8C]">
+            <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#9DA895]">
               <span>{t.footer.rights}</span>
               <span>{t.footer.location}</span>
             </div>
@@ -1807,14 +1744,14 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 end-5 z-40 max-w-xs sm:max-w-sm bg-[#1B1916] text-[#FBF9F4] border border-[#8B6B3E]/40 shadow-[0_18px_40px_rgba(27,25,22,0.28)] px-4 py-3 flex items-center gap-3 animate-modal-in"
+            className="fixed bottom-5 end-5 z-40 max-w-xs sm:max-w-sm bg-[#181D15] text-[#FDFCF9] border border-[#8B6B3E]/45 shadow-[0_18px_40px_rgba(24,29,21,0.3)] px-4 py-3 flex items-center gap-3 animate-modal-in"
           >
-            <span className="w-6 h-6 rounded-full bg-[#3D4632] text-[#FBF9F4] flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-full bg-[#2A3423] text-[#FDFCF9] flex items-center justify-center shrink-0">
               <Check className="w-3.5 h-3.5" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium truncate">{bagToast.name}</p>
-              <p className="text-[11px] text-[#C8BEAC] truncate">
+              <p className="text-[11px] text-[#C5CEBC] truncate">
                 <bdi dir="ltr">{bagToast.size}</bdi> · {t.catalog.added}
               </p>
             </div>
@@ -1824,7 +1761,7 @@ export default function App() {
                 setBagToast(null);
                 setBagOpen(true);
               }}
-              className="shrink-0 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] bg-[#FBF9F4] text-[#1B1916] hover:bg-[#E9E2D4] font-medium transition-colors cursor-pointer"
+              className="shrink-0 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] bg-[#FDFCF9] text-[#181D15] hover:bg-[#E7EDE2] font-medium transition-colors cursor-pointer"
             >
               {t.nav.bag}
             </button>
@@ -1837,7 +1774,7 @@ export default function App() {
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Scroll to top"
-            className="fixed bottom-5 start-5 z-30 w-10 h-10 bg-[#FBF9F4]/94 backdrop-blur-xs border border-[#D4CBB9] text-[#1B1916] hover:bg-[#1B1916] hover:text-[#FBF9F4] hover:border-[#1B1916] shadow-[0_8px_22px_rgba(27,25,22,0.12)] flex items-center justify-center transition-colors duration-200 cursor-pointer"
+            className="fixed bottom-5 start-5 z-30 w-10 h-10 bg-[#FDFCF9]/95 backdrop-blur-xs border border-[#BAC6B0] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] hover:border-[#2A3423] shadow-[0_8px_22px_rgba(24,29,21,0.14)] flex items-center justify-center transition-colors duration-200 cursor-pointer"
           >
             <ArrowUp className="w-4 h-4" />
           </button>
@@ -1908,27 +1845,27 @@ export default function App() {
         maxWidthClass="max-w-xs"
         ariaLabel={ct.catalogUi.filterAndSort}
       >
-        <div className="px-5 py-4 bg-[#FBF9F4] border-b border-[#DDD4C4] flex items-center justify-between">
-          <h2 className="font-display text-2xl text-[#1B1916]">{ct.catalogUi.filterAndSort}</h2>
+        <div className="px-5 py-4 bg-[#FDFCF9] border-b border-[#BAC6B0] flex items-center justify-between">
+          <h2 className="font-display text-2xl text-[#181D15]">{ct.catalogUi.filterAndSort}</h2>
           <button
             type="button"
             onClick={() => setFilterSheetOpen(false)}
             aria-label={t.common.close}
-            className="p-2 text-[#575148] hover:text-[#1B1916] cursor-pointer"
+            className="p-2 text-[#485042] hover:text-[#181D15] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
           <div className="space-y-2">
-            <label htmlFor="mobile-sort" className="text-[11px] uppercase tracking-[0.14em] text-[#6E6659] block">
+            <label htmlFor="mobile-sort" className="text-[11px] uppercase tracking-[0.14em] text-[#5D6656] block">
               {t.catalog.sortLabel}
             </label>
             <select
               id="mobile-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="w-full px-3 py-2.5 bg-[#FBF9F4] border border-[#D4CBB9] text-xs outline-none focus:border-[#1B1916]"
+              className="w-full px-3 py-2.5 bg-[#FDFCF9] border border-[#BAC6B0] text-xs text-[#181D15] outline-none focus:border-[#2A3423]"
             >
               <option value="featured">{t.catalog.sortFeatured}</option>
               <option value="priceAsc">{t.catalog.sortPriceAsc}</option>
@@ -1938,7 +1875,7 @@ export default function App() {
           </div>
           {activeCollection === 'oils' && (
             <div className="space-y-2">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#6E6659]">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#5D6656]">
                 {ct.collections.oils}
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -1949,8 +1886,8 @@ export default function App() {
                     onClick={() => setActiveCategory(cat)}
                     className={`px-3 py-2 text-xs border transition-colors cursor-pointer ${
                       activeCategory === cat
-                        ? 'bg-[#3D4632] text-[#FBF9F4] border-[#3D4632]'
-                        : 'bg-[#FBF9F4] text-[#4F493F] border-[#D4CBB9]'
+                        ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
+                        : 'bg-[#FDFCF9] text-[#485042] border-[#BAC6B0]'
                     }`}
                   >
                     {t.catalog.categories[cat]}
@@ -1960,11 +1897,11 @@ export default function App() {
             </div>
           )}
         </div>
-        <div className="p-5 bg-[#FBF9F4] border-t border-[#DDD4C4]">
+        <div className="p-5 bg-[#FDFCF9] border-t border-[#BAC6B0]">
           <button
             type="button"
             onClick={() => setFilterSheetOpen(false)}
-            className="w-full py-3 bg-[#1B1916] hover:bg-[#3D4632] text-[#FBF9F4] text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
+            className="w-full py-3 bg-[#2A3423] hover:bg-[#181D15] text-[#FDFCF9] text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
           >
             {ct.catalogUi.applyFilters} ({filteredProducts.length})
           </button>

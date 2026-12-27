@@ -107,15 +107,15 @@ export function FavoriteButton({
       aria-pressed={isSaved}
       aria-label={`${isSaved ? copy.remove : copy.add}: ${productName}`}
       title={isSaved ? copy.remove : copy.add}
-      className={`${sizeClass} rounded-full flex items-center justify-center bg-[#FBF9F4]/95 backdrop-blur-xs border shadow-[0_4px_14px_rgba(27,25,22,0.1)] transition-[transform,background-color,border-color,color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3D4632] focus-visible:ring-offset-1 motion-safe:active:scale-90 ${
+      className={`${sizeClass} rounded-full flex items-center justify-center bg-[#FDFCF9]/95 backdrop-blur-xs border shadow-[0_4px_14px_rgba(24,29,21,0.12)] transition-[transform,background-color,border-color,color] duration-150 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423] focus-visible:ring-offset-1 motion-safe:active:scale-90 ${
         isSaved
-          ? 'border-[#3D4632]/45 text-[#3D4632] bg-[#FBF9F4]'
-          : 'border-[#1B1916]/12 text-[#1B1916] hover:bg-[#FBF9F4] hover:border-[#3D4632]/55 hover:text-[#3D4632]'
+          ? 'border-[#2A3423]/45 text-[#2A3423] bg-[#FDFCF9]'
+          : 'border-[#181D15]/14 text-[#181D15] hover:bg-[#FDFCF9] hover:border-[#2A3423]/55 hover:text-[#2A3423]'
       } ${popped ? 'motion-safe:scale-110' : 'motion-safe:scale-100'} ${className}`}
     >
       <Heart
         className={`${iconSize} transition-colors duration-150 ${
-          isSaved ? 'fill-[#3D4632] text-[#3D4632]' : 'text-current'
+          isSaved ? 'fill-[#2A3423] text-[#2A3423]' : 'text-current'
         }`}
         aria-hidden="true"
       />

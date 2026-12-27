@@ -66,16 +66,16 @@ export function MobileMenuDrawer({
       maxWidthClass="max-w-sm"
       ariaLabel={t.common.menu}
     >
-      <div className="px-5 py-4 bg-[#FBF9F4] border-b border-[#DDD4C4] flex items-center justify-between">
+      <div className="px-5 py-4 bg-[#FDFCF9] border-b border-[#BAC6B0] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <AtlasEmblem className="w-6 h-5 text-[#3D4632]" />
-          <span className="font-display text-xl font-semibold text-[#1B1916]">AtlasBotany</span>
+          <AtlasEmblem className="w-6 h-5 text-[#2A3423]" />
+          <span className="font-display text-xl font-semibold text-[#181D15]">AtlasBotany</span>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label={t.common.close}
-          className="p-2 text-[#575148] hover:text-[#1B1916] transition-colors cursor-pointer"
+          className="p-2 text-[#485042] hover:text-[#181D15] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -91,21 +91,21 @@ export function MobileMenuDrawer({
           }}
           className="relative"
         >
-          <Search className="w-4 h-4 text-[#6E6659] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#5D6656] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={ct.nav.searchPlaceholder}
             aria-label={ct.nav.searchPlaceholder}
-            className="w-full ps-9 pe-3 py-2.5 bg-[#FBF9F4] border border-[#D4CBB9] text-xs outline-none focus:border-[#3D4632] transition-colors"
+            className="w-full ps-9 pe-3 py-2.5 bg-[#FDFCF9] border border-[#BAC6B0] text-xs text-[#181D15] outline-none focus:border-[#2A3423] transition-colors"
           />
         </form>
 
         {/* Thumb-friendly collections (min 48px tap height) */}
         <div className="space-y-2">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8B6B3E] font-medium">{ct.nav.megaByType}</p>
-          <div className="divide-y divide-[#E8E1D3] border-y border-[#DDD4C4]">
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#2A3423] font-medium">{ct.nav.megaByType}</p>
+          <div className="divide-y divide-[#D6DFCE] border-y border-[#BAC6B0]">
             {collections.map((col) => (
               <button
                 key={col.id}
@@ -114,7 +114,7 @@ export function MobileMenuDrawer({
                   onSelectCollection(col.id);
                   onClose();
                 }}
-                className="w-full min-h-[56px] py-2 px-1 flex items-center justify-between gap-3 text-start hover:bg-[#FBF9F4] transition-colors cursor-pointer"
+                className="w-full min-h-[56px] py-2 px-1 flex items-center justify-between gap-3 text-start hover:bg-[#FDFCF9] transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-3 min-w-0">
                   <img
@@ -123,14 +123,14 @@ export function MobileMenuDrawer({
                     width={40}
                     height={40}
                     decoding="async"
-                    className="w-10 h-10 object-cover bg-[#E9E2D4] shrink-0"
+                    className="w-10 h-10 object-cover bg-[#ECEFE8] shrink-0"
                     loading="lazy"
                   />
                   <span className="min-w-0">
-                    <span className="block font-display text-lg text-[#1B1916] leading-none truncate">
+                    <span className="block font-display text-lg text-[#181D15] leading-none truncate">
                       {ct.collections[col.id]}
                     </span>
-                    <span className="block text-[11px] text-[#6E6659] truncate mt-1">
+                    <span className="block text-[11px] text-[#5D6656] truncate mt-1">
                       {ct.collections[`${col.id}Desc` as keyof typeof ct.collections]}
                     </span>
                   </span>
@@ -143,7 +143,7 @@ export function MobileMenuDrawer({
 
         {/* Shop by need */}
         <div className="space-y-2">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8B6B3E] font-medium">{ct.nav.megaByNeed}</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#2A3423] font-medium">{ct.nav.megaByNeed}</p>
           <div className="grid grid-cols-3 gap-2">
             {useAreas.map((area) => (
               <button
@@ -153,7 +153,7 @@ export function MobileMenuDrawer({
                   onSelectUseArea(area);
                   onClose();
                 }}
-                className="min-h-[44px] px-2 py-2 text-xs bg-[#FBF9F4] border border-[#D4CBB9] text-[#1B1916] hover:border-[#3D4632] transition-colors cursor-pointer"
+                className="min-h-[44px] px-2 py-2 text-xs bg-[#FDFCF9] border border-[#BAC6B0] text-[#181D15] hover:border-[#2A3423] transition-colors cursor-pointer"
               >
                 {ct.useAreas[area]}
               </button>
@@ -169,28 +169,28 @@ export function MobileMenuDrawer({
               onSelectCollection('sets');
               onClose();
             }}
-            className="w-full text-start py-2.5 text-sm font-medium text-[#1B1916] border-b border-[#E8E1D3] hover:text-[#3D4632] transition-colors cursor-pointer"
+            className="w-full text-start py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors cursor-pointer"
           >
             {ct.nav.rituals}
           </button>
           <a
             href="#cooperative"
             onClick={onClose}
-            className="block py-2.5 text-sm font-medium text-[#1B1916] border-b border-[#E8E1D3] hover:text-[#3D4632] transition-colors"
+            className="block py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors"
           >
             {ct.nav.ourAtlas}
           </a>
           <a
             href="#atelier"
             onClick={onClose}
-            className="block py-2.5 text-sm font-medium text-[#1B1916] border-b border-[#E8E1D3] hover:text-[#3D4632] transition-colors"
+            className="block py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors"
           >
             {ct.nav.journal}
           </a>
           <a
             href="#faq"
             onClick={onClose}
-            className="block py-2.5 text-sm font-medium text-[#1B1916] border-b border-[#E8E1D3] hover:text-[#3D4632] transition-colors"
+            className="block py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors"
           >
             {ct.nav.faq}
           </a>
@@ -200,13 +200,13 @@ export function MobileMenuDrawer({
               onClose();
               onOpenSaved();
             }}
-            className="w-full py-2.5 text-sm font-medium text-[#1B1916] border-b border-[#E8E1D3] hover:text-[#3D4632] flex items-center justify-between transition-colors cursor-pointer"
+            className="w-full py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] flex items-center justify-between transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-2">
-              <Heart className="w-4 h-4 text-[#3D4632]" />
+              <Heart className="w-4 h-4 text-[#2A3423]" />
               {t.nav.saved}
             </span>
-            <span className="font-mono text-xs text-[#6E6659] tabular-nums">{savedCount}</span>
+            <span className="font-mono text-xs text-[#5D6656] tabular-nums">{savedCount}</span>
           </button>
           <button
             type="button"
@@ -214,9 +214,9 @@ export function MobileMenuDrawer({
               onClose();
               onOpenAdvisor();
             }}
-            className="w-full py-2.5 text-sm font-medium text-[#1B1916] border-b border-[#E8E1D3] hover:text-[#3D4632] flex items-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <MessageSquareText className="w-4 h-4 text-[#3D4632]" />
+            <MessageSquareText className="w-4 h-4 text-[#2A3423]" />
             {t.nav.advisor}
           </button>
           <button
@@ -225,14 +225,14 @@ export function MobileMenuDrawer({
               onClose();
               onOpenWholesale();
             }}
-            className="w-full text-start py-2.5 text-sm font-medium text-[#1B1916] border-b border-[#E8E1D3] hover:text-[#3D4632] transition-colors cursor-pointer"
+            className="w-full text-start py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors cursor-pointer"
           >
             {t.footer.wholesaleLink}
           </button>
         </div>
 
         <div className="space-y-2">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8B6B3E] font-medium">{t.common.language}</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#2A3423] font-medium">{t.common.language}</p>
           <div className="grid grid-cols-3 gap-1.5">
             {LANGUAGES.map((l) => (
               <button
@@ -241,8 +241,8 @@ export function MobileMenuDrawer({
                 onClick={() => onChangeLang(l.code)}
                 className={`py-2 text-xs border transition-colors cursor-pointer ${
                   lang === l.code
-                    ? 'bg-[#1B1916] text-[#FBF9F4] border-[#1B1916]'
-                    : 'bg-[#FBF9F4] text-[#575148] border-[#DDD4C4] hover:border-[#3D4632]'
+                    ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
+                    : 'bg-[#FDFCF9] text-[#485042] border-[#BAC6B0] hover:border-[#2A3423]'
                 }`}
               >
                 {l.native}
@@ -252,7 +252,7 @@ export function MobileMenuDrawer({
         </div>
 
         <div className="space-y-2">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8B6B3E] font-medium">{t.common.currency}</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#2A3423] font-medium">{t.common.currency}</p>
           <div className="grid grid-cols-3 gap-1.5">
             {(['EUR', 'USD', 'MAD'] as Currency[]).map((c) => (
               <button
@@ -261,8 +261,8 @@ export function MobileMenuDrawer({
                 onClick={() => onChangeCurrency(c)}
                 className={`py-2 text-xs font-mono border transition-colors cursor-pointer ${
                   currency === c
-                    ? 'bg-[#1B1916] text-[#FBF9F4] border-[#1B1916]'
-                    : 'bg-[#FBF9F4] text-[#575148] border-[#DDD4C4] hover:border-[#3D4632]'
+                    ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
+                    : 'bg-[#FDFCF9] text-[#485042] border-[#BAC6B0] hover:border-[#2A3423]'
                 }`}
               >
                 {c}
@@ -270,12 +270,12 @@ export function MobileMenuDrawer({
             ))}
           </div>
           {currency !== 'EUR' && (
-            <p className="text-[11px] text-[#6E6659] leading-snug">{t.common.estimatedCurrencyNote}</p>
+            <p className="text-[11px] text-[#5D6656] leading-snug">{t.common.estimatedCurrencyNote}</p>
           )}
         </div>
 
-        <div className="space-y-1 pt-2 border-t border-[#DDD4C4]">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-[#8B6B3E] font-medium mb-2">{t.footer.colPolicies}</p>
+        <div className="space-y-1 pt-2 border-t border-[#BAC6B0]">
+          <p className="text-[11px] uppercase tracking-[0.16em] text-[#2A3423] font-medium mb-2">{t.footer.colPolicies}</p>
           {POLICY_IDS.map((id) => (
             <button
               key={id}
@@ -284,7 +284,7 @@ export function MobileMenuDrawer({
                 onClose();
                 onOpenPolicy(id);
               }}
-              className="block w-full text-start py-1.5 text-xs text-[#575148] hover:text-[#1B1916] transition-colors cursor-pointer"
+              className="block w-full text-start py-1.5 text-xs text-[#485042] hover:text-[#181D15] transition-colors cursor-pointer"
             >
               {t.policies[id].title}
             </button>

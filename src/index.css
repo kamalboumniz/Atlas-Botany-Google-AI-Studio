@@ -5,16 +5,18 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Noto Naskh Arabic", "PingFang SC", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Sunlit Moroccan Travertine & Tadelakt Palette */
-  --color-canvas: #F3EEE4;
-  --color-card: #FBF9F4;
-  --color-surface: #E9E2D4;
-  --color-ink: #1B1916;
-  --color-muted: #575148;
-  --color-subtle: #6E6659;
-  --color-line: #DDD4C4;
-  --color-line-soft: #E8E1D3;
-  --color-olive: #3D4632;
+  /* Atlas Sage-Olive, Crisp Ivory & Dadès Rose Palette */
+  --color-canvas: #DCE3D5;
+  --color-card: #FDFCF9;
+  --color-surface: #CFD9C6;
+  --color-rose-band: #EFE1DB;
+  --color-ink: #181D15;
+  --color-muted: #485042;
+  --color-subtle: #5D6656;
+  --color-line: #BAC6B0;
+  --color-line-soft: #E5EAE0;
+  --color-olive: #2A3423;
+  --color-olive-hover: #3A4830;
   --color-bronze: #8B6B3E;
 }
 
@@ -22,18 +24,18 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #F3EEE4;
-    color: #1B1916;
+    background-color: #DCE3D5;
+    color: #181D15;
     scrollbar-width: thin;
-    scrollbar-color: #C9BFA9 #F3EEE4;
+    scrollbar-color: #9FAE93 #DCE3D5;
   }
 
   body {
-    background-color: #F3EEE4;
-    color: #1B1916;
+    background-color: #DCE3D5;
+    color: #181D15;
     background-image:
-      radial-gradient(ellipse 85% 48% at 78% 0%, rgba(251, 249, 244, 0.78) 0%, rgba(243, 238, 228, 0) 68%),
-      radial-gradient(ellipse 70% 42% at 12% 18%, rgba(226, 214, 192, 0.34) 0%, rgba(243, 238, 228, 0) 65%);
+      radial-gradient(ellipse 80% 42% at 82% 0%, rgba(253, 252, 249, 0.36) 0%, rgba(220, 227, 213, 0) 65%),
+      radial-gradient(ellipse 72% 48% at 10% 24%, rgba(190, 204, 178, 0.42) 0%, rgba(220, 227, 213, 0) 68%);
     background-attachment: scroll;
   }
 
@@ -83,12 +85,20 @@
   text-wrap: balance;
 }
 
-/* Tactile subtle tadelakt limestone surface sheen for featured bands */
-.surface-tadelakt {
-  background-color: #E9E2D4;
+/* Soft Dadès Valley rose-clay editorial accent band */
+.surface-dades-rose {
+  background-color: #EFE1DB;
   background-image:
-    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(251, 249, 244, 0.45) 0%, transparent 72%),
-    linear-gradient(180deg, rgba(251, 249, 244, 0.22) 0%, rgba(217, 206, 186, 0.22) 100%);
+    radial-gradient(ellipse 88% 58% at 50% 0%, rgba(253, 252, 249, 0.45) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(253, 252, 249, 0.16) 0%, rgba(224, 198, 187, 0.24) 100%);
+}
+
+/* Deeper Atlas sage editorial surface for Atelier and secondary contrast bands */
+.surface-tadelakt {
+  background-color: #CFD9C6;
+  background-image:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(253, 252, 249, 0.32) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(253, 252, 249, 0.14) 0%, rgba(182, 196, 170, 0.24) 100%);
 }
 
 /* Custom restrained scrollbar */
@@ -97,13 +107,13 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F3EEE4;
+  background: #DCE3D5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C9BFA9;
+  background: #9FAE93;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9E927C;
+  background: #77886B;
 }
 
 /* Compositor-only micro-animations for dialogs, drawers, toasts, and audio bars */

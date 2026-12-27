@@ -112,7 +112,7 @@ export function AccessibleDialog({
     const animClass = variant === 'drawer-end' ? 'animate-drawer-end' : 'animate-drawer-start';
     return (
       <div
-        className={`fixed inset-0 z-50 flex ${alignClass} bg-[#1B1916]/48 backdrop-blur-xs animate-backdrop-in`}
+        className={`fixed inset-0 z-50 flex ${alignClass} bg-[#181D15]/48 backdrop-blur-xs animate-backdrop-in`}
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -124,7 +124,7 @@ export function AccessibleDialog({
           aria-modal="true"
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
-          className={`w-full ${maxWidthClass} bg-[#F3EEE4] h-full flex flex-col shadow-[0_24px_64px_rgba(27,25,22,0.28)] ${borderClass} border-[#DDD4C4] outline-none ${animClass} ${className}`}
+          className={`w-full ${maxWidthClass} bg-[#E5ECE0] h-full flex flex-col shadow-[0_24px_64px_rgba(24,29,21,0.3)] ${borderClass} border-[#BAC6B0] outline-none ${animClass} ${className}`}
         >
           {children}
         </div>
@@ -134,7 +134,7 @@ export function AccessibleDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1B1916]/52 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-backdrop-in"
+      className="fixed inset-0 z-50 bg-[#181D15]/54 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-backdrop-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -146,7 +146,7 @@ export function AccessibleDialog({
         aria-modal="true"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
-        className={`bg-[#F3EEE4] w-full ${maxWidthClass} max-h-[92vh] overflow-y-auto border border-[#DDD4C4] shadow-[0_28px_72px_rgba(27,25,22,0.3)] relative outline-none animate-modal-in ${className}`}
+        className={`bg-[#E5ECE0] w-full ${maxWidthClass} max-h-[92vh] overflow-y-auto border border-[#BAC6B0] shadow-[0_28px_72px_rgba(24,29,21,0.32)] relative outline-none animate-modal-in ${className}`}
       >
         {children}
       </div>

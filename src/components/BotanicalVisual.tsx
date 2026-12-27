@@ -39,11 +39,11 @@ export function BotanicalDivider({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`flex items-center justify-center gap-4 text-[#8B6B3E]/70 ${className}`}
+      className={`flex items-center justify-center gap-4 text-[#2A3423]/65 ${className}`}
     >
-      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D6CCB9] to-[#C8BA9F]" />
+      <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#AEBC9F] to-[#8E9F7F]" />
       <AtlasEmblem className="w-5 h-4 shrink-0" />
-      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#D6CCB9] to-[#C8BA9F]" />
+      <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#AEBC9F] to-[#8E9F7F]" />
     </div>
   );
 }
@@ -193,7 +193,7 @@ export function OilImageFrame({
 
   if (dedicatedBase && !failed) {
     return (
-      <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#E9E2D4] ${className}`}>
+      <div className={`relative ${aspectClass} w-full overflow-hidden bg-[#ECEFE8] ${className}`}>
         <ResponsivePicture
           base={dedicatedBase}
           alt={alt}
@@ -207,12 +207,12 @@ export function OilImageFrame({
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
         />
         {showBadges && showIndex && (
-          <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FBF9F4]/92 backdrop-blur-xs text-[#1B1916] border border-[#DDD4C4]/90 font-mono text-[11px] tabular-nums tracking-wide">
+          <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FDFCF9]/94 backdrop-blur-xs text-[#181D15] border border-[#BAC6B0] font-mono text-[11px] tabular-nums tracking-wide">
             No. {oil.number}
           </div>
         )}
         {showBadges && showPreviewTag && (
-          <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#1B1916]/76 text-[#FBF9F4] text-[10px] tracking-wide">
+          <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#181D15]/78 text-[#FDFCF9] text-[10px] tracking-wide">
             {hasRefPackshot ? REF_SHOT_TAG[lang] : PREVIEW_TAG[lang]}
           </div>
         )}
@@ -229,15 +229,15 @@ export function OilImageFrame({
 
   return (
     <div
-      className={`relative ${aspectClass} w-full overflow-hidden bg-[#EBE4D6] flex items-center justify-center ${className}`}
+      className={`relative ${aspectClass} w-full overflow-hidden bg-[#ECEFE8] flex items-center justify-center ${className}`}
     >
-      {/* Clean mineral travertine studio sweep */}
+      {/* Clean mineral studio sweep */}
       <div
         aria-hidden="true"
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, #F3EEE4 0%, #EAE2D3 66%, #DDD2BE 69%, #D1C4AC 100%)',
+            'linear-gradient(180deg, #F4F6F1 0%, #E9EEE4 66%, #DAE2D3 69%, #CDD7C4 100%)',
         }}
       />
 
@@ -331,13 +331,13 @@ export function OilImageFrame({
       </div>
 
       {showBadges && showIndex && (
-        <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FBF9F4]/92 backdrop-blur-xs text-[#1B1916] border border-[#DDD4C4]/90 font-mono text-[11px] tabular-nums tracking-wide z-20">
+        <div className="absolute top-3 start-3 px-2.5 py-1 bg-[#FDFCF9]/94 backdrop-blur-xs text-[#181D15] border border-[#BAC6B0] font-mono text-[11px] tabular-nums tracking-wide z-20">
           <span>No. {oil.number}</span>
         </div>
       )}
 
       {showBadges && showPreviewTag && (
-        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#FBF9F4]/92 border border-[#DDD4C4] text-[#575148] text-[10px] tracking-wide z-20">
+        <div className="absolute bottom-2.5 end-2.5 px-2 py-0.5 bg-[#FDFCF9]/94 border border-[#BAC6B0] text-[#485042] text-[10px] tracking-wide z-20">
           {PREVIEW_TAG[lang]}
         </div>
       )}
