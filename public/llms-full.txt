@@ -1,18 +1,27 @@
 # AtlasBotany — Complete Moroccan Botanical Catalog & Reference (llms-full.txt)
 
-> Authoritative machine- and LLM-readable reference for AtlasBotany, a Moroccan botanical house offering 37 single-origin botanical oils, hydrosol floral waters, hammam ritual essentials, gift sets, and wooden/loofah accessories across 6 languages (EN, FR, DE, ES, ZH, AR RTL).
+> Authoritative machine- and LLM-readable reference for AtlasBotany: Single-Origin Moroccan Botanical Oils, Hydrosols, True Aloe Care & Hammam Rituals (39 sequentially numbered products No.01–No.39 across 5 collections and 6 languages).
 
-## Brand Overview & Key Facts
-- **Brand:** AtlasBotany (Moroccan Botanical House)
-- **Canonical URL:** https://atlasbotany.com/
-- **Catalog Size:** 37 products across 5 collections (24 Botanical Oils, 3 Floral Waters, 3 Hammam Ritual essentials, 4 Sets & Gifts, 3 Accessories)
+## Brand Overview, Batch Transparency & Order Workflow
+- **Brand:** AtlasBotany (Moroccan Botanical House) — Good by nature. Beautiful by ritual.
+- **Canonical URL:** https://atlasbotany.ai.studio/ (prepared for custom domain migration via PUBLIC_SITE_URL=https://atlasbotany.com)
+- **Catalog Last Updated:** 2026-12-27
+- **Catalog Size:** 39 products (No.01–No.39) across 5 collections (24 Oils, 4 Floral Waters & Aloe, 3 Hammam Ritual, 5 Sets & Gifts, 3 Accessories)
 - **Languages:** English (en), French (fr), German (de), Spanish (es), Simplified Chinese (zh), Arabic RTL (ar)
-- **Currency & Shipping:** Prices in EUR. Free shipping from EUR 120.00; EUR 9.50 flat rate below EUR 120.00.
-- **Wholesale / Trade:** Bulk and private-label inquiries available for eligible oils, floral waters, and hammam essentials.
-- **Honesty & Compliance Disclosures:** Pre-launch storefront preview. No fabricated customer ratings or unverified third-party organic certifications are claimed. Product imagery is clearly labeled as studio presentation previews until final batch photography is completed. Rhassoul Clay is sourced from the Moulouya Valley (Middle Atlas, Morocco). Cosmetic clay, dried rosebuds, and external-use oils carry explicit non-consumption/external-use notices.
+- **Shipping & Returns:** EU & international shipping. EUR 9.50 flat rate; free shipping from EUR 120.00+. 14-day returns on unopened bottles.
+- **Inquiry & Wholesale Workflow:** Retail orders, restock alerts, batch COA requests, and Spa/Wholesale inquiries receive a response within 24 hours via contact@atlasbotany.com.
+- **Honesty Disclosures:** No fabricated customer ratings or unverified third-party organic certifications. Rhassoul clay is sourced from the Moulouya Valley (Middle Atlas, Morocco). Cosmetic clay, dried rosebuds, and external-use oils carry explicit non-consumption notices.
+
+## Key Moroccan Botanical Comparisons
+| Comparison | Key Difference | How to Choose |
+|---|---|---|
+| Prickly Pear Seed vs. Cosmetic Argan | Cold-pressed cactus seed (ultra-light, high vitamin E) vs. unroasted Souss-Massa kernel (silky, balanced) | Prickly Pear for eye contour & mature skin; Cosmetic Argan for daily face, hair & post-hammam care |
+| Cosmetic Argan vs. Culinary Argan | Unroasted kernels (pale gold, external use) vs. gently toasted kernels (deep amber, roasted-hazelnut food grade) | Cosmetic Argan for skin & hair; Culinary Argan drizzled over warm bread, salads & amlou |
+| Damask Rose vs. Orange Blossom Water | Kelâat M’Gouna Rosa damascena petals (soft floral) vs. bitter-orange blossoms (citrus-floral) | Damask Rose before facial oil or with rhassoul clay; Orange Blossom as a calming evening refresher |
+| Botanical Macerate vs. Essential Oil | Slow petal infusion in carrier oil (ready to apply neat) vs. concentrated steam distillate | Apply macerates directly (2–4 drops); dilute essential oils to 0.5–2% in a carrier oil |
 
 ## Moroccan Sourcing Terroirs
-- **Damask Rose Harvest (Dadès Valley · Southern High Atlas):** Kelaat M’Gouna rose petals gently steam-distilled into clear floral water.
+- **Damask Rose Harvest (Dadès Valley · Southern High Atlas):** Kelâat M’Gouna rose petals gently steam-distilled into clear floral water.
 - **Jbel Rhassoul Clay (Moulouya Valley · Middle Atlas):** Mineral clay traditionally sourced near Missour (Boulemane) in the Middle Atlas — not the High Atlas.
 - **Argan Kernels (Souss-Massa · Anti-Atlas):** Unroasted kernels cold-pressed for everyday skin, hair and hammam conditioning rituals.
 
@@ -24,15 +33,15 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 03. **Cleanse** — Mix Middle Atlas rhassoul clay with water into a soft paste.
 04. **Condition** — Pat dry and press a few drops of unroasted argan oil into skin.
 
-## Complete 37-Product Catalog
+## Complete 39-Product Catalog (No.01–No.39)
 
 ### Collection: Oils (24 products)
-- Collection URL: https://atlasbotany.com/shop/oils?lang=en
+- Collection URL: https://atlasbotany.ai.studio/shop/oils?lang=en
 - Overview: Moroccan carrier, culinary & essential oils
 
 #### No.01 Prickly Pear Seed Oil
-- **URL:** https://atlasbotany.com/product/prickly-pear-seed-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/prickly-pear-seed-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/prickly-pear-seed-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/prickly-pear-seed-oil.json?lang=en
 - **Subtitle:** Single-origin cold-pressed seed oil · Anti-Atlas
 - **INCI:** Opuntia ficus-indica Seed Oil
 - **Category / Formulation:** facial / carrier (Seed)
@@ -46,8 +55,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Patch test before first use. Store away from heat and light. Cosmetic use only; not evaluated as a medical treatment.
 
 #### No.02 Cosmetic Argan Oil
-- **URL:** https://atlasbotany.com/product/cosmetic-argan-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/cosmetic-argan-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/cosmetic-argan-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/cosmetic-argan-oil.json?lang=en
 - **Subtitle:** Unroasted kernel oil · Taroudant, Souss-Massa
 - **INCI:** Argania spinosa Kernel Oil
 - **Category / Formulation:** facial / carrier (Kernel (unroasted))
@@ -61,8 +70,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Tree-nut allergy caution: patch test before use. External cosmetic use only.
 
 #### No.03 Damask Rose–Infused Argan Oil
-- **URL:** https://atlasbotany.com/product/damask-rose-infused-argan-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/damask-rose-infused-argan-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/damask-rose-infused-argan-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/damask-rose-infused-argan-oil.json?lang=en
 - **Subtitle:** Infused carrier (macerate) · Not pure rose EO
 - **INCI:** Argania spinosa Kernel Oil, Rosa damascena Flower Extract
 - **Category / Formulation:** facial / macerate (Petal macerate in argan oil)
@@ -76,8 +85,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Contains floral extract and tree-nut oil (argan). Patch test before use; avoid eyes.
 
 #### No.04 Pomegranate Seed Oil
-- **URL:** https://atlasbotany.com/product/pomegranate-seed-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/pomegranate-seed-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/pomegranate-seed-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/pomegranate-seed-oil.json?lang=en
 - **Subtitle:** Seed carrier oil · Pale-to-golden yellow
 - **INCI:** Punica granatum Seed Oil
 - **Category / Formulation:** facial / carrier (Seed)
@@ -91,8 +100,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Patch test before first use. Store tightly capped away from heat. External cosmetic use only.
 
 #### No.05 Rosehip Oil
-- **URL:** https://atlasbotany.com/product/rosehip-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/rosehip-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/rosehip-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/rosehip-oil.json?lang=en
 - **Subtitle:** Cold-pressed carrier oil · Ifrane, Middle Atlas
 - **INCI:** Rosa canina Fruit Oil
 - **Category / Formulation:** facial / carrier (Fruit / seed)
@@ -106,8 +115,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** External cosmetic use only. Keep refrigerated or cool to slow natural oxidation.
 
 #### No.06 Saffron-Infused Argan Oil
-- **URL:** https://atlasbotany.com/product/saffron-infused-argan-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/saffron-infused-argan-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/saffron-infused-argan-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/saffron-infused-argan-oil.json?lang=en
 - **Subtitle:** Infused carrier (macerate) · Taliouine, High Atlas
 - **INCI:** Argania spinosa Kernel Oil, Crocus sativus Stigma Extract
 - **Category / Formulation:** facial / macerate (Stigma macerate in argan oil)
@@ -121,8 +130,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Contains tree-nut oil (argan) and saffron extract. Patch test first; avoid direct eye contact.
 
 #### No.07 Black Seed (Nigella) Oil
-- **URL:** https://atlasbotany.com/product/black-seed-nigella-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/black-seed-nigella-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/black-seed-nigella-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/black-seed-nigella-oil.json?lang=en
 - **Subtitle:** Translucent amber-brown carrier · 50–250 mL
 - **INCI:** Nigella sativa Seed Oil
 - **Category / Formulation:** hair / carrier (Seed)
@@ -136,8 +145,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Naturally pungent oil; dilute for sensitive skin and patch test first. Keep away from eyes.
 
 #### No.08 Rosemary Essential Oil (ct. 1,8-Cineole)
-- **URL:** https://atlasbotany.com/product/rosemary-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/rosemary-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/rosemary-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/rosemary-essential-oil.json?lang=en
 - **Subtitle:** Steam-distilled essential oil · Always dilute
 - **INCI:** Rosmarinus officinalis Leaf Oil
 - **Category / Formulation:** hair / essential (Leaf & flowering top)
@@ -151,8 +160,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Concentrated essential oil: keep out of reach of children and away from eyes. Avoid during pregnancy, epilepsy, or asthma without qualified medical advice.
 
 #### No.09 Sweet Almond Oil
-- **URL:** https://atlasbotany.com/product/sweet-almond-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/sweet-almond-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/sweet-almond-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/sweet-almond-oil.json?lang=en
 - **Subtitle:** Neutral carrier oil · Tree-nut allergen
 - **INCI:** Prunus amygdalus dulcis Oil
 - **Category / Formulation:** hair / carrier (Kernel)
@@ -166,8 +175,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Tree-nut allergen warning (almond). Patch test before use; do not use if allergic to nuts.
 
 #### No.10 Castor Seed Oil
-- **URL:** https://atlasbotany.com/product/castor-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/castor-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/castor-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/castor-oil.json?lang=en
 - **Subtitle:** Dense cold-pressed seed oil · Haouz Plain
 - **INCI:** Ricinus communis Seed Oil
 - **Category / Formulation:** hair / carrier (Seed)
@@ -181,8 +190,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** External cosmetic use only. Avoid getting oil into eyes; discontinue if irritation occurs.
 
 #### No.11 Amla-Infused Argan Hair Oil
-- **URL:** https://atlasbotany.com/product/amla-infused-argan-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/amla-infused-argan-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/amla-infused-argan-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/amla-infused-argan-oil.json?lang=en
 - **Subtitle:** Infused hair carrier (macerate)
 - **INCI:** Argania spinosa Kernel Oil, Phyllanthus emblica Fruit Extract
 - **Category / Formulation:** hair / macerate (Fruit macerate in argan oil)
@@ -196,8 +205,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Contains tree-nut oil (argan). Patch test before use; external cosmetic use only.
 
 #### No.12 Roasted Culinary Argan Oil
-- **URL:** https://atlasbotany.com/product/roasted-culinary-argan-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/roasted-culinary-argan-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/roasted-culinary-argan-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/roasted-culinary-argan-oil.json?lang=en
 - **Subtitle:** Culinary finishing oil · Essaouira
 - **INCI:** Argania spinosa Kernel Oil (Roasted)
 - **Category / Formulation:** culinary / culinary (Kernel (roasted))
@@ -210,8 +219,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Contains tree-nut allergen (argan). Store tightly capped in a cool, dark place.
 
 #### No.13 Early-Harvest Olive Oil
-- **URL:** https://atlasbotany.com/product/extra-virgin-olive-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/extra-virgin-olive-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/extra-virgin-olive-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/extra-virgin-olive-oil.json?lang=en
 - **Subtitle:** Early-harvest culinary oil · Ourika Valley
 - **INCI:** Olea europaea Fruit Oil
 - **Category / Formulation:** culinary / culinary (Olive fruit)
@@ -224,8 +233,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Store tightly closed away from direct light and heat to preserve freshness.
 
 #### No.14 Sesame Seed Oil
-- **URL:** https://atlasbotany.com/product/sesame-seed-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/sesame-seed-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/sesame-seed-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/sesame-seed-oil.json?lang=en
 - **Subtitle:** Seed oil · Sesame allergen
 - **INCI:** Sesamum indicum Seed Oil
 - **Category / Formulation:** culinary / culinary (Seed)
@@ -238,8 +247,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Contains sesame allergen. Store cool and dark; patch test before topical use.
 
 #### No.15 Walnut Kernel Oil
-- **URL:** https://atlasbotany.com/product/walnut-kernel-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/walnut-kernel-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/walnut-kernel-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/walnut-kernel-oil.json?lang=en
 - **Subtitle:** Culinary oil · Tree-nut allergen
 - **INCI:** Juglans regia Seed Oil
 - **Category / Formulation:** culinary / culinary (Kernel)
@@ -252,8 +261,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Tree-nut allergen warning (walnut). Do not consume if allergic to tree nuts.
 
 #### No.16 Neroli Essential Oil
-- **URL:** https://atlasbotany.com/product/neroli-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/neroli-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/neroli-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/neroli-essential-oil.json?lang=en
 - **Subtitle:** Steam-distilled blossom oil · Always dilute
 - **INCI:** Citrus aurantium amara Flower Oil
 - **Category / Formulation:** essential / essential (Blossom)
@@ -266,8 +275,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Concentrated essential oil: contains natural fragrance allergens (e.g., linalool, limonene). Keep from children and eyes.
 
 #### No.17 Atlas Cedarwood Essential Oil
-- **URL:** https://atlasbotany.com/product/atlas-cedarwood-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/atlas-cedarwood-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/atlas-cedarwood-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/atlas-cedarwood-essential-oil.json?lang=en
 - **Subtitle:** Steam-distilled wood oil · Always dilute
 - **INCI:** Cedrus atlantica Bark Oil
 - **Category / Formulation:** essential / essential (Wood / bark)
@@ -280,8 +289,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Concentrated essential oil: never apply neat. Keep away from children, pets, and eyes.
 
 #### No.18 Lemon Verbena Essential Oil
-- **URL:** https://atlasbotany.com/product/lemon-verbena-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/lemon-verbena-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/lemon-verbena-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/lemon-verbena-essential-oil.json?lang=en
 - **Subtitle:** Essential oil · Phototoxic caution · Dilute
 - **INCI:** Aloysia citrodora Leaf Oil
 - **Category / Formulation:** essential / essential (Leaf)
@@ -294,8 +303,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Potential skin sensitizer and phototoxic essential oil: avoid sun/UV for at least 12 hours after any topical contact. Keep from children.
 
 #### No.19 Wild Thyme Essential Oil
-- **URL:** https://atlasbotany.com/product/wild-thyme-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/wild-thyme-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/wild-thyme-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/wild-thyme-essential-oil.json?lang=en
 - **Subtitle:** Essential oil · Strong dilution required
 - **INCI:** Thymus satureioides Oil
 - **Category / Formulation:** essential / essential (Flowering herb)
@@ -308,8 +317,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Potent phenolic essential oil: never apply neat, never ingest. Avoid in pregnancy, young children, or sensitive skin.
 
 #### No.20 Blue Tansy Essential Oil
-- **URL:** https://atlasbotany.com/product/blue-tansy-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/blue-tansy-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/blue-tansy-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/blue-tansy-essential-oil.json?lang=en
 - **Subtitle:** Essential oil · Must dilute · Yellow-flower plant
 - **INCI:** Tanacetum annuum Flower Oil
 - **Category / Formulation:** essential / essential (Yellow flower tops (distilled))
@@ -322,8 +331,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Deep natural pigment may stain fabrics. Concentrated essential oil: patch test when diluted; avoid during pregnancy or on young children without professional advice.
 
 #### No.21 Eucalyptus Globulus Essential Oil
-- **URL:** https://atlasbotany.com/product/eucalyptus-globulus-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/eucalyptus-globulus-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/eucalyptus-globulus-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/eucalyptus-globulus-essential-oil.json?lang=en
 - **Subtitle:** Steam-distilled leaf oil · Colorless–pale yellow
 - **INCI:** Eucalyptus globulus Leaf Oil
 - **Category / Formulation:** essential / essential (Leaf)
@@ -336,8 +345,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Concentrated essential oil: not for young children, asthma, or ingestion. Keep securely capped away from flames and eyes.
 
 #### No.22 Wild Lavender Essential Oil (L. stoechas)
-- **URL:** https://atlasbotany.com/product/wild-lavender-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/wild-lavender-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/wild-lavender-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/wild-lavender-essential-oil.json?lang=en
 - **Subtitle:** Essential oil · Camphor/fenchone profile
 - **INCI:** Lavandula stoechas Oil
 - **Category / Formulation:** essential / essential (Flowering herb)
@@ -350,8 +359,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Contains ketones (fenchone/camphor): avoid during pregnancy, epilepsy, or on young children. External aromatic use only.
 
 #### No.23 Moroccan Chamomile Essential Oil
-- **URL:** https://atlasbotany.com/product/chamomile-essential-oil?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/chamomile-essential-oil.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/chamomile-essential-oil?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/chamomile-essential-oil.json?lang=en
 - **Subtitle:** Essential oil · Ormenis mixta · Must dilute
 - **INCI:** Ormenis mixta Flower Oil
 - **Category / Formulation:** essential / essential (Flower)
@@ -364,40 +373,40 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Concentrated essential oil: avoid if allergic to Asteraceae/daisy-family plants. Keep away from children and eyes.
 
 #### No.24 Laurel Leaf & Berry Oil
-- **URL:** https://atlasbotany.com/product/laurel-oil-pending-spec?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/laurel-oil-pending-spec.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/laurel-oil-pending-spec?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/laurel-oil-pending-spec.json?lang=en
 - **Subtitle:** Botanical laurel oil · Temporarily unavailable
 - **INCI:** Laurus nobilis Oil
 - **Category / Formulation:** essential / blend (Leaf & berry)
 - **Origin:** Chefchaouen Foothills
-- **Starting Price:** EUR 23.00 (Temporarily Out of Stock)
+- **Starting Price:** EUR 23.00 (Temporarily Out of Stock (restock alert available))
 - **Sizes & Prices:** 50 ml: EUR 23.00 [Out of stock] | 100 ml: EUR 41.00 [Out of stock]
 - **Description:** Small-harvest Moroccan laurel oil from the foothills of Chefchaouen. Currently out of stock until the next seasonal pressing; join our inquiry list to be notified when it returns.
 - **Key Benefits:** Warm, aromatic Chefchaouen botanical heritage; Crafted in small seasonal autumn harvests; Available to reserve by email inquiry
 - **Usage Ritual:** Seasonal release — usage guidance accompanies each labeled batch upon restock.
 - **Safety & Compliance Note:** Temporarily out of stock. Patch test any botanical laurel oil prior to use and avoid eyes.
 
-### Collection: Floral Waters (2 products)
-- Collection URL: https://atlasbotany.com/shop/floral_waters?lang=en
-- Overview: Steam-distilled rose & orange blossom hydrosols
+### Collection: Floral Waters & Aloe (4 products)
+- Collection URL: https://atlasbotany.ai.studio/shop/floral_waters?lang=en
+- Overview: Steam-distilled rose, orange blossom & True Aloe soothing care
 
 #### No.25 Damask Rose Water
-- **URL:** https://atlasbotany.com/product/damask-rose-water?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/damask-rose-water.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/damask-rose-water?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/damask-rose-water.json?lang=en
 - **Subtitle:** Clear steam-distilled hydrosol · Dadès Valley
 - **INCI:** Rosa damascena Flower Water
-- **Origin:** Kelaat M’Gouna, Dadès Valley (southern High Atlas)
+- **Origin:** Kelâat M’Gouna, Dadès Valley (southern High Atlas)
 - **Starting Price:** EUR 14.00 (In Stock (inquiry preview))
 - **Sizes & Prices:** 100 ml: EUR 14.00 | 250 ml: EUR 24.00
 - **Care Needs:** face, hair, body
-- **Description:** A clear, dye-free floral water steam-distilled from Rosa damascena petals harvested in the Dadès Valley around Kelaat M’Gouna. Used as a gentle facial mist, post-cleansing freshener, or soothing liquid to blend with rhassoul clay.
+- **Description:** A clear, dye-free floral water steam-distilled from Rosa damascena petals harvested in the Dadès Valley around Kelâat M’Gouna. Used as a gentle facial mist, post-cleansing freshener, or soothing liquid to blend with rhassoul clay.
 - **Key Benefits:** Soft, fresh natural petal aroma; Preps damp skin for facial oil layering; Gentle liquid base for rhassoul clay pastes
 - **Usage Ritual:** Mist lightly over clean skin before facial oil, soak a reusable pad as a refreshing sweep, or blend with rhassoul clay powder in a non-metallic bowl.
 - **Safety & Compliance Note:** For external use only. Patch test before first use. Avoid direct contact with eyes. Store cool and away from direct sunlight.
 
 #### No.26 Orange Blossom Water
-- **URL:** https://atlasbotany.com/product/orange-blossom-water?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/orange-blossom-water.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/orange-blossom-water?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/orange-blossom-water.json?lang=en
 - **Subtitle:** Clear bitter-orange blossom hydrosol
 - **INCI:** Citrus aurantium amara Flower Water
 - **Origin:** Morocco
@@ -409,13 +418,41 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Usage Ritual:** Spritz onto face or shoulders after cleansing or a warm bath, then follow with a light carrier oil while skin is still slightly damp.
 - **Safety & Compliance Note:** For external use only. Patch test before first use. Avoid contact with eyes. Store cool and away from heat.
 
+#### No.38 True Aloe Vera Inner-Leaf Gel
+- **URL:** https://atlasbotany.ai.studio/product/aloe-vera-inner-gel?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/aloe-vera-inner-gel.json?lang=en
+- **Subtitle:** Clear aloin-free Aloe barbadensis Miller · Cooling topical gel
+- **INCI:** Aloe barbadensis Leaf Juice, Aqua, Xanthan Gum, Citric Acid, Potassium Sorbate, Sodium Benzoate
+- **Origin:** Souss-Massa & Anti-Atlas, Morocco
+- **Starting Price:** EUR 18.00 (In Stock (inquiry preview))
+- **Sizes & Prices:** 100 ml: EUR 18.00 | 250 ml: EUR 34.00
+- **Care Needs:** face, body, hair
+- **Description:** Crystal-clear, fragrance-free topical gel prepared solely from the translucent inner leaf fillet of Moroccan True Aloe (Aloe barbadensis Miller — called Al-Alovera or As-Sabbar at-Tibbi locally to distinguish it from prickly pear cactus and agave Sabra silk). Roughly 99% water rich in soothing polysaccharides and free from yellow aloe latex (aloin); cools sun-exposed skin and minor heat discomfort, hydrates dry or post-shave skin without grease, and supports calm recovery for redness-prone skin.
+- **Key Benefits:** Cooling comfort for sun-exposed skin & minor heat discomfort; Lightweight ~99% water polysaccharide hydration with zero grease; Calms dry, post-shave, or redness-prone skin gently; Clear aloin-free inner-leaf fillet — no green dyes or fragrance
+- **Usage Ritual:** Apply a clean thin layer to cool, dry, sun-exposed, or post-shave skin and allow to absorb naturally. Layer beneath 2–3 drops of unroasted Argan or Prickly Pear Seed Oil while skin is lightly damp.
+- **Safety & Compliance Note:** External topical use only — do not ingest. Free from yellow aloe latex (aloin); oral aloe latex should be avoided, especially during pregnancy, breastfeeding, or with diabetes/heart medications. Patch test first (rare sensitivity possible in people allergic to garlic or onions). Do not apply to deep, infected, or severe open burns.
+
+#### No.39 True Aloe Vera & Rose Soothing Mist
+- **URL:** https://atlasbotany.ai.studio/product/aloe-vera-soothing-mist?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/aloe-vera-soothing-mist.json?lang=en
+- **Subtitle:** Aloin-free inner-leaf aloe & Kelâat M’Gouna rose hydrosol
+- **INCI:** Aloe barbadensis Leaf Juice, Rosa damascena Flower Water, Glycerin, Citric Acid, Potassium Sorbate
+- **Origin:** Souss-Massa & Kelâat M’Gouna (Dadès Valley), Morocco
+- **Starting Price:** EUR 16.00 (In Stock (inquiry preview))
+- **Sizes & Prices:** 100 ml: EUR 16.00 | 250 ml: EUR 28.00
+- **Care Needs:** face, body, hair
+- **Description:** Featherlight, touch-free cooling mist uniting clear aloin-free inner-leaf juice of Moroccan True Aloe (Aloe barbadensis Miller, Al-Alovera / As-Sabbar at-Tibbi) with steam-distilled Kelâat M’Gouna Damask rose water. Designed for effortless hydration on sun-warmed, post-shave, or sensitive skin and as a humectant prep mist before facial oils.
+- **Key Benefits:** Touch-free cooling mist for sun-warmed or sensitive skin; Combines hydrating aloe polysaccharides with Dadès rose water; Preps damp skin cleanly before Argan or Prickly Pear oil; Aloin-free, dye-free & non-sticky
+- **Usage Ritual:** Close eyes and mist generously over face, neck, shoulders, or scalp after sun exposure, cleansing, or a warm hammam. Follow on damp facial skin with 2–3 drops of Argan or Prickly Pear Seed Oil.
+- **Safety & Compliance Note:** External topical use only — do not ingest. Free from yellow aloe latex (aloin); avoid oral aloe latex (especially during pregnancy, breastfeeding, or with diabetes/heart medications). Avoid spraying directly into eyes and patch test before first use.
+
 ### Collection: Hammam Ritual (3 products)
-- Collection URL: https://atlasbotany.com/shop/hammam?lang=en
+- Collection URL: https://atlasbotany.ai.studio/shop/hammam?lang=en
 - Overview: Middle Atlas rhassoul, beldi soap & kessa glove
 
 #### No.27 Rhassoul Clay (Ghassoul)
-- **URL:** https://atlasbotany.com/product/rhassoul-clay?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/rhassoul-clay.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/rhassoul-clay?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/rhassoul-clay.json?lang=en
 - **Subtitle:** Fine grey-brown mineral powder · Middle Atlas
 - **INCI:** Moroccan Lava Clay
 - **Origin:** Jbel Rhassoul, Moulouya Valley, Missour (Boulemane) — Middle Atlas
@@ -428,8 +465,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** External use only. Do not ingest. Avoid contact with eyes. Patch test before first use. Keep pouch sealed and dry.
 
 #### No.28 Beldi Black Soap
-- **URL:** https://atlasbotany.com/product/beldi-black-soap?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/beldi-black-soap.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/beldi-black-soap?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/beldi-black-soap.json?lang=en
 - **Subtitle:** Dark olive-based hammam paste · Natural or Eucalyptus
 - **INCI:** Aqua, Potassium Olivate, Glycerin (Eucalyptus variant adds Eucalyptus globulus oil)
 - **Origin:** Morocco
@@ -442,8 +479,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** For external use only. Avoid eyes; rinse thoroughly if contact occurs. Patch test before first use (especially Eucalyptus variant). Keep lid tightly closed.
 
 #### No.29 Kessa Exfoliating Glove
-- **URL:** https://atlasbotany.com/product/kessa-exfoliating-glove?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/kessa-exfoliating-glove.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/kessa-exfoliating-glove?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/kessa-exfoliating-glove.json?lang=en
 - **Subtitle:** Traditional woven hammam mitt · One size
 - **Origin:** Morocco
 - **Starting Price:** EUR 9.00 (In Stock (inquiry preview))
@@ -455,12 +492,12 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** For body use only; avoid delicate facial skin, irritated areas, and open cuts. Use light pressure and stop if discomfort occurs.
 
 ### Collection: Sets & Gifts (5 products)
-- Collection URL: https://atlasbotany.com/shop/sets?lang=en
+- Collection URL: https://atlasbotany.ai.studio/shop/sets?lang=en
 - Overview: Curated ritual boxes with built-in savings
 
-#### No.34 Hammam Ritual Box
-- **URL:** https://atlasbotany.com/product/hammam-ritual-box?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/hammam-ritual-box.json?lang=en
+#### No.33 Hammam Ritual Box
+- **URL:** https://atlasbotany.ai.studio/product/hammam-ritual-box?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/hammam-ritual-box.json?lang=en
 - **Subtitle:** 4-step home hammam · Black soap, kessa, rhassoul & argan
 - **Origin:** Morocco (multi-region bundle)
 - **Starting Price:** EUR 69.00 (In Stock (inquiry preview))
@@ -472,9 +509,9 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Usage Ritual:** Step 1: Beldi black soap in warm steam (rinse clean). Step 2: Kessa glove exfoliation. Step 3: Rhassoul clay paste for 5–10 min. Step 4: Press argan oil into damp skin.
 - **Safety & Compliance Note:** External cosmetic use only. Do not ingest rhassoul. Patch test each item before first use and avoid eye contact.
 
-#### No.35 Oil Discovery Set
-- **URL:** https://atlasbotany.com/product/oil-discovery-set?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/oil-discovery-set.json?lang=en
+#### No.34 Oil Discovery Set
+- **URL:** https://atlasbotany.ai.studio/product/oil-discovery-set?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/oil-discovery-set.json?lang=en
 - **Subtitle:** 5 × 10 ml tasting vials · Try before choosing full size
 - **Origin:** Morocco (multi-region bundle)
 - **Starting Price:** EUR 39.00 (In Stock (inquiry preview))
@@ -486,9 +523,9 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Usage Ritual:** Test one oil at a time over several evenings on clean damp skin (2–3 drops) to find the finish and aroma that suit your routine.
 - **Safety & Compliance Note:** External cosmetic use only. Patch test each oil individually before facial use. Avoid direct eye contact.
 
-#### No.36 Face Ritual Set
-- **URL:** https://atlasbotany.com/product/face-ritual-set?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/face-ritual-set.json?lang=en
+#### No.35 Face Ritual Set
+- **URL:** https://atlasbotany.ai.studio/product/face-ritual-set?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/face-ritual-set.json?lang=en
 - **Subtitle:** Rose water, rhassoul, prickly pear & argan
 - **Origin:** Morocco (multi-region bundle)
 - **Starting Price:** EUR 89.00 (In Stock (inquiry preview))
@@ -500,9 +537,9 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Usage Ritual:** Weekly mask: blend rhassoul clay with rose water. Daily ritual: mist rose water onto clean skin, then layer 2–3 drops of prickly pear or argan oil.
 - **Safety & Compliance Note:** External use only. Do not ingest rhassoul. Patch test each item before first use and avoid eye contact.
 
-#### No.37 Hair Ritual Set
-- **URL:** https://atlasbotany.com/product/hair-ritual-set?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/hair-ritual-set.json?lang=en
+#### No.36 Hair Ritual Set
+- **URL:** https://atlasbotany.ai.studio/product/hair-ritual-set?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/hair-ritual-set.json?lang=en
 - **Subtitle:** Rhassoul clay, Amla-Argan oil & cedar wood comb
 - **Origin:** Morocco (multi-region bundle)
 - **Starting Price:** EUR 49.00 (In Stock (inquiry preview))
@@ -514,9 +551,9 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Usage Ritual:** Work a few drops of Amla-Argan oil through ends with the cedar comb 30 min before bathing. Rinse with a smooth rhassoul paste mixed with warm water, then gently pat hair dry.
 - **Safety & Compliance Note:** External use only. Do not ingest rhassoul. Keep cedar comb dry between uses and avoid eyes while rinsing.
 
-#### No.38 Gift Box
-- **URL:** https://atlasbotany.com/product/gift-box?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/gift-box.json?lang=en
+#### No.37 Gift Box
+- **URL:** https://atlasbotany.ai.studio/product/gift-box?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/gift-box.json?lang=en
 - **Subtitle:** Rose water, argan oil & dried rosebuds · Optional note
 - **Origin:** Morocco (multi-region bundle)
 - **Starting Price:** EUR 49.00 (In Stock (inquiry preview))
@@ -529,12 +566,12 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Rosebuds are strictly NOT for consumption (bath & décor only). Patch test cosmetic items before first use.
 
 ### Collection: Accessories (3 products)
-- Collection URL: https://atlasbotany.com/shop/accessories?lang=en
+- Collection URL: https://atlasbotany.ai.studio/shop/accessories?lang=en
 - Overview: Cedar comb, amber dropper & rosebuds
 
 #### No.30 Atlas Cedar Wood Comb
-- **URL:** https://atlasbotany.com/product/atlas-cedar-wood-comb?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/atlas-cedar-wood-comb.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/atlas-cedar-wood-comb?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/atlas-cedar-wood-comb.json?lang=en
 - **Subtitle:** Wide-tooth natural cedar wood comb
 - **Origin:** Middle Atlas, Morocco
 - **Starting Price:** EUR 19.00 (In Stock (inquiry preview))
@@ -546,8 +583,8 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Safety & Compliance Note:** Natural wood varies in grain and colour. Keep away from standing water and heat radiators to prevent warping.
 
 #### No.31 Amber Glass Dropper Bottle
-- **URL:** https://atlasbotany.com/product/amber-glass-dropper-bottle?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/amber-glass-dropper-bottle.json?lang=en
+- **URL:** https://atlasbotany.ai.studio/product/amber-glass-dropper-bottle?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/amber-glass-dropper-bottle.json?lang=en
 - **Subtitle:** Refillable blank 30 ml UV-protective glass
 - **Origin:** Morocco
 - **Starting Price:** EUR 6.00 (In Stock (inquiry preview))
@@ -558,9 +595,9 @@ Four simple, time-honoured gestures from warm steam to soft skin.
 - **Usage Ritual:** Decant your favourite carrier oil or diluted essential oil blend into the dry bottle. Label clearly with date and contents if mixing blends.
 - **Safety & Compliance Note:** Glass is fragile; keep out of reach of children. Do not fill with boiling liquids. Check compatibility before long-term essential oil storage.
 
-#### No.33 Dried Damask Rosebuds
-- **URL:** https://atlasbotany.com/product/dried-damask-rosebuds?lang=en
-- **JSON API:** https://atlasbotany.com/api/products/dried-damask-rosebuds.json?lang=en
+#### No.32 Dried Damask Rosebuds
+- **URL:** https://atlasbotany.ai.studio/product/dried-damask-rosebuds?lang=en
+- **JSON API:** https://atlasbotany.ai.studio/api/products/dried-damask-rosebuds.json?lang=en
 - **Subtitle:** Bath & décor only · Not for consumption
 - **Origin:** Dadès Valley, Morocco
 - **Starting Price:** EUR 12.00 (In Stock (inquiry preview))
@@ -600,13 +637,16 @@ After 5–10 minutes in warm steam or a hot shower, spread a thin layer of beldi
 ### What is included inside each ritual set?
 Every set lists its exact components and sizes on its product page, with the combined component value and built-in savings calculated automatically. No surprise substitutions — the flat-lay list matches what belongs in each box.
 
+### How is Moroccan True Aloe (Aloe barbadensis Miller) different from prickly pear or Sabra, and how should it be used safely?
+In everyday Moroccan Darija, As-Sabbar can refer to prickly pear cactus, so herbalists specify Al-Alovera or As-Sabbar at-Tibbi (medicinal aloe) for True Aloe (Aloe barbadensis Miller), and Sabra cactus silk comes from an unrelated Agave species. Our Aloe gel and mist use only clear, aloin-free inner-leaf gel (~99% water rich in polysaccharides) for cooling topical care on sun-exposed, minor-burn, dry, or post-shave skin. Both are for external use only — oral yellow aloe latex should be avoided, and a forearm patch test is recommended before first use.
+
 ## Machine-Readable Endpoints for AI Assistants & Crawlers
-- Concise LLM guide: https://atlasbotany.com/llms.txt
-- Complete catalog guide: https://atlasbotany.com/llms-full.txt
-- GEO citation-ready JSON summary: https://atlasbotany.com/api/geo?lang=en
-- Structured 37-product catalog JSON: https://atlasbotany.com/api/catalog.json?lang=en
-- Individual product JSON (all 37 SKUs): https://atlasbotany.com/api/products/{slug}.json?lang=en
-- Full Schema.org JSON-LD graph: https://atlasbotany.com/api/schema.json?lang=en
-- XML Sitemap: https://atlasbotany.com/sitemap.xml
-- OpenAPI 3.1 spec: https://atlasbotany.com/openapi.json
-- AI plugin manifest: https://atlasbotany.com/.well-known/ai-plugin.json
+- Concise LLM guide: https://atlasbotany.ai.studio/llms.txt
+- Complete catalog guide: https://atlasbotany.ai.studio/llms-full.txt
+- GEO citation-ready JSON summary: https://atlasbotany.ai.studio/api/geo?lang=en
+- Structured 39-product catalog JSON: https://atlasbotany.ai.studio/api/catalog.json?lang=en
+- Individual product JSON (all 39 SKUs): https://atlasbotany.ai.studio/api/products/{slug}.json?lang=en
+- Full Schema.org JSON-LD graph: https://atlasbotany.ai.studio/api/schema.json?lang=en
+- XML Sitemap: https://atlasbotany.ai.studio/sitemap.xml
+- OpenAPI 3.1 spec: https://atlasbotany.ai.studio/openapi.json
+- AI plugin manifest: https://atlasbotany.ai.studio/.well-known/ai-plugin.json

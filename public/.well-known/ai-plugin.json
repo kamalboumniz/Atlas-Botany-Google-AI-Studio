@@ -2,13 +2,13 @@
   "schema_version": "v1",
   "name_for_human": "AtlasBotany",
   "name_for_model": "atlasbotany",
-  "description_for_human": "Moroccan botanical house offering 37 cold-pressed oils, floral waters, hammam rituals, gift sets, and natural accessories across 6 languages.",
-  "description_for_model": "Structured catalog and GEO knowledge API for AtlasBotany: 37 Moroccan botanical products across 5 collections (Botanical Oils, Floral Waters, Hammam Ritual, Sets & Gifts, Accessories) in EN/FR/DE/ES/ZH/AR, with INCI names, Moroccan sourcing regions, 4-step Hammam ritual guide, EUR pricing, and safety notes.",
+  "description_for_human": "Moroccan botanical house offering 39 cold-pressed oils, floral waters, True Aloe care, hammam rituals, gift sets, and natural accessories across 6 languages.",
+  "description_for_model": "Structured catalog and GEO knowledge API for AtlasBotany: 39 Moroccan botanical products across 5 collections (Botanical Oils, Floral Waters & Aloe, Hammam Ritual, Sets & Gifts, Accessories) in EN/FR/DE/ES/ZH/AR, with INCI names, Moroccan sourcing regions, 4-step Hammam ritual guide, EUR pricing, and safety notes.",
   "auth": { "type": "none" },
   "api": {
     "type": "openapi",
-    "url": "https://atlasbotany.com/openapi.json"
+    "url": "https://atlasbotany.ai.studio/openapi.json"
   },
   "contact_email": "contact@atlasbotany.com",
-  "legal_info_url": "https://atlasbotany.com/?lang=en"
+  "legal_info_url": "https://atlasbotany.ai.studio/?lang=en"
 }

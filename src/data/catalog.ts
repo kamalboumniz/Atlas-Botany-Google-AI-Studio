@@ -13,6 +13,7 @@ import { FLORAL_WATERS } from './floralWaters.ts';
 import { HAMMAM_PRODUCTS } from './hammam.ts';
 import { ACCESSORY_PRODUCTS } from './accessories.ts';
 import { SET_PRODUCTS } from './sets.ts';
+import { ALOE_PRODUCTS } from './aloeVera.ts';
 
 function deriveOilUseAreas(oil: OilProduct): UseArea[] {
   if (oil.category === 'facial') return ['face'];
@@ -37,8 +38,9 @@ export const CATALOG: CatalogProduct[] = [
   ...ENRICHED_OILS,
   ...FLORAL_WATERS,
   ...HAMMAM_PRODUCTS,
-  ...SET_PRODUCTS,
   ...ACCESSORY_PRODUCTS,
+  ...SET_PRODUCTS,
+  ...ALOE_PRODUCTS,
 ];
 
 export const CATALOG_BY_ID: Record<string, CatalogProduct> = Object.fromEntries(
@@ -183,9 +185,13 @@ export function getCrossSellProducts(
   let candidateIds: string[] = [];
 
   if (product.id === 'damask-rose-water') {
-    candidateIds = ['rhassoul-clay', 'cosmetic-argan', 'gift-box'];
+    candidateIds = ['rhassoul-clay', 'cosmetic-argan', 'aloe-vera-inner-gel'];
   } else if (product.id === 'orange-blossom-water') {
     candidateIds = ['rhassoul-clay', 'cosmetic-argan', 'face-ritual-set'];
+  } else if (product.id === 'aloe-vera-inner-gel') {
+    candidateIds = ['aloe-vera-soothing-mist', 'cosmetic-argan', 'prickly-pear-seed'];
+  } else if (product.id === 'aloe-vera-soothing-mist') {
+    candidateIds = ['aloe-vera-inner-gel', 'prickly-pear-seed', 'damask-rose-water'];
   } else if (product.id === 'rhassoul-clay') {
     candidateIds = ['damask-rose-water', 'cosmetic-argan', 'hammam-ritual-box'];
   } else if (product.id === 'beldi-black-soap') {

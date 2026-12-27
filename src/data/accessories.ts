@@ -201,7 +201,7 @@ export const ACCESSORY_PRODUCTS: GeneralProduct[] = [
   },
   {
     id: 'dried-damask-rosebuds',
-    number: '33',
+    number: '32',
     slug: 'dried-damask-rosebuds',
     kind: 'accessory',
     collection: 'accessories',

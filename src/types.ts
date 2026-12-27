@@ -18,6 +18,7 @@ export type FormulationType =
 export type ProductKind =
   | 'oil'
   | 'floral_water'
+  | 'aloe_gel'
   | 'clay'
   | 'soap'
   | 'accessory'
@@ -101,7 +102,7 @@ export interface OilProduct extends BaseProduct {
 }
 
 export interface GeneralProduct extends BaseProduct {
-  kind: 'floral_water' | 'clay' | 'soap' | 'accessory';
+  kind: 'floral_water' | 'aloe_gel' | 'clay' | 'soap' | 'accessory';
   collection: Exclude<CollectionId, 'oils' | 'sets'>;
   useAreas: UseArea[];
   inci?: string;

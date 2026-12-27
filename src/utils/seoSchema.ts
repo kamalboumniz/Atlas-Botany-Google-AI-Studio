@@ -3,7 +3,8 @@ import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog.ts';
 import { TRANSLATIONS } from '../data/translations.ts';
 import type { CatalogProduct, Language } from '../types.ts';
 
-const DEFAULT_BASE_URL = 'https://atlasbotany.com';
+const DEFAULT_BASE_URL = 'https://atlasbotany.ai.studio';
+export const CATALOG_LAST_UPDATED = '2026-12-27';
 
 const VERIFIED_IMAGE_PATH_MAP: Record<string, string> = {
   argan: '/images/cosmetic-argan-1200.webp',
@@ -268,7 +269,7 @@ export function buildAtlasBotanyJsonLd(
           url: `${cleanBase}/shop/${col.id}?lang=${lang}`,
         })),
       },
-      sameAs: ['https://atlasbotany.com'],
+      sameAs: cleanBase === 'https://atlasbotany.ai.studio' ? [cleanBase] : [cleanBase, 'https://atlasbotany.ai.studio'],
     },
     {
       '@type': 'Brand',
@@ -302,13 +303,14 @@ export function buildAtlasBotanyJsonLd(
       name: activeProduct ? `${activeProduct.name[lang]} — AtlasBotany` : t.seoTitle,
       description: activeProduct ? activeProduct.description[lang] : t.seoDescription,
       inLanguage: lang,
+      dateModified: CATALOG_LAST_UPDATED,
       isPartOf: { '@id': `${cleanBase}/#website` },
       about: activeProduct
         ? { '@id': `${cleanBase}/#product-${activeProduct.id}` }
         : { '@id': `${cleanBase}/#organization` },
       speakable: {
         '@type': 'SpeakableSpecification',
-        cssSelector: ['h1', '#collection h2', '#cooperative h2', '#faq h2'],
+        cssSelector: ['h1', '#collection h2', '#botanical-guide h2', '#botanical-guide p', '#cooperative h2', '#faq h2'],
       },
     },
     {

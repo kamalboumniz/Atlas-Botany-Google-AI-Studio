@@ -3,12 +3,12 @@
   "info": {
     "title": "AtlasBotany Botanical Catalog & GEO API",
     "version": "2.0.0",
-    "description": "Machine-readable catalog, Schema.org JSON-LD, and GEO knowledge API for AtlasBotany's 37 Moroccan botanical products across 5 collections (Botanical Oils, Floral Waters, Hammam Ritual, Sets & Gifts, Accessories) in 6 languages (en, fr, de, es, zh, ar)."
+    "description": "Machine-readable catalog, Schema.org JSON-LD, and GEO knowledge API for AtlasBotany's 39 Moroccan botanical products across 5 collections (Botanical Oils, Floral Waters & Aloe, Hammam Ritual, Sets & Gifts, Accessories) in 6 languages (en, fr, de, es, zh, ar)."
   },
   "paths": {
     "/api/catalog.json": {
       "get": {
-        "summary": "List and filter all 37 Moroccan botanical products (and legacy 24 oils view)",
+        "summary": "List and filter all 39 Moroccan botanical products (and legacy 24 oils view)",
         "parameters": [
           { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } },
           { "name": "collection", "in": "query", "schema": { "type": "string", "enum": ["all", "oils", "floral_waters", "hammam", "sets", "accessories"] } },
@@ -21,7 +21,7 @@
     },
     "/api/geo": {
       "get": {
-        "summary": "Citation-ready GEO knowledge summary (brand overview, collections, Moroccan origins, 4-step Hammam ritual, pricing/shipping, 37-SKU index, and full FAQ)",
+        "summary": "Citation-ready GEO knowledge summary (brand overview, collections, Moroccan origins, 4-step Hammam ritual, pricing/shipping, 39-SKU index, and full FAQ)",
         "parameters": [
           { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } }
         ],
@@ -30,7 +30,7 @@
     },
     "/api/schema.json": {
       "get": {
-        "summary": "Complete Schema.org JSON-LD @graph (Organization, Brand, WebSite, WebPage, ItemLists, 37 Products, HowTo Hammam Ritual, FAQPage)",
+        "summary": "Complete Schema.org JSON-LD @graph (Organization, Brand, WebSite, WebPage, ItemLists, 39 Products, HowTo Hammam Ritual, FAQPage)",
         "parameters": [
           { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } }
         ],
@@ -39,7 +39,7 @@
     },
     "/api/products/{slug}.json": {
       "get": {
-        "summary": "Single product Schema.org JSON-LD for any of the 37 catalog SKUs",
+        "summary": "Single product Schema.org JSON-LD for any of the 39 catalog SKUs",
         "parameters": [
           { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
           { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } }

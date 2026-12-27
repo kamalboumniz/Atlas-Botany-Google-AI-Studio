@@ -45,6 +45,66 @@ const GALLERY_LABELS: Record<Language, { packshot: string; macro: string; ritual
   ar: { packshot: 'صورة المنتج', macro: 'تفاصيل القوام', ritual: 'أثناء الاستخدام', prev: 'الصورة السابقة', next: 'الصورة التالية' },
 };
 
+const RESTOCK_COPY: Record<
+  Language,
+  { title: string; subtitle: string; placeholder: string; cta: string; invalid: string; success: string; error: string }
+> = {
+  en: {
+    title: 'Notify me when restocked',
+    subtitle: 'Enter your email and we will send one note as soon as the next verified Moroccan batch arrives.',
+    placeholder: 'your@email.com',
+    cta: 'Notify me',
+    invalid: 'Please enter a valid email address.',
+    success: 'Restock alert recorded—we will notify you once the new batch is ready.',
+    error: 'Could not save right now. Please email contact@atlasbotany.com.',
+  },
+  fr: {
+    title: 'Me prévenir dès le réassort',
+    subtitle: 'Laissez votre e-mail pour recevoir un seul message dès l’arrivée du prochain lot vérifié.',
+    placeholder: 'votre@email.com',
+    cta: 'M’alerter',
+    invalid: 'Veuillez saisir un e-mail valide.',
+    success: 'Alerte enregistrée — nous vous écrirons dès le retour en stock.',
+    error: 'Enregistrement indisponible. Écrivez à contact@atlasbotany.com.',
+  },
+  de: {
+    title: 'Bei Verfügbarkeit benachrichtigen',
+    subtitle: 'Hinterlassen Sie Ihre E-Mail für eine einmalige Nachricht, sobald die nächste geprüfte Charge eintrifft.',
+    placeholder: 'ihre@email.de',
+    cta: 'Benachrichtigen',
+    invalid: 'Bitte eine gültige E-Mail-Adresse eingeben.',
+    success: 'Benachrichtigung gespeichert – wir melden uns, sobald die Charge bereit ist.',
+    error: 'Derzeit nicht möglich. Bitte schreiben Sie an contact@atlasbotany.com.',
+  },
+  es: {
+    title: 'Avisarme cuando vuelva a estar disponible',
+    subtitle: 'Deja tu correo y te enviaremos un único aviso en cuanto llegue el próximo lote verificado.',
+    placeholder: 'tu@email.com',
+    cta: 'Avisarme',
+    invalid: 'Introduce un correo válido.',
+    success: 'Aviso registrado: te escribiremos en cuanto llegue el nuevo lote.',
+    error: 'No se pudo guardar ahora. Escribe a contact@atlasbotany.com.',
+  },
+  zh: {
+    title: '到货补货提醒',
+    subtitle: '填写您的邮箱，下一批摩洛哥产地核验批次到货后我们将第一时间邮件通知您。',
+    placeholder: 'your@email.com',
+    cta: '到货通知我',
+    invalid: '请输入有效的邮箱地址。',
+    success: '已登记补货提醒，新批次到货后将发邮件通知您。',
+    error: '当前无法提交，请发邮件至 contact@atlasbotany.com。',
+  },
+  ar: {
+    title: 'أعلمني عند إعادة التوفر',
+    subtitle: 'أدخل بريدك الإلكتروني وسنرسل لك إشعاراً واحداً فور وصول الدفعة المغربية الجديدة.',
+    placeholder: 'your@email.com',
+    cta: 'نبّهني',
+    invalid: 'يرجى إدخال بريد إلكتروني صحيح.',
+    success: 'تم تسجيل طلب التنبيه — سنراسلك فور توفر الدفعة الجديدة.',
+    error: 'تعذر الحفظ حالياً. يرجى مراسلتنا على contact@atlasbotany.com.',
+  },
+};
+
 interface ProductDetailModalProps {
   product: CatalogProduct | null;
   lang: Language;
@@ -87,6 +147,9 @@ export function ProductDetailModal({
   const addedTimerRef = useRef<number | null>(null);
   const [galleryIdx, setGalleryIdx] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const [restockEmail, setRestockEmail] = useState('');
+  const [restockStatus, setRestockStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [restockMessage, setRestockMessage] = useState('');
 
   const stopVoice = () => {
     voiceReqRef.current += 1;
@@ -108,6 +171,9 @@ export function ProductDetailModal({
       setVoiceError('');
       setVoiceState('idle');
       setGalleryIdx(0);
+      setRestockEmail('');
+      setRestockStatus('idle');
+      setRestockMessage('');
       if (carouselRef.current) carouselRef.current.scrollTo({ left: 0 });
     }
     return () => {
@@ -237,6 +303,43 @@ export function ProductDetailModal({
     stopVoice();
     if (onOpenProduct) {
       onOpenProduct(item);
+    }
+  };
+
+  const restockCopy = RESTOCK_COPY[lang];
+  const handleRestockSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = restockEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned)) {
+      setRestockStatus('error');
+      setRestockMessage(restockCopy.invalid);
+      return;
+    }
+    setRestockStatus('submitting');
+    setRestockMessage('');
+    try {
+      const res = await fetch('/api/restock-notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleaned,
+          productId: product.id,
+          size: activeVariant.size,
+          lang,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setRestockStatus('success');
+        setRestockMessage(data.message || restockCopy.success);
+        setRestockEmail('');
+      } else {
+        setRestockStatus('error');
+        setRestockMessage(data.error || restockCopy.error);
+      }
+    } catch {
+      setRestockStatus('error');
+      setRestockMessage(restockCopy.error);
     }
   };
 
@@ -617,6 +720,57 @@ export function ProductDetailModal({
                 {t.product.buyNow}
               </button>
             </div>
+
+            {!isAvailable && (
+              <div className="bg-[#FDFCF9] border border-[#BAC6B0] p-4 space-y-2.5">
+                <div>
+                  <h3 className="font-display text-lg font-medium text-[#181D15]">
+                    {restockCopy.title}
+                  </h3>
+                  <p className="text-xs text-[#485042] mt-0.5 leading-relaxed">
+                    {restockCopy.subtitle}
+                  </p>
+                </div>
+                {restockStatus === 'success' ? (
+                  <p role="status" className="text-xs text-[#23301B] bg-[#EEF2EA] border border-[#BAC6B0] px-3 py-2 flex items-center gap-2">
+                    <Check className="w-3.5 h-3.5 shrink-0" />
+                    <span>{restockMessage}</span>
+                  </p>
+                ) : (
+                  <form onSubmit={handleRestockSubmit} noValidate className="space-y-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <label htmlFor="restock-notify-email" className="sr-only">
+                        {restockCopy.title}
+                      </label>
+                      <input
+                        id="restock-notify-email"
+                        type="email"
+                        required
+                        value={restockEmail}
+                        onChange={(e) => {
+                          setRestockEmail(e.target.value);
+                          if (restockStatus === 'error') setRestockStatus('idle');
+                        }}
+                        placeholder={restockCopy.placeholder}
+                        className="flex-1 min-w-0 px-3 py-2.5 bg-[#EEF2EA]/75 border border-[#BAC6B0] text-xs text-[#181D15] placeholder:text-[#6B7465] outline-none focus:bg-[#FDFCF9] focus:border-[#23301B]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={restockStatus === 'submitting'}
+                        className="px-4 py-2.5 bg-[#23301B] hover:bg-[#151C12] disabled:opacity-60 text-[#FDFCF9] text-xs uppercase tracking-[0.12em] font-medium transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {restockStatus === 'submitting' ? '...' : restockCopy.cta}
+                      </button>
+                    </div>
+                    {restockStatus === 'error' && restockMessage && (
+                      <p role="alert" className="text-xs text-[#8F342A]">
+                        {restockMessage}
+                      </p>
+                    )}
+                  </form>
+                )}
+              </div>
+            )}
 
             {showOwnerNotes && product.verificationNote && (
               <div className="bg-[#F8F1E1] border border-[#E3D1AE] p-3 text-xs text-[#6B5023] flex gap-2.5 leading-relaxed">

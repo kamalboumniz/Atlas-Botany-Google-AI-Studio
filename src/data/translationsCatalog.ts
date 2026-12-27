@@ -50,6 +50,7 @@ export interface CatalogTranslationPack {
   productKinds: {
     oil: string;
     floral_water: string;
+    aloe_gel: string;
     clay: string;
     soap: string;
     accessory: string;
@@ -156,8 +157,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       all: 'All',
       oils: 'Oils',
       oilsDesc: 'Moroccan carrier, culinary & essential oils',
-      floral_waters: 'Floral Waters',
-      floral_watersDesc: 'Steam-distilled rose & orange blossom hydrosols',
+      floral_waters: 'Floral Waters & Aloe',
+      floral_watersDesc: 'Steam-distilled rose, orange blossom & True Aloe soothing care',
       hammam: 'Hammam Ritual',
       hammamDesc: 'Middle Atlas rhassoul, beldi soap & kessa glove',
       sets: 'Sets & Gifts',
@@ -167,7 +168,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
     },
     productKinds: {
       oil: 'Botanical Oil',
-      floral_water: 'Floral Water',
+      floral_water: 'Floral Water & Mist',
+      aloe_gel: 'True Aloe Gel',
       clay: 'Mineral Clay',
       soap: 'Traditional Soap',
       accessory: 'Accessory',
@@ -184,7 +186,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       badgeNew: 'New',
       badgeBestSeller: 'Best seller',
       pdoPending: 'Origin documentation available on request',
-      pdoBadge: 'PDO Kelaat M’Gouna-Dadès',
+      pdoBadge: 'PDO Kelâat M’Gouna-Dadès',
       careTitle: 'Care instructions',
       whatsInside: 'What’s inside',
       valueLabel: 'Value',
@@ -235,7 +237,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       heading: 'Three landscapes, honest origins',
       subheading: 'Every raw ingredient belongs to a distinct region of Morocco — always stated honestly, never exaggerated.',
       origins: [
-        { region: 'Dadès Valley · Southern High Atlas', title: 'Damask Rose Harvest', note: 'Kelaat M’Gouna rose petals gently steam-distilled into clear floral water.', productId: 'damask-rose-water' },
+        { region: 'Dadès Valley · Southern High Atlas', title: 'Damask Rose Harvest', note: 'Kelâat M’Gouna rose petals gently steam-distilled into clear floral water.', productId: 'damask-rose-water' },
         { region: 'Moulouya Valley · Middle Atlas', title: 'Jbel Rhassoul Clay', note: 'Mineral clay traditionally sourced near Missour (Boulemane) in the Middle Atlas — not the High Atlas.', productId: 'rhassoul-clay' },
         { region: 'Souss-Massa · Anti-Atlas', title: 'Argan Kernels', note: 'Unroasted kernels cold-pressed for everyday skin, hair and hammam conditioning rituals.', productId: 'cosmetic-argan' },
       ],
@@ -262,6 +264,10 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       {
         q: 'What is included inside each ritual set?',
         a: 'Every set lists its exact components and sizes on its product page, with the combined component value and built-in savings calculated automatically. No surprise substitutions — the flat-lay list matches what belongs in each box.',
+      },
+      {
+        q: 'How is Moroccan True Aloe (Aloe barbadensis Miller) different from prickly pear or Sabra, and how should it be used safely?',
+        a: 'In everyday Moroccan Darija, As-Sabbar can refer to prickly pear cactus, so herbalists specify Al-Alovera or As-Sabbar at-Tibbi (medicinal aloe) for True Aloe (Aloe barbadensis Miller), and Sabra cactus silk comes from an unrelated Agave species. Our Aloe gel and mist use only clear, aloin-free inner-leaf gel (~99% water rich in polysaccharides) for cooling topical care on sun-exposed, minor-burn, dry, or post-shave skin. Both are for external use only — oral yellow aloe latex should be avoided, and a forearm patch test is recommended before first use.',
       },
     ],
     footerShopHeading: 'Shop',
@@ -299,8 +305,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       all: 'Tout',
       oils: 'Huiles',
       oilsDesc: 'Huiles végétales, culinaires et essentielles',
-      floral_waters: 'Eaux Florales',
-      floral_watersDesc: 'Hydrolats distillés de rose et fleur d’oranger',
+      floral_waters: 'Eaux Florales & Aloès',
+      floral_watersDesc: 'Hydrolats de rose, fleur d’oranger & soins apaisants à l’aloès vrai',
       hammam: 'Rituel Hammam',
       hammamDesc: 'Rhassoul du Moyen Atlas, savon beldi & gant kessa',
       sets: 'Coffrets & Cadeaux',
@@ -310,7 +316,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
     },
     productKinds: {
       oil: 'Huile végétale',
-      floral_water: 'Eau florale',
+      floral_water: 'Eau florale & brume',
+      aloe_gel: 'Gel d’aloès vrai',
       clay: 'Argile minérale',
       soap: 'Savon traditionnel',
       accessory: 'Accessoire',
@@ -327,7 +334,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       badgeNew: 'Nouveau',
       badgeBestSeller: 'Favori',
       pdoPending: 'Documentation d’origine disponible sur demande',
-      pdoBadge: 'AOP Kelaat M’Gouna-Dadès',
+      pdoBadge: 'AOP Kelâat M’Gouna-Dadès',
       careTitle: 'Conseils d’entretien',
       whatsInside: 'Contenu du coffret',
       valueLabel: 'Valeur',
@@ -378,7 +385,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       heading: 'Trois terroirs, des origines sincères',
       subheading: 'Chaque matière première provient d’une région précise du Maroc — annoncée avec justesse.',
       origins: [
-        { region: 'Vallée du Dadès · Haut Atlas sud', title: 'Rose de Damas', note: 'Pétales de Kelaat M’Gouna distillés à la vapeur en une eau florale limpide.', productId: 'damask-rose-water' },
+        { region: 'Vallée du Dadès · Haut Atlas sud', title: 'Rose de Damas', note: 'Pétales de Kelâat M’Gouna distillés à la vapeur en une eau florale limpide.', productId: 'damask-rose-water' },
         { region: 'Vallée de la Moulouya · Moyen Atlas', title: 'Argile Jbel Rhassoul', note: 'Argile minérale extraite près de Missour (Boulemane), dans le Moyen Atlas.', productId: 'rhassoul-clay' },
         { region: 'Souss-Massa · Anti-Atlas', title: 'Amandons d’Argan', note: 'Amandons non torréfiés pressés à froid pour la peau, les cheveux et le hammam.', productId: 'cosmetic-argan' },
       ],
@@ -405,6 +412,10 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       {
         q: 'Que contient exactement chaque coffret ?',
         a: 'Chaque coffret détaille précisément ses articles et formats sur sa fiche, avec calcul automatique de la valeur cumulée et de l’économie réalisée.',
+      },
+      {
+        q: 'Quelle différence entre l’Aloès vrai (Aloe barbadensis Miller), le figuier de Barbarie et la Sabra, et quelles précautions suivre ?',
+        a: 'En darija marocaine, As-Sabbar désigne souvent le figuier de Barbarie : les herboristes parlent donc d’Al-Alovera ou As-Sabbar at-Tibbi (aloès médicinal) pour l’Aloès vrai, tandis que la soie végétale Sabra provient de l’agave. Nos soins utilisent uniquement la pulpe interne transparente sans aloïne (~99 % d’eau riche en polysaccharides) en usage externe apaisant (soleil, échauffements légers, après-rasage) ; évitez le latex jaune par voie orale et faites un test cutané préalable.',
       },
     ],
     footerShopHeading: 'Boutique',
@@ -442,8 +453,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       all: 'Alle',
       oils: 'Öle',
       oilsDesc: 'Träger-, Speise- & ätherische Öle',
-      floral_waters: 'Blütenwasser',
-      floral_watersDesc: 'Dampfdestilliertes Rosen- & Orangenblütenwasser',
+      floral_waters: 'Blütenwasser & Aloe',
+      floral_watersDesc: 'Rosen-, Orangenblütenwasser & kühlende Aloe-Vera-Pflege',
       hammam: 'Hammam-Ritual',
       hammamDesc: 'Rhassoul aus dem Mittleren Atlas, Beldi-Seife & Kessa',
       sets: 'Sets & Geschenke',
@@ -453,7 +464,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
     },
     productKinds: {
       oil: 'Pflanzenöl',
-      floral_water: 'Blütenwasser',
+      floral_water: 'Blütenwasser & Spray',
+      aloe_gel: 'Aloe-Vera-Gel',
       clay: 'Mineralerde',
       soap: 'Traditionelle Seife',
       accessory: 'Accessoire',
@@ -470,7 +482,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       badgeNew: 'Neu',
       badgeBestSeller: 'Beliebt',
       pdoPending: 'Herkunftsnachweis auf Anfrage erhältlich',
-      pdoBadge: 'g.U. Kelaat M’Gouna-Dadès',
+      pdoBadge: 'g.U. Kelâat M’Gouna-Dadès',
       careTitle: 'Pflegehinweise',
       whatsInside: 'Im Set enthalten',
       valueLabel: 'Einzelwert',
@@ -521,7 +533,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       heading: 'Drei Regionen, ehrliche Herkunft',
       subheading: 'Jeder Rohstoff stammt aus einer konkreten Landschaft Marokkos – klar und ehrlich benannt.',
       origins: [
-        { region: 'Dadès-Tal · Südlicher Hoher Atlas', title: 'Damaszener-Rose', note: 'Rosenblätter aus Kelaat M’Gouna, sanft dampfdestilliert zu klarem Blütenwasser.', productId: 'damask-rose-water' },
+        { region: 'Dadès-Tal · Südlicher Hoher Atlas', title: 'Damaszener-Rose', note: 'Rosenblätter aus Kelâat M’Gouna, sanft dampfdestilliert zu klarem Blütenwasser.', productId: 'damask-rose-water' },
         { region: 'Moulouya-Tal · Mittlerer Atlas', title: 'Jbel-Rhassoul-Tonerde', note: 'Mineralerde nahe Missour (Boulemane) im Mittleren Atlas.', productId: 'rhassoul-clay' },
         { region: 'Souss-Massa · Anti-Atlas', title: 'Argankerne', note: 'Ungeröstet kaltgepresst für Haut, Haar und Hammam-Pflege.', productId: 'cosmetic-argan' },
       ],
@@ -548,6 +560,10 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       {
         q: 'Was ist in den Ritual-Sets enthalten?',
         a: 'Jedes Set listet alle enthaltenen Artikel samt Größe, Einzelwert und automatisch berechneter Ersparnis direkt auf der Produktseite.',
+      },
+      {
+        q: 'Wie unterscheidet sich Echte Aloe (Aloe barbadensis Miller) von Kaktusfeige und Sabra – und was ist bei der Anwendung zu beachten?',
+        a: 'Im marokkanischen Alltag bezeichnet As-Sabbar häufig die Kaktusfeige; Kräuterkundige nennen Echte Aloe daher Al-Alovera oder As-Sabbar at-Tibbi, während Sabra-Kaktusseide von Agaven stammt. Unser Gel und Spray nutzen ausschließlich klares, aloinfreies inneres Blattgel (~99 % Wasser & Polysaccharide) zur äußerlichen Kühlung und Feuchtigkeitspflege; oraler gelber Aloe-Latex ist zu meiden, und ein Hauttest vorab wird empfohlen.',
       },
     ],
     footerShopHeading: 'Shop',
@@ -585,8 +601,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       all: 'Todo',
       oils: 'Aceites',
       oilsDesc: 'Aceites portadores, culinarios y esenciales',
-      floral_waters: 'Aguas Florales',
-      floral_watersDesc: 'Hidrolatos de rosa y azahar destilados al vapor',
+      floral_waters: 'Aguas Florales y Aloe',
+      floral_watersDesc: 'Hidrolatos de rosa, azahar y cuidado calmante de Aloe vera',
       hammam: 'Ritual Hammam',
       hammamDesc: 'Rhassoul del Atlas Medio, jabón beldi y guante kessa',
       sets: 'Sets y Regalos',
@@ -596,7 +612,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
     },
     productKinds: {
       oil: 'Aceite botánico',
-      floral_water: 'Agua floral',
+      floral_water: 'Agua floral y bruma',
+      aloe_gel: 'Gel de Aloe vera',
       clay: 'Arcilla mineral',
       soap: 'Jabón tradicional',
       accessory: 'Accesorio',
@@ -613,7 +630,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       badgeNew: 'Nuevo',
       badgeBestSeller: 'Favorito',
       pdoPending: 'Documentación de origen disponible bajo solicitud',
-      pdoBadge: 'DOP Kelaat M’Gouna-Dadès',
+      pdoBadge: 'DOP Kelâat M’Gouna-Dadès',
       careTitle: 'Instrucciones de cuidado',
       whatsInside: 'Qué incluye',
       valueLabel: 'Valor',
@@ -664,7 +681,7 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       heading: 'Tres paisajes, orígenes honestos',
       subheading: 'Cada ingrediente pertenece a una región concreta de Marruecos, indicada con total claridad.',
       origins: [
-        { region: 'Valle del Dadès · Alto Atlas sur', title: 'Rosa de Damasco', note: 'Pétalos de Kelaat M’Gouna destilados al vapor en un agua floral cristalina.', productId: 'damask-rose-water' },
+        { region: 'Valle del Dadès · Alto Atlas sur', title: 'Rosa de Damasco', note: 'Pétalos de Kelâat M’Gouna destilados al vapor en un agua floral cristalina.', productId: 'damask-rose-water' },
         { region: 'Valle del Muluya · Atlas Medio', title: 'Arcilla Jbel Rhassoul', note: 'Arcilla mineral de Missour (Boulemane), en el Atlas Medio.', productId: 'rhassoul-clay' },
         { region: 'Souss-Massa · Anti-Atlas', title: 'Almendras de Argán', note: 'Prensado en frío sin tostar para piel, cabello y hammam.', productId: 'cosmetic-argan' },
       ],
@@ -691,6 +708,10 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       {
         q: '¿Qué incluye cada set ritual?',
         a: 'Cada set detalla sus componentes y tamaños exactos en la ficha, junto con el valor total y el ahorro calculado automáticamente.',
+      },
+      {
+        q: '¿En qué se diferencia el Aloe vera verdadero (Aloe barbadensis Miller) del higo chumbo o la Sabra, y cómo usarlo con seguridad?',
+        a: 'En dariya marroquí, As-Sabbar suele designar al higo chumbo, por lo que los herbolarios dicen Al-Alovera o As-Sabbar at-Tibbi para el Aloe vera verdadero, mientras que la seda vegetal Sabra procede del agave. Nuestro gel y bruma emplean solo gel interno transparente sin aloína (~99 % agua y polisacáridos) para uso tópico externo tras el sol o el afeitado; evita el látex amarillo oral y haz una prueba de parche previa.',
       },
     ],
     footerShopHeading: 'Tienda',
@@ -728,8 +749,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       all: '全部',
       oils: '植物油',
       oilsDesc: '摩洛哥基础油、膳食油与单方精油',
-      floral_waters: '花水纯露',
-      floral_watersDesc: '蒸馏大马士革玫瑰与橙花纯露',
+      floral_waters: '花水与芦荟',
+      floral_watersDesc: '蒸馏玫瑰与橙花纯露、摩洛哥真芦荟舒缓护理',
       hammam: '摩洛哥浴',
       hammamDesc: '中阿特拉斯火山泥、黑皂与搓澡手套',
       sets: '礼盒与套装',
@@ -739,7 +760,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
     },
     productKinds: {
       oil: '植物油',
-      floral_water: '花水纯露',
+      floral_water: '花水纯露与喷雾',
+      aloe_gel: '真芦荟凝胶',
       clay: '矿物泥',
       soap: '传统黑皂',
       accessory: '护理器具',
@@ -835,6 +857,10 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
         q: '每个仪式礼盒包含哪些单品？',
         a: '每款礼盒页面均列明所含单品及规格，并自动计算单品总价值与节省金额。',
       },
+      {
+        q: '摩洛哥库拉索真芦荟（Aloe barbadensis Miller）与仙人掌果或 Sabra 有何区别？如何安全使用？',
+        a: '在摩洛哥日常阿拉伯语中，As-Sabbar 常指仙人掌果，因此当地草药师以 Al-Alovera 或药用芦荟 As-Sabbar at-Tibbi 特指库拉索真芦荟，而织物纤维 Sabra 来自龙舌兰属植物。我们的芦荟凝胶与喷雾仅取用无芦荟苷的透明内叶凝胶（约含 99% 水分及舒缓多糖），专供晒后、轻微热感及剃须后的外用保湿；切勿口服黄色芦荟乳胶，首次使用前请先做皮试。',
+      },
     ],
     footerShopHeading: '商店',
   },
@@ -871,8 +897,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       all: 'الكل',
       oils: 'الزيوت',
       oilsDesc: 'زيوت نباتية وغذائية وعطرية من المغرب',
-      floral_waters: 'المياه الزهرية',
-      floral_watersDesc: 'مقطرات الورد وزهر البرتقال بالبخار',
+      floral_waters: 'المياه الزهرية والألوفيرا',
+      floral_watersDesc: 'مقطرات الورد وزهر البرتقال وجل الألوفيرا الطبي المهدئ',
       hammam: 'طقس الحمام',
       hammamDesc: 'غاسول الأطلس المتوسط، صابون بلدي وكيسة',
       sets: 'المجموعات والهدايا',
@@ -882,7 +908,8 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
     },
     productKinds: {
       oil: 'زيت نباتي',
-      floral_water: 'ماء زهري',
+      floral_water: 'ماء زهري ورذاذ',
+      aloe_gel: 'جل الألوفيرا الطبي',
       clay: 'طين معدني',
       soap: 'صابون تقليدي',
       accessory: 'إكسسوار',
@@ -977,6 +1004,10 @@ export const CATALOG_TRANSLATIONS: Record<Language, CatalogTranslationPack> = {
       {
         q: 'ماذا يحتوي كل صندوق طقوس؟',
         a: 'يعرض كل صندوق مكوناته وأحجامها الدقيقة في صفحة المنتج، مع حساب القيمة الإجمالية والوفر تلقائياً.',
+      },
+      {
+        q: 'ما الفرق بين الألوفيرا الحقيقية (الصبار الطبي) والتين الشوكي أو خيوط الصابرا، وكيف تُستخدم بأمان؟',
+        a: 'في الدارجة المغربية قد يُطلق «الصبار» على التين الشوكي، لذلك يحدّد العشّابون «الألوفيرا» أو «الصبار الطبي» للألوفيرا الحقيقية (Aloe barbadensis Miller)، بينما تُنسج ألياف «الصابرا» من نبات الأغاف المختلف تماماً. نستخدم في الجل والرذاذ اللب الداخلي الصافي الخالي من الألوين (~99% ماء غني بالسكريات المتعددة) للاستخدام الخارجي الموضعي فقط لتهدئة البشرة بعد الشمس أو الحلاقة، مع تجنب تناول العصارة الصفراء فموياً وإجراء اختبار حساسية أولاً.',
       },
     ],
     footerShopHeading: 'المتجر',

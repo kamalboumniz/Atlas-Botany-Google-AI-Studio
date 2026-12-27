@@ -474,7 +474,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     },
     faq: {
       kicker: 'Questions & transparency',
-      heading: 'Frequently asked questions.',
+      heading: 'Frequently asked questions',
       subtitle: 'Clear, direct answers about our oils, rituals, ordering process, and storage.',
       items: [
         { q: 'What does AtlasBotany sell?', a: 'AtlasBotany offers Moroccan botanical oils (carrier, culinary, macerates, and essential oils), steam-distilled floral waters, hammam essentials (rhassoul clay, beldi black soap, and kessa glove), curated ritual sets, and simple natural accessories such as an Atlas cedar comb, refillable amber dropper bottle, and bath rosebuds.' },

@@ -83,8 +83,8 @@ test('all 24 SKUs are unique, honest, and fully localized without fake ratings o
   }
 });
 
-test('full 37-item catalog passes localization, pricing, compliance, set value, and cross-sell checks', () => {
-  assert.equal(CATALOG.length, 37);
+test('full 39-item catalog passes localization, pricing, compliance, set value, and cross-sell checks', () => {
+  assert.equal(CATALOG.length, 39);
   assert.equal(CATALOG.some((p) => p.id === 'hammam-towel-fouta'), false, 'hammam-towel-fouta must be removed');
   const ids = new Set();
   const slugs = new Set();
@@ -159,6 +159,26 @@ test('full 37-item catalog passes localization, pricing, compliance, set value, 
 
   const roseWater = CATALOG.find((p) => p.id === 'damask-rose-water');
   assert.equal(roseWater.pdoVerified, false);
+  assert.ok(roseWater.region.includes('Kelâat M’Gouna'), 'Standardized Kelâat M’Gouna spelling required');
+
+  const aloeGel = CATALOG.find((p) => p.id === 'aloe-vera-inner-gel');
+  const aloeMist = CATALOG.find((p) => p.id === 'aloe-vera-soothing-mist');
+  assert.ok(aloeGel && aloeMist, 'Expected both True Aloe Vera products in catalog');
+  assert.equal(aloeGel.notForConsumption, true);
+  assert.equal(aloeMist.notForConsumption, true);
+  assert.ok(aloeGel.inci?.includes('Aloe barbadensis'));
+  assert.ok(aloeMist.inci?.includes('Aloe barbadensis'));
+
+  // Strict sequential product numbering 01..39 with zero gaps
+  const expectedNumbers = Array.from({ length: CATALOG.length }, (_, i) => String(i + 1).padStart(2, '0'));
+  assert.deepEqual(
+    CATALOG.map((p) => p.number),
+    expectedNumbers,
+    'Catalog product numbers must be strictly sequential 01..39 with no missing numbers'
+  );
+
+  // FAQ heading has no trailing period
+  assert.equal(TRANSLATIONS.en.faq.heading.endsWith('.'), false, 'FAQ heading must not end with a trailing period');
 
   // Empty collections are automatically hidden
   assert.deepEqual(getActiveCollections([]), []);
@@ -184,12 +204,12 @@ test('flagged audit product corrections are enforced', () => {
   assert.ok(laurel.variants.every((v) => v.inStock === false));
 });
 
-test('Schema.org JSON-LD covers all 37 SKUs, per-collection ItemLists, and never leaks unverified images, fouta, or ratings', () => {
+test('Schema.org JSON-LD covers all 39 SKUs, per-collection ItemLists, and never leaks unverified images, fouta, or ratings', () => {
   const graph = buildAtlasBotanyJsonLd('en', 'https://atlasbotany.com');
   const serialized = JSON.stringify(graph);
   assert.equal(serialized.includes('hammam-towel-fouta'), false, 'fouta must not appear in JSON-LD');
   const catalogList = graph['@graph'].find((n) => n['@id']?.endsWith('#catalog-itemlist'));
-  assert.equal(catalogList.itemListElement.length, 37);
+  assert.equal(catalogList.itemListElement.length, 39);
 
   const collectionLists = graph['@graph'].filter(
     (n) => n['@type'] === 'ItemList' && n['@id']?.includes('#collection-')
@@ -202,6 +222,9 @@ test('Schema.org JSON-LD covers all 37 SKUs, per-collection ItemLists, and never
   const howToNode = graph['@graph'].find((n) => n['@type'] === 'HowTo');
   assert.ok(howToNode, 'Expected HowTo schema node for the Moroccan Hammam Ritual');
   assert.equal(howToNode.step.length, 4);
+
+  const webPageNode = graph['@graph'].find((n) => n['@type'] === 'WebPage');
+  assert.ok(webPageNode?.dateModified, 'Expected WebPage.dateModified in Schema.org JSON-LD');
 
   for (const item of CATALOG) {
     const product = buildProductSchema(item, 'en', 'https://atlasbotany.com');
@@ -269,6 +292,9 @@ test('localized SSR head injection renders Arabic RTL, hreflang, GEO crawler HTM
     assert.match(rendered, /hreflang="ar"/);
     assert.match(rendered, /hreflang="x-default"/);
     assert.match(rendered, /data-ssr-crawler-view="true"/);
+    assert.match(rendered, /id="botanical-guide"/);
+    assert.match(rendered, /<table/);
+    assert.match(rendered, /datetime="\d{4}-\d{2}-\d{2}"/);
 
     process.env.PREVIEW_NOINDEX = 'true';
     const noindexRendered = injectLocalizedHeadAndJsonLd(html, {
@@ -302,32 +328,75 @@ test('HTTP routes enforce honest 503 inquiry responses, wholesale SKU checks, an
     const cat = await catRes.json();
     assert.equal(cat.status, 'preview');
     assert.equal(cat.count, 24);
-    assert.equal(cat.productsCount, 37);
+    assert.equal(cat.productsCount, 39);
     assert.equal(JSON.stringify(cat).includes('hammam-towel-fouta'), false, 'fouta must not appear in /api/catalog.json');
     assert.equal(cat.oils[0].rating, undefined);
 
-    // Non-oil SKU product JSON-LD route resolves cleanly across all 37 SKUs
+    // Non-oil SKU product JSON-LD route resolves cleanly across all 39 SKUs (including True Aloe)
     const roseWaterRes = await fetch(`${base}/api/products/damask-rose-water.json?lang=en`);
     assert.equal(roseWaterRes.status, 200);
     const roseWaterJson = await roseWaterRes.json();
     assert.equal(roseWaterJson['@type'], 'Product');
     assert.match(roseWaterJson.url, /\/product\/damask-rose-water/);
 
-    // GEO summary endpoint returns all 37 SKUs and 4 Hammam ritual steps
+    const aloeRes = await fetch(`${base}/api/products/aloe-vera-inner-gel.json?lang=en`);
+    assert.equal(aloeRes.status, 200);
+    const aloeJson = await aloeRes.json();
+    assert.equal(aloeJson['@type'], 'Product');
+    assert.match(aloeJson.url, /\/product\/aloe-vera-inner-gel/);
+
+    // GEO summary endpoint returns all 39 SKUs and 4 Hammam ritual steps
     const geoRes = await fetch(`${base}/api/geo?lang=en`);
     assert.equal(geoRes.status, 200);
     const geoJson = await geoRes.json();
-    assert.equal(geoJson.catalogStats.totalProducts, 37);
-    assert.equal(geoJson.productsIndex.length, 37);
+    assert.equal(geoJson.catalogStats.totalProducts, 39);
+    assert.equal(geoJson.productsIndex.length, 39);
     assert.equal(geoJson.hammamRitualSteps.length, 4);
 
     // Dynamic XML sitemap lists clean crawlable product & discovery URLs
     const sitemapRes = await fetch(`${base}/sitemap.xml`);
     assert.equal(sitemapRes.status, 200);
+    assert.match(sitemapRes.headers.get('cache-control') || '', /public/);
     const sitemapXml = await sitemapRes.text();
     assert.match(sitemapXml, /\/product\/damask-rose-water/);
     assert.match(sitemapXml, /\/shop\/hammam/);
     assert.match(sitemapXml, /\/llms\.txt/);
+
+    // Dynamic robots.txt and llms.txt rewrite domain to active host with public cache header
+    const robotsRes = await fetch(`${base}/robots.txt`);
+    assert.equal(robotsRes.status, 200);
+    assert.match(robotsRes.headers.get('cache-control') || '', /public/);
+    const robotsTxt = await robotsRes.text();
+    assert.match(robotsTxt, new RegExp(`Sitemap: ${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/sitemap\\.xml`));
+
+    const llmsRes = await fetch(`${base}/llms.txt`);
+    assert.equal(llmsRes.status, 200);
+    assert.match(llmsRes.headers.get('cache-control') || '', /public/);
+    const llmsTxt = await llmsRes.text();
+    assert.equal(llmsTxt.includes('atlasbotany.com/'), false, 'llms.txt should dynamically reflect active origin');
+    assert.ok(llmsTxt.includes('Kelâat M’Gouna'), 'llms.txt should use standardized Kelâat M’Gouna spelling');
+
+    // Newsletter & restock alert endpoints validate email & product cleanly
+    const badNewsRes = await fetch(`${base}/api/newsletter`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'not-an-email' }),
+    });
+    assert.equal(badNewsRes.status, 400);
+
+    const okNewsRes = await fetch(`${base}/api/newsletter`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'reader@example.com', lang: 'en' }),
+    });
+    assert.equal(okNewsRes.status, 200);
+
+    const restockRes = await fetch(`${base}/api/restock-notify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'buyer@example.com', productId: 'laurel-berry-leaf', size: '50 ml', lang: 'en' }),
+    });
+    assert.equal(restockRes.status, 200);
 
     const notFoundRes = await fetch(`${base}/api/does-not-exist`);
     assert.equal(notFoundRes.status, 404);

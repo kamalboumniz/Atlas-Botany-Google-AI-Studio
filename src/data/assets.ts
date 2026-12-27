@@ -54,7 +54,7 @@ export const USER_ATTACHED_ASSETS = {
 } as const;
 
 /**
- * Base names inside /public/images/ for all 37 catalog SKUs (each available in 400/800/1200w WebP + AVIF).
+ * Base names inside /public/images/ for all 39 catalog SKUs (each available in 400/800/1200w WebP + AVIF).
  * All generated renders keep verifiedPhoto: false until real studio batch photography is supplied.
  */
 export const SKU_IMAGE_BASES: Record<string, string> = {
@@ -82,9 +82,11 @@ export const SKU_IMAGE_BASES: Record<string, string> = {
   'wild-lavender': 'wild-lavender',
   'organic-chamomile': 'organic-chamomile',
   'laurel-berry-leaf': 'laurel-berry-leaf',
-  // Floral waters
+  // Floral waters & botanical aloe care
   'damask-rose-water': 'damask-rose-water',
   'orange-blossom-water': 'orange-blossom-water',
+  'aloe-vera-inner-gel': 'aloe-vera-inner-gel',
+  'aloe-vera-soothing-mist': 'aloe-vera-soothing-mist',
   // Hammam ritual
   'rhassoul-clay': 'rhassoul-clay',
   'beldi-black-soap': 'beldi-black-soap',

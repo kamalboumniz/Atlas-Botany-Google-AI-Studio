@@ -20,11 +20,12 @@ import { SKU_IMAGE_BASES } from './src/data/assets.ts';
 import { TRANSLATIONS } from './src/data/translations.ts';
 import { CATALOG_TRANSLATIONS } from './src/data/translationsCatalog.ts';
 import { priceOrderItems, FREE_SHIPPING_THRESHOLD_EUR, FLAT_SHIPPING_FEE_EUR } from './src/utils/commerce.ts';
-import { buildAtlasBotanyJsonLd, buildProductSchema } from './src/utils/seoSchema.ts';
+import { buildAtlasBotanyJsonLd, buildProductSchema, CATALOG_LAST_UPDATED } from './src/utils/seoSchema.ts';
 import type { CatalogProduct, CollectionId, Language, UseArea } from './src/types.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
+const DEFAULT_PUBLIC_SITE_URL = 'https://atlasbotany.ai.studio';
 const ALL_LANGS: Language[] = ['en', 'fr', 'de', 'es', 'zh', 'ar'];
 const VALID_COLLECTIONS = new Set<string>(['oils', 'floral_waters', 'hammam', 'sets', 'accessories']);
 const VALID_USE_AREAS = new Set<string>(['face', 'hair', 'body']);
@@ -62,13 +63,30 @@ function escapeHtml(text: string): string {
     .replaceAll("'", '&#39;');
 }
 
-function getBaseUrl(req: Request): string {
-  if (process.env.APP_URL && process.env.APP_URL.startsWith('http')) {
-    return process.env.APP_URL.replace(/\/$/, '');
+export function getBaseUrl(req: Request): string {
+  const explicitPublic = process.env.PUBLIC_SITE_URL?.trim();
+  if (explicitPublic && explicitPublic.startsWith('http')) {
+    return explicitPublic.replace(/\/$/, '');
   }
   const proto = (req.headers['x-forwarded-proto'] as string)?.split(',')[0]?.trim() || req.protocol || 'https';
-  const host = req.get('host') || 'atlasbotany.com';
-  return `${proto}://${host}`;
+  const forwardedHost = (req.headers['x-forwarded-host'] as string)?.split(',')[0]?.trim();
+  const reqHost = forwardedHost || req.get('host') || '';
+  const isInternalHost =
+    !reqHost ||
+    reqHost.includes('.run.app') ||
+    reqHost.startsWith('localhost') ||
+    reqHost.startsWith('127.0.0.1');
+
+  if (!isInternalHost) {
+    return `${proto}://${reqHost}`.replace(/\/$/, '');
+  }
+  if (isProduction) {
+    return DEFAULT_PUBLIC_SITE_URL;
+  }
+  if (process.env.APP_URL && process.env.APP_URL.startsWith('http') && !process.env.APP_URL.includes('.run.app')) {
+    return process.env.APP_URL.replace(/\/$/, '');
+  }
+  return reqHost ? `${proto}://${reqHost}`.replace(/\/$/, '') : DEFAULT_PUBLIC_SITE_URL;
 }
 
 function isValidEmail(email: string): boolean {
@@ -226,10 +244,45 @@ function renderCrawlerFallbackHtml(
     .map((f) => `<dt>${escapeHtml(f.q)}</dt><dd>${escapeHtml(f.a)}</dd>`)
     .join('');
 
+  const comparisonPairs = [
+    {
+      pair: 'Prickly Pear Seed Oil vs. Cosmetic Argan Oil',
+      diff: 'Prickly Pear is cold-pressed from tiny cactus seeds (ultra-light, high linoleic acid & vitamin E). Cosmetic Argan is cold-pressed from unroasted Souss-Massa kernels (silky everyday face, hair & body nourisher).',
+      ids: ['prickly-pear-seed', 'cosmetic-argan'],
+    },
+    {
+      pair: 'Cosmetic Argan Oil vs. Culinary Argan Oil',
+      diff: 'Cosmetic Argan uses unroasted kernels (pale gold, external use). Culinary Argan uses gently toasted kernels (deep amber, roasted-hazelnut aroma, food grade).',
+      ids: ['cosmetic-argan', 'culinary-argan'],
+    },
+    {
+      pair: 'Damask Rose Water vs. Orange Blossom Water',
+      diff: 'Damask Rose Water is distilled from Kelâat M’Gouna Rosa damascena petals (soft floral, pairs with rhassoul clay). Orange Blossom Water is distilled from bitter-orange blossoms (calming citrus-floral evening mist).',
+      ids: ['damask-rose-water', 'orange-blossom-water'],
+    },
+    {
+      pair: 'Botanical Macerate vs. Steam-Distilled Essential Oil',
+      diff: 'Botanical macerates infuse whole flowers into carrier oil (ready to apply neat). Essential oils are concentrated steam distillates that must be diluted to 0.5–2% in a carrier oil.',
+      ids: ['damask-rose-elixir', 'rosemary-essential'],
+    },
+  ];
+  const comparisonRows = comparisonPairs
+    .map((row) => {
+      const prices = row.ids
+        .map((id) => CATALOG_BY_ID[id])
+        .filter((p): p is CatalogProduct => Boolean(p))
+        .map((p) => `<a href="${escapeHtml(`${baseUrl}/product/${encodeURIComponent(p.slug)}?lang=${lang}`)}">No.${escapeHtml(p.number)} ${escapeHtml(p.name[lang])}</a> (€${getStartingPriceEur(p).toFixed(2)})`)
+        .join(' vs. ');
+      return `<tr><td>${escapeHtml(row.pair)}</td><td>${escapeHtml(row.diff)}</td><td>${prices}</td></tr>`;
+    })
+    .join('');
+
   return `<main data-ssr-crawler-view="true">
-    <h1>${escapeHtml(heading)}</h1>
-    <p>${escapeHtml(t.hero.subtitle)}</p>
-    <section><h2>${escapeHtml(ct.nav.megaByType)}</h2><ul>${collectionLinks}</ul></section>
+    <h1>Single-Origin Moroccan Botanical Oils, Hydrosols &amp; Hammam Rituals — ${escapeHtml(heading)}</h1>
+    <p>AtlasBotany is an independent Moroccan botanical house offering ${CATALOG.length} single-origin botanical oils, hydrosol floral waters, traditional hammam essentials, curated ritual sets (including the €39 Oil Discovery Set), and natural accessories across 6 languages. ${escapeHtml(t.hero.subtitle)} EU &amp; international shipping: free from €${FREE_SHIPPING_THRESHOLD_EUR} (€${FLAT_SHIPPING_FEE_EUR.toFixed(2)} flat rate below €${FREE_SHIPPING_THRESHOLD_EUR}); order inquiries answered within 24 hours; batch &amp; COA docs available on request.</p>
+    <p>Catalog last updated: <time datetime="${CATALOG_LAST_UPDATED}">${CATALOG_LAST_UPDATED}</time>.</p>
+    <section><h2>Shop by Type (${collections.length} Collections)</h2><ul>${collectionLinks}</ul></section>
+    <section id="botanical-guide"><h2>Why AtlasBotany — Sourcing &amp; Batch Transparency</h2><p>Direct regional Moroccan sourcing across Souss-Massa, Kelâat M’Gouna (Dadès Valley), and Moulouya Valley (Middle Atlas), with 100% single-ingredient INCI transparency, batch COA sheets on request, and spa &amp; wholesale inquiries.</p><h2>How do Morocco’s core botanicals compare?</h2><table><thead><tr><th>Comparison</th><th>Key Difference</th><th>Products &amp; Starting Price</th></tr></thead><tbody>${comparisonRows}</tbody></table></section>
     <section><h2>${escapeHtml(ct.catalogUi.heading)} (${visibleProducts.length})</h2><ul>${productItems}</ul></section>
     <section><h2>${escapeHtml(ct.hammamBand.heading)}</h2><p>${escapeHtml(ct.hammamBand.intro)}</p><ol>${hammamSteps}</ol></section>
     <section><h2>${escapeHtml(t.faq.heading)}</h2><dl>${faqHtml}</dl></section>
@@ -405,7 +458,29 @@ export function createApp() {
   app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
 
-  // ---------- Dynamic Origin-Aware Sitemap & Honest Catalog / SEO / GEO Endpoints ----------
+  // ---------- Dynamic Origin-Aware Discovery Files (never leak .run.app or stale domains) ----------
+
+  const serveDynamicPublicFile = (relPath: string, contentType: string) => (req: Request, res: Response) => {
+    const baseUrl = getBaseUrl(req);
+    const fullPath = path.resolve('public', relPath);
+    if (!fs.existsSync(fullPath)) {
+      res.status(404).send('Not found');
+      return;
+    }
+    const raw = fs.readFileSync(fullPath, 'utf-8');
+    const rewritten = raw
+      .replaceAll('https://atlasbotany.ai.studio', baseUrl)
+      .replaceAll('https://atlasbotany.com', baseUrl);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=600');
+    res.send(rewritten);
+  };
+
+  app.get('/robots.txt', serveDynamicPublicFile('robots.txt', 'text/plain; charset=utf-8'));
+  app.get('/llms.txt', serveDynamicPublicFile('llms.txt', 'text/plain; charset=utf-8'));
+  app.get('/llms-full.txt', serveDynamicPublicFile('llms-full.txt', 'text/plain; charset=utf-8'));
+  app.get('/openapi.json', serveDynamicPublicFile('openapi.json', 'application/json; charset=utf-8'));
+  app.get('/.well-known/ai-plugin.json', serveDynamicPublicFile('.well-known/ai-plugin.json', 'application/json; charset=utf-8'));
 
   app.get('/sitemap.xml', (req: Request, res: Response) => {
     const baseUrl = getBaseUrl(req);
@@ -1131,6 +1206,111 @@ export function createApp() {
     }
   });
 
+  // ---------- Restock Alert & Seasonal Harvest Newsletter Endpoints ----------
+
+  app.post('/api/restock-notify', async (req: Request, res: Response) => {
+    if (!checkRateLimit('restock-notify', getClientKey(req), 12, 60_000)) {
+      res.status(429).json({ error: 'Too many requests. Please wait a minute and retry.' });
+      return;
+    }
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const productId = String(req.body?.productId || '').trim();
+    const size = String(req.body?.size || '').trim().slice(0, 60);
+    const lang = parseLanguage(req.body?.lang);
+    const product = CATALOG_BY_ID[productId];
+
+    if (!isValidEmail(email) || !product) {
+      res.status(400).json({ error: 'Please provide a valid email address and product.' });
+      return;
+    }
+
+    const payload = {
+      type: 'restock_notify',
+      email,
+      productId: product.id,
+      productNumber: product.number,
+      productName: product.name.en,
+      size,
+      lang,
+      createdAt: new Date().toISOString(),
+    };
+
+    const webhookUrl = process.env.RESTOCK_NOTIFY_WEBHOOK_URL?.trim();
+    if (webhookUrl && webhookUrl.startsWith('https://')) {
+      try {
+        const upstream = await postJsonWithTimeout(webhookUrl, payload, 10_000);
+        if (!upstream.ok) {
+          res.status(502).json({ error: 'Restock alert receiver returned an error. Please email contact@atlasbotany.com.' });
+          return;
+        }
+        res.status(200).json({
+          ok: true,
+          mode: 'webhook',
+          message: `Restock alert confirmed for No.${product.number} ${product.name[lang]}.`,
+        });
+        return;
+      } catch {
+        res.status(502).json({ error: 'Could not reach restock alert receiver. Please email contact@atlasbotany.com.' });
+        return;
+      }
+    }
+
+    res.status(200).json({
+      ok: true,
+      mode: 'preview',
+      message: `Restock alert noted for No.${product.number} ${product.name[lang]}. You can also confirm directly at contact@atlasbotany.com.`,
+    });
+  });
+
+  app.post('/api/newsletter', async (req: Request, res: Response) => {
+    if (!checkRateLimit('newsletter', getClientKey(req), 12, 60_000)) {
+      res.status(429).json({ error: 'Too many requests. Please wait a minute and retry.' });
+      return;
+    }
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const lang = parseLanguage(req.body?.lang);
+    const source = String(req.body?.source || 'harvest_dispatch').trim().slice(0, 60);
+
+    if (!isValidEmail(email)) {
+      res.status(400).json({ error: 'Please provide a valid email address.' });
+      return;
+    }
+
+    const payload = {
+      type: 'newsletter_signup',
+      email,
+      lang,
+      source,
+      createdAt: new Date().toISOString(),
+    };
+
+    const webhookUrl = process.env.NEWSLETTER_WEBHOOK_URL?.trim();
+    if (webhookUrl && webhookUrl.startsWith('https://')) {
+      try {
+        const upstream = await postJsonWithTimeout(webhookUrl, payload, 10_000);
+        if (!upstream.ok) {
+          res.status(502).json({ error: 'Newsletter receiver returned an error. Please email contact@atlasbotany.com.' });
+          return;
+        }
+        res.status(200).json({
+          ok: true,
+          mode: 'webhook',
+          message: 'You are subscribed to Seasonal Moroccan Harvests & Botanical Guide.',
+        });
+        return;
+      } catch {
+        res.status(502).json({ error: 'Could not reach newsletter receiver. Please email contact@atlasbotany.com.' });
+        return;
+      }
+    }
+
+    res.status(200).json({
+      ok: true,
+      mode: 'preview',
+      message: 'Thanks—your Seasonal Moroccan Harvests signup has been noted. Direct inquiries: contact@atlasbotany.com.',
+    });
+  });
+
   // Real JSON 404 for unknown API paths
   app.all('/api/*', (req: Request, res: Response) => {
     res.status(404).json({ error: `API route not found: ${req.method} ${req.path}` });
@@ -1194,6 +1374,7 @@ async function startServer() {
           const transformed = await vite.transformIndexHtml(url, template);
           const hydrated = injectLocalizedHeadAndJsonLd(transformed, req, ctx);
           res.setHeader('Link', DISCOVERY_LINK_HEADER);
+          res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
           res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(hydrated);
         } catch (e) {
           vite.ssrFixStacktrace(e as Error);
@@ -1221,6 +1402,7 @@ async function startServer() {
         const template = fs.readFileSync(htmlPath, 'utf-8');
         const hydrated = injectLocalizedHeadAndJsonLd(template, req, ctx);
         res.setHeader('Link', DISCOVERY_LINK_HEADER);
+        res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
         res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(hydrated);
       }
     );

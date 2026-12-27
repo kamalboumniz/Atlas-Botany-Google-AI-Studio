@@ -7,7 +7,7 @@ import type { SetProduct } from '../types.ts';
 export const SET_PRODUCTS: SetProduct[] = [
   {
     id: 'hammam-ritual-box',
-    number: '34',
+    number: '33',
     slug: 'hammam-ritual-box',
     kind: 'set',
     collection: 'sets',
@@ -98,7 +98,7 @@ export const SET_PRODUCTS: SetProduct[] = [
   },
   {
     id: 'oil-discovery-set',
-    number: '35',
+    number: '34',
     slug: 'oil-discovery-set',
     kind: 'set',
     collection: 'sets',
@@ -188,7 +188,7 @@ export const SET_PRODUCTS: SetProduct[] = [
   },
   {
     id: 'face-ritual-set',
-    number: '36',
+    number: '35',
     slug: 'face-ritual-set',
     kind: 'set',
     collection: 'sets',
@@ -277,7 +277,7 @@ export const SET_PRODUCTS: SetProduct[] = [
   },
   {
     id: 'hair-ritual-set',
-    number: '37',
+    number: '36',
     slug: 'hair-ritual-set',
     kind: 'set',
     collection: 'sets',
@@ -365,7 +365,7 @@ export const SET_PRODUCTS: SetProduct[] = [
   },
   {
     id: 'gift-box',
-    number: '38',
+    number: '37',
     slug: 'gift-box',
     kind: 'set',
     collection: 'sets',

@@ -46,9 +46,9 @@ User-agent: Meta-ExternalAgent
 Allow: /
 
 # Structured AI Discovery & Sitemaps
-Sitemap: https://atlasbotany.com/sitemap.xml
-# LLMs Summary: https://atlasbotany.com/llms.txt
-# Full 37-SKU Botanical Index: https://atlasbotany.com/llms-full.txt
-# Catalog JSON API: https://atlasbotany.com/api/catalog.json
-# Schema.org JSON-LD Graph: https://atlasbotany.com/api/schema.json
-# GEO Knowledge Summary: https://atlasbotany.com/api/geo
+Sitemap: https://atlasbotany.ai.studio/sitemap.xml
+# LLMs Summary: https://atlasbotany.ai.studio/llms.txt
+# Full 39-SKU Botanical Index: https://atlasbotany.ai.studio/llms-full.txt
+# Catalog JSON API: https://atlasbotany.ai.studio/api/catalog.json
+# Schema.org JSON-LD Graph: https://atlasbotany.ai.studio/api/schema.json
+# GEO Knowledge Summary: https://atlasbotany.ai.studio/api/geo

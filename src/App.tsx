@@ -29,7 +29,7 @@ import {
 import { CATALOG_TRANSLATIONS } from './data/translationsCatalog';
 import { MEDIA_IMAGE_BASES, ORIGIN_IMAGE_BASES, SKU_IMAGE_BASES, USER_ATTACHED_BASES } from './data/assets';
 import { formatPrice, LANGUAGES, TRANSLATIONS } from './data/translations';
-import { buildAtlasBotanyJsonLd } from './utils/seoSchema';
+import { buildAtlasBotanyJsonLd, CATALOG_LAST_UPDATED } from './utils/seoSchema';
 import { isShowOwnerNotesEnabled } from './utils/featureFlags';
 import { ambientEngine } from './utils/ambientAudio';
 import { buildHeroNarration } from './utils/voiceNarration';
@@ -43,6 +43,13 @@ import { MobileMenuDrawer } from './components/MobileMenuDrawer';
 import { AdvisorDrawer } from './components/AdvisorDrawer';
 import { WholesaleModal } from './components/WholesaleModal';
 import { PolicyModal } from './components/PolicyModal';
+import { BotanicalComparisonSection } from './components/BotanicalComparisonSection';
+import {
+  CuratedHomepageSections,
+  HERO_SEO_HEADLINE,
+  HeroTrustStrip,
+} from './components/CuratedShowcaseSections';
+import { HarvestNewsletterBand } from './components/HarvestNewsletterBand';
 import type {
   CartItem,
   CatalogProduct,
@@ -173,7 +180,7 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<OilCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState(parseQueryFromUrl);
   const [sortBy, setSortBy] = useState<'featured' | 'priceAsc' | 'priceDesc' | 'name'>('featured');
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState(8);
   const [selectedOil, setSelectedOil] = useState<CatalogProduct | null>(parseProductFromLocation);
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
@@ -454,6 +461,7 @@ export default function App() {
     setActiveUseArea('all');
     if (collection !== 'oils') setActiveCategory('all');
     setSearchQuery('');
+    setVisibleCount(collection === 'all' ? 8 : CATALOG.length);
     syncUrl(
       {
         oil: null,
@@ -466,6 +474,18 @@ export default function App() {
     if (scroll) {
       scrollToCollection();
     }
+  };
+
+  const handleBrowseAllCatalog = () => {
+    setSelectedOil(null);
+    setMobileMenuOpen(false);
+    setActiveCollection('all');
+    setActiveUseArea('all');
+    setActiveCategory('all');
+    setSearchQuery('');
+    setVisibleCount(CATALOG.length);
+    syncUrl({ oil: null, q: '', pathname: '/', hash: '' }, false);
+    scrollToCollection();
   };
 
   const handleSelectUseArea = (area: UseArea | 'all', scroll = true) => {
@@ -650,10 +670,17 @@ export default function App() {
     });
 
     const sorted = [...list];
-    if (sortBy === 'priceAsc') sorted.sort((a, b) => getStartingPriceEur(a) - getStartingPriceEur(b));
-    else if (sortBy === 'priceDesc') sorted.sort((a, b) => getStartingPriceEur(b) - getStartingPriceEur(a));
-    else if (sortBy === 'name') sorted.sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
-    else sorted.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    const hasStock = (p: CatalogProduct) => p.variants.some((v) => v.inStock);
+    if (sortBy === 'priceAsc') {
+      sorted.sort((a, b) => Number(hasStock(b)) - Number(hasStock(a)) || getStartingPriceEur(a) - getStartingPriceEur(b));
+    } else if (sortBy === 'priceDesc') {
+      sorted.sort((a, b) => Number(hasStock(b)) - Number(hasStock(a)) || getStartingPriceEur(b) - getStartingPriceEur(a));
+    } else if (sortBy === 'name') {
+      sorted.sort((a, b) => Number(hasStock(b)) - Number(hasStock(a)) || a.name[lang].localeCompare(b.name[lang], lang));
+    } else {
+      // Keep out-of-stock SKUs (e.g. No.24 Laurel Leaf & Berry Oil) at the end of their category, with sequential No.01–No.37 order
+      sorted.sort((a, b) => Number(hasStock(b)) - Number(hasStock(a)) || Number(a.number) - Number(b.number));
+    }
     return sorted;
   }, [activeCollection, activeUseArea, activeCategory, searchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
 
@@ -1013,8 +1040,11 @@ export default function App() {
                   </span>
                 </div>
                 <div className="space-y-3">
-                  <h1 className="font-display text-[2.5rem] sm:text-[3.35rem] lg:text-[4rem] font-bold text-[#151C12] leading-[1.03] tracking-[-0.015em] balance-text">
+                  <p className="font-display italic text-lg sm:text-xl text-[#74562B] leading-snug">
                     {t.hero.title}
+                  </p>
+                  <h1 className="font-display text-[2.2rem] sm:text-[2.95rem] lg:text-[3.45rem] font-bold text-[#151C12] leading-[1.06] tracking-[-0.015em] balance-text">
+                    {HERO_SEO_HEADLINE[lang]}
                   </h1>
                   <div
                     aria-hidden="true"
@@ -1098,110 +1128,22 @@ export default function App() {
               </div>
             </div>
 
-            {/* Slim Single-Line Summary Bar below the Hero */}
-            <div className="mt-7 lg:mt-9 px-4 sm:px-6 py-2.5 bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_4px_14px_-8px_rgba(24,29,21,0.1)] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-[13px] text-[#2A3423]">
-              <span className="font-semibold text-[#181D15] tabular-nums">
-                {ct.catalogUi.heroProductsValue.replace('{count}', String(CATALOG.length))}
-              </span>
-              <span aria-hidden="true" className="text-[#8B6B3E]">·</span>
-              <span className="font-semibold text-[#181D15] tabular-nums">
-                {ct.catalogUi.heroCollectionsLabel.replace('{count}', String(activeCollections.length))}
-              </span>
-              <span aria-hidden="true" className="text-[#8B6B3E]">·</span>
-              <span className="font-semibold text-[#181D15] tabular-nums">
-                {t.stats.languagesValue}
-              </span>
-            </div>
+            {/* Unboxed Trust Cues Strip: Origin traceability · Batch docs · Shipping · 24h reply */}
+            <HeroTrustStrip lang={lang} />
           </section>
 
-          {/* Section 2: Shop by ritual (4 editorial lookbook portraits) */}
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
-            <BotanicalDivider className="mb-12" />
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
-                  {ct.ritualTiles.kicker}
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#181D15] mt-1.5">
-                  {ct.ritualTiles.heading}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleSelectCollection('all')}
-                className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#2A3423] hover:text-[#181D15] border-b border-[#8B6B3E]/55 hover:border-[#181D15] pb-0.5 transition-colors cursor-pointer"
-              >
-                <span>{ct.nav.megaViewAll}</span>
-                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {[
-                {
-                  key: 'face',
-                  index: '01',
-                  title: ct.ritualTiles.faceTitle,
-                  sub: ct.ritualTiles.faceSub,
-                  imgBase: SKU_IMAGE_BASES['face-ritual-set'],
-                  onClick: () => handleSelectUseArea('face'),
-                },
-                {
-                  key: 'hair',
-                  index: '02',
-                  title: ct.ritualTiles.hairTitle,
-                  sub: ct.ritualTiles.hairSub,
-                  imgBase: SKU_IMAGE_BASES['hair-ritual-set'],
-                  onClick: () => handleSelectUseArea('hair'),
-                },
-                {
-                  key: 'hammam',
-                  index: '03',
-                  title: ct.ritualTiles.hammamTitle,
-                  sub: ct.ritualTiles.hammamSub,
-                  imgBase: SKU_IMAGE_BASES['hammam-ritual-box'],
-                  onClick: () => handleSelectCollection('hammam'),
-                },
-                {
-                  key: 'gifts',
-                  index: '04',
-                  title: ct.ritualTiles.giftsTitle,
-                  sub: ct.ritualTiles.giftsSub,
-                  imgBase: SKU_IMAGE_BASES['gift-box'],
-                  onClick: () => handleSelectCollection('sets'),
-                },
-              ].map((tile) => (
-                <button
-                  key={tile.key}
-                  type="button"
-                  onClick={tile.onClick}
-                  className="group text-start bg-[#FDFCF9] border border-[#BAC6B0] hover:border-[#6E7F5E] shadow-[0_4px_16px_rgba(24,29,21,0.07)] hover:shadow-[0_18px_38px_-16px_rgba(24,29,21,0.2)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden cursor-pointer flex flex-col"
-                >
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#ECEFE8] relative">
-                    <ResponsivePicture
-                      base={tile.imgBase}
-                      alt={tile.title}
-                      width={800}
-                      height={1000}
-                      sizes="(max-width: 1024px) 50vw, 25vw"
-                      className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <div className="p-4 sm:p-5 space-y-1.5 flex-1 w-full">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] tracking-[0.14em] text-[#8B6B3E] tabular-nums">
-                        {tile.index}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#8B6B3E] rtl:rotate-180 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
-                    </div>
-                    <h3 className="font-display text-lg sm:text-xl font-medium text-[#181D15] group-hover:text-[#2A3423] transition-colors">
-                      {tile.title}
-                    </h3>
-                    <p className="text-xs text-[#485042] line-clamp-1">{tile.sub}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
+          {/* Curated Homepage Layout: Shop by Type (5 Categories) + Best Sellers & Discovery Spotlight */}
+          <CuratedHomepageSections
+            lang={lang}
+            currency={currency}
+            savedIds={savedIds}
+            addedCardId={addedCardId}
+            onSelectCollection={(col) => handleSelectCollection(col)}
+            onBrowseAll={handleBrowseAllCatalog}
+            onOpenProduct={handleOpenProduct}
+            onAddToCart={addToCart}
+            onToggleSave={toggleSave}
+          />
 
           {/* The Collection (all 5 active collections, navigated via sticky top bar) */}
           <section
@@ -1406,6 +1348,7 @@ export default function App() {
 
                         <div className="p-3.5 sm:p-4 space-y-1.5">
                           <p className="text-[10px] uppercase tracking-[0.14em] text-[#5D6656] truncate">
+                            <span className="font-mono text-[#74562B] tabular-nums me-1.5">No.{product.number}</span>
                             {isOilProduct(product)
                               ? t.formulationLabels[product.formulationType]
                               : ct.collections[product.collection || 'oils']}
@@ -1441,22 +1384,40 @@ export default function App() {
                           </div>
                         </div>
 
-                        <button
-                          type="button"
-                          disabled={!firstAvailable}
-                          onClick={() =>
-                            firstAvailable &&
-                            addToCart(product, firstAvailable.size, firstAvailable.priceEur, false)
-                          }
-                          className={`px-3 sm:px-3.5 py-2 text-[11px] font-medium transition-colors duration-150 flex items-center gap-1 cursor-pointer shrink-0 disabled:bg-[#B2BCA9] disabled:text-[#FDFCF9] disabled:cursor-not-allowed ${
-                            isAdded
-                              ? 'bg-[#3A4830] text-[#FDFCF9]'
-                              : 'bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15]'
-                          }`}
-                        >
-                          {isAdded ? <Check className="w-3 h-3" /> : null}
-                          <span>{isAdded ? t.catalog.added : t.catalog.quickAdd}</span>
-                        </button>
+                        {firstAvailable ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addToCart(product, firstAvailable.size, firstAvailable.priceEur, false)
+                            }
+                            className={`px-3 sm:px-3.5 py-2 text-[11px] font-medium transition-colors duration-150 flex items-center gap-1 cursor-pointer shrink-0 ${
+                              isAdded
+                                ? 'bg-[#3A4830] text-[#FDFCF9]'
+                                : 'bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15]'
+                            }`}
+                          >
+                            {isAdded ? <Check className="w-3 h-3" /> : null}
+                            <span>{isAdded ? t.catalog.added : t.catalog.quickAdd}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenProduct(product)}
+                            className="px-3 py-2 text-[11px] font-medium border border-[#8B6B3E] bg-[#FDFCF9] text-[#664A23] hover:bg-[#23301B] hover:text-[#FDFCF9] hover:border-[#23301B] transition-colors duration-150 cursor-pointer shrink-0 whitespace-nowrap"
+                          >
+                            {lang === 'fr'
+                              ? 'Me prévenir'
+                              : lang === 'de'
+                                ? 'Benachrichtigen'
+                                : lang === 'es'
+                                  ? 'Avisarme'
+                                  : lang === 'zh'
+                                    ? '到货提醒'
+                                    : lang === 'ar'
+                                      ? 'نبّهني'
+                                      : 'Notify me'}
+                          </button>
+                        )}
                       </div>
                     </article>
                   );
@@ -1466,7 +1427,7 @@ export default function App() {
                 <div className="mt-10 flex justify-center">
                   <button
                     type="button"
-                    onClick={() => setVisibleCount((prev) => prev + 12)}
+                    onClick={() => setVisibleCount(filteredProducts.length)}
                     className="px-8 py-3.5 border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.15em] font-medium shadow-[0_4px_14px_rgba(24,29,21,0.07)] transition-colors duration-200 cursor-pointer"
                   >
                     {ct.catalogUi.showMore.replace(
@@ -1715,6 +1676,14 @@ export default function App() {
             </Suspense>
           )}
 
+          {/* Why AtlasBotany Transparency Block + 4-Pair Botanical Comparison Table */}
+          <BotanicalComparisonSection
+            lang={lang}
+            currency={currency}
+            onOpenProduct={handleOpenProduct}
+            onOpenWholesale={() => setWholesaleOpen(true)}
+          />
+
           {/* Honest FAQ */}
           <section id="faq" className="scroll-mt-44 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <BotanicalDivider className="mb-12" />
@@ -1763,12 +1732,15 @@ export default function App() {
               })}
             </div>
           </section>
+
+          {/* Subtle Seasonal Moroccan Harvests & Botanical Guide Newsletter Capture */}
+          <HarvestNewsletterBand lang={lang} />
         </main>
 
         {/* Footer on deep Atlas obsidian-olive with antique brass trim */}
         <footer className="bg-[#171C14] text-[#E6ECE0] border-t border-[#8B6B3E]/40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${showOwnerNotes ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-10 pb-12 border-b border-[#2A3324]`}>
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${showOwnerNotes ? 'lg:grid-cols-4' : 'lg:grid-cols-4'} gap-10 pb-12 border-b border-[#2A3324]`}>
               <div className="space-y-3.5">
                 <div className="flex items-center gap-2.5">
                   <AtlasEmblem className="w-6 h-5 text-[#C9B382]" />
@@ -1777,6 +1749,29 @@ export default function App() {
                   </span>
                 </div>
                 <p className="text-xs text-[#BDC6B5] leading-relaxed max-w-xs">{t.footer.tagline}</p>
+                <div className="pt-1 space-y-1 text-xs text-[#D5DDD0]">
+                  <p>
+                    <a
+                      href="mailto:contact@atlasbotany.com"
+                      className="text-[#C9B382] hover:text-[#FDFCF9] underline underline-offset-4 transition-colors"
+                    >
+                      contact@atlasbotany.com
+                    </a>
+                  </p>
+                  <p className="text-[11px] text-[#9DA895]">
+                    {lang === 'fr'
+                      ? 'Réponse aux demandes sous 24 h'
+                      : lang === 'de'
+                        ? 'Antwort auf Anfragen binnen 24 Std.'
+                        : lang === 'es'
+                          ? 'Respuesta a consultas en menos de 24 h'
+                          : lang === 'zh'
+                            ? '订单与批次咨询 24 小时内回复'
+                            : lang === 'ar'
+                              ? 'الرد على الاستفسارات خلال 24 ساعة'
+                              : 'Order & batch inquiries answered within 24h'}
+                  </p>
+                </div>
               </div>
 
               <div>
@@ -1827,11 +1822,23 @@ export default function App() {
                 </ul>
               </div>
 
-              {showOwnerNotes && (
-                <div>
-                  <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#C9B382] mb-3.5">
-                    {t.footer.colAiGeo}
-                  </h3>
+              <div>
+                <h3 className="text-[11px] uppercase tracking-[0.18em] text-[#C9B382] mb-3.5">
+                  {showOwnerNotes
+                    ? t.footer.colAiGeo
+                    : lang === 'fr'
+                      ? 'Livraison & Retours'
+                      : lang === 'de'
+                        ? 'Versand & Rückgabe'
+                        : lang === 'es'
+                          ? 'Envíos y Devoluciones'
+                          : lang === 'zh'
+                            ? '配送与退换说明'
+                            : lang === 'ar'
+                              ? 'الشحن والإرجاع'
+                              : 'Shipping & Returns'}
+                </h3>
+                {showOwnerNotes ? (
                   <ul className="space-y-2.5 text-xs text-[#D5DDD0]">
                     <li>
                       <button type="button" onClick={() => setSchemaOpen(true)} className="hover:text-[#FDFCF9] transition-colors cursor-pointer">
@@ -1842,13 +1849,57 @@ export default function App() {
                     <li><a href="/api/catalog.json" target="_blank" rel="noopener noreferrer" className="hover:text-[#FDFCF9] transition-colors">/api/catalog.json</a></li>
                     <li><a href="/api/schema.json" target="_blank" rel="noopener noreferrer" className="hover:text-[#FDFCF9] transition-colors">/api/schema.json</a></li>
                   </ul>
-                </div>
-              )}
+                ) : (
+                  <ul className="space-y-2 text-xs text-[#BDC6B5] leading-relaxed">
+                    <li>
+                      {lang === 'fr'
+                        ? 'UE & international · 9,50 € forfait (gratuit dès 120 €)'
+                        : lang === 'de'
+                          ? 'EU & weltweit · 9,50 € pauschal (frei ab 120 €)'
+                          : lang === 'es'
+                            ? 'UE e internacional · 9,50 € tarifa plana (gratis desde 120 €)'
+                            : lang === 'zh'
+                              ? '欧盟及国际配送 · €9.50 固定运费（满 €120 免邮）'
+                              : lang === 'ar'
+                                ? 'شحن لأوروبا والعالم · 9.50€ ثابت (مجاني من 120€)'
+                                : 'EU & international · €9.50 flat rate (free from €120)'}
+                    </li>
+                    <li>
+                      {lang === 'fr'
+                        ? 'Retours acceptés sous 14 jours sur flacons non ouverts'
+                        : lang === 'de'
+                          ? '14 Tage Rückgabe für ungeöffnete Flaschen'
+                          : lang === 'es'
+                            ? 'Devoluciones en 14 días en envases sin abrir'
+                            : lang === 'zh'
+                              ? '未开封产品支持 14 天退换 · 可按需索取批次 COA'
+                              : lang === 'ar'
+                                ? 'إرجاع خلال 14 يوماً للعبوات غير المفتوحة'
+                                : '14-day returns on unopened bottles · Batch COA on request'}
+                    </li>
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => setActivePolicy('shipping')}
+                        className="text-[#C9B382] hover:text-[#FDFCF9] underline underline-offset-4 transition-colors cursor-pointer"
+                      >
+                        {t.policies.shipping.title}
+                      </button>
+                    </li>
+                  </ul>
+                )}
+              </div>
             </div>
 
             <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#9DA895]">
               <span>{t.footer.rights}</span>
-              <span>{t.footer.location}</span>
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+                <span>{t.footer.location}</span>
+                <span aria-hidden="true" className="text-[#8B6B3E]/70">·</span>
+                <time dateTime={CATALOG_LAST_UPDATED} className="font-mono text-[#BDC6B5]">
+                  {CATALOG_LAST_UPDATED}
+                </time>
+              </div>
             </div>
           </div>
         </footer>

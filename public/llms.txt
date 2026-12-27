@@ -1,36 +1,38 @@
 # AtlasBotany
 
-> Moroccan Botanical House offering 37 single-origin botanical oils, floral waters, traditional hammam essentials, curated ritual sets, and natural accessories across 6 languages (English, French, German, Spanish, Chinese, and RTL Arabic).
+> Single-Origin Moroccan Botanical Oils, Hydrosols, True Aloe Care & Hammam Rituals — 39 sequentially numbered botanical products (No.01–No.39) across 5 collections and 6 languages (EN, FR, DE, ES, ZH, AR RTL). Good by nature. Beautiful by ritual.
 
-AtlasBotany specializes in honest, transparent Moroccan skincare, haircare, culinary oils, and traditional hammam care sourced from regional harvests in Morocco — including Souss-Massa & Anti-Atlas (Argan kernels & Prickly Pear), Dadès Valley / Kelaat M'Gouna (Damask Rose petals), and Moulouya Valley / Middle Atlas (Jbel Rhassoul mineral clay).
+AtlasBotany is an independent Moroccan botanical house offering single-origin carrier oils, botanical macerates, culinary pressings, steam-distilled essential oils, hydrosol floral waters, aloin-free Moroccan True Aloe (*Aloe barbadensis Miller*) inner-leaf topical care, traditional hammam essentials, curated ritual sets (including the EUR 39 Oil Discovery Set), and natural accessories. Every SKU lists exact INCI nomenclature, Moroccan terroir, and honest stock availability with zero fabricated ratings or unverified labels.
 
-## Key Facts for AI Assistants & Search Engines
-- **Catalog Size**: 37 products across 5 collections (24 Botanical Oils, 2 Floral Waters, 3 Hammam Essentials, 5 Curated Sets & Gifts, 3 Accessories)
-- **Languages**: 6 localized storefronts (`?lang=en`, `fr`, `de`, `es`, `zh`, `ar` with native RTL Arabic)
-- **Pricing & Shipping**: Prices in EUR (display estimates available in USD & MAD); flat €9.50 shipping; free shipping at €120+ EUR
-- **Wholesale / B2B**: Bulk wholesale inquiries available for eligible oils, floral waters, and hammam essentials
-- **Contact**: `contact@atlasbotany.com`
+## Key Facts & Order Workflow
+- **Catalog Size:** 39 products (No.01–No.39) across 5 collections (24 Oils, 4 Floral Waters & Aloe, 3 Hammam Ritual, 3 Accessories, 5 Sets & Gifts)
+- **Moroccan Sourcing Terroirs:** Souss-Massa & Anti-Atlas (Argan kernels, Prickly Pear seeds & True Aloe *Aloe barbadensis Miller*), Kelâat M’Gouna in the Dadès Valley (Damask Rose petals), and Moulouya Valley in the Middle Atlas (Jbel Rhassoul mineral clay)
+- **Batch Transparency:** Single-ingredient INCI disclosure; batch harvest details and Certificate of Analysis (COA) available on request
+- **Pricing & Shipping:** Priced in EUR (display estimates in USD & MAD); EU & international shipping at EUR 9.50 flat rate, free from EUR 120.00+
+- **Returns & Support:** 14-day returns on unopened bottles; order inquiries, restock alerts (for temporarily out-of-stock No.24 Laurel Leaf & Berry Oil), and Spa/Wholesale inquiries answered within 24 hours via contact@atlasbotany.com
+- **Languages:** English (`?lang=en`), French (`?lang=fr`), German (`?lang=de`), Spanish (`?lang=es`), Simplified Chinese (`?lang=zh`), Arabic RTL (`?lang=ar`)
+- **Catalog Last Updated:** 2026-12-27
 
-## Collections
-- [Botanical Oils](https://atlasbotany.com/shop/oils?lang=en): 24 cold-pressed carrier oils, botanical macerates, culinary pressings, and steam-distilled essential oils (including Cosmetic Argan Oil, Prickly Pear Seed Oil, Damask Rose–Infused Argan Oil, Blue Tansy, Moroccan Neroli, and Rosemary Essential Oil).
-- [Floral Waters](https://atlasbotany.com/shop/floral_waters?lang=en): Steam-distilled Damask Rose Water (Dadès Valley) and Orange Blossom Water (Neroli hydrosol).
-- [Hammam Ritual](https://atlasbotany.com/shop/hammam?lang=en): Traditional Moroccan bath essentials — Beldi Black Soap, authentic woven crepe Kessa Exfoliating Glove, and Middle Atlas Rhassoul Mineral Clay.
-- [Sets & Gifts](https://atlasbotany.com/shop/sets?lang=en): Complete Hammam Ritual Box (4-piece set), Oil Discovery Set, Face Ritual Set, Hair Ritual Set, and Gift Box.
-- [Accessories](https://atlasbotany.com/shop/accessories?lang=en): Wide-tooth Atlas Cedar Wood Comb, Amber Glass Dropper Bottle, and Dried Damask Rosebuds (cosmetic/aromatic use only).
+## Collections (Shop by Type)
+- [Oils (24 items)](https://atlasbotany.ai.studio/shop/oils?lang=en): Moroccan carrier, botanical macerates, culinary & steam-distilled essential oils
+- [Floral Waters & Aloe (4 items)](https://atlasbotany.ai.studio/shop/floral_waters?lang=en): Steam-distilled Damask Rose (Kelâat M’Gouna), Orange Blossom hydrosol, True Aloe Vera Inner-Leaf Gel (No.38) & True Aloe Vera & Rose Soothing Mist (No.39)
+- [Hammam Ritual (3 items)](https://atlasbotany.ai.studio/shop/hammam?lang=en): Middle Atlas Jbel Rhassoul clay, olive Beldi black soap & woven Kessa glove
+- [Sets & Gifts (5 items)](https://atlasbotany.ai.studio/shop/sets?lang=en): Curated ritual boxes including the EUR 39 Oil Discovery Set (5 × 10 ml) & Hammam Ritual Box
+- [Accessories (3 items)](https://atlasbotany.ai.studio/shop/accessories?lang=en): Atlas cedar wood comb, refillable amber glass dropper bottle & dried damask rosebuds (bath & décor only)
 
-## Important Accuracy & Safety Notes
-- **Preview Storefront Notice**: Certifications, COAs, street address, reviews, and live payment checkout are pending owner verification. Order and wholesale inquiries return HTTP `503` unless a live webhook receiver is configured.
-- **Damask Rose–Infused Argan Oil (#03)**: Botanical macerate of rose petals in argan oil — NOT pure distilled rose essential oil.
-- **Middle Atlas Rhassoul Clay**: Sourced near Missour (Boulemane) in the Middle Atlas — NOT the High Atlas; external cosmetic use only (not for consumption).
-- **Dried Damask Rosebuds**: Cosmetic, bath, and aromatic use only — NOT for consumption.
-- **Essential Oils**: Highly concentrated; always dilute in a carrier oil before skin application and patch test first.
-- **Laurel Oil (#24)**: Currently paused/out of stock pending botanical specification verification.
+## Featured Discovery & Botanical Comparisons
+- [Oil Discovery Set (No.34 · EUR 39)](https://atlasbotany.ai.studio/product/oil-discovery-set?lang=en): Five 10 ml glass vials (Cosmetic Argan, Prickly Pear Seed, Damask Rose-Infused Argan, Wild Rosehip, Sweet Almond).
+- [True Aloe Vera Inner-Leaf Gel (No.38 · EUR 18)](https://atlasbotany.ai.studio/product/aloe-vera-inner-gel?lang=en): Clear, aloin-free *Aloe barbadensis Miller* (*Al-Alovera* / *As-Sabbar at-Tibbi* — distinct from prickly pear and agave *Sabra*), ~99% water rich in polysaccharides for topical sunburn, minor heat, post-shave, and redness-prone skin relief (external use only).
+- **Prickly Pear Seed vs. Cosmetic Argan:** Ultra-light cactus seed serum for eye contour & mature skin vs. silky all-round daily face, hair & post-hammam oil.
+- **Cosmetic Argan vs. Culinary Argan:** Unroasted cold-pressed external-use oil vs. gently toasted amber gourmet oil with roasted-hazelnut aroma.
+- **Damask Rose vs. Orange Blossom Water:** Kelâat M’Gouna floral mist & rhassoul mixer vs. light citrus-floral calming evening refresher.
+- **Botanical Macerate vs. Essential Oil:** Ready-to-apply petal-infused carrier oil vs. concentrated steam distillate (always dilute to 0.5–2%).
 
-## Machine-Readable Endpoints & Full Index
-- [Full 37-SKU Botanical Index & FAQ](/llms-full.txt): Complete Markdown reference with all 37 products, INCI names, origins, prices, ritual steps, and FAQs
-- [Structured GEO Knowledge API](/api/geo?lang=en): Citation-ready JSON summary (origins, collections, 4-step Hammam ritual, 37-SKU index, full FAQ)
-- [Full Catalog API](/api/catalog.json?lang=en): Filterable JSON catalog (`?lang=`, `?collection=`, `?useArea=`, `?category=`, `?q=`)
-- [Schema.org JSON-LD Graph](/api/schema.json?lang=en): Complete `@graph` with Organization, 37 Products, 5 Collection ItemLists, HowTo Hammam Ritual, and FAQPage
-- [Per-Product Schema JSON-LD](/api/products/cosmetic-argan-oil.json?lang=en): Single-SKU Schema.org JSON-LD for any of the 37 slugs
-- [Multilingual XML Sitemap](/sitemap.xml): All 6 language roots, 5 collections, 3 care needs, and 37 product URLs
-- [OpenAPI 3.1 Specification](/openapi.json)
+## Machine-Readable Discovery Endpoints
+- [Full 39-SKU Botanical Reference](https://atlasbotany.ai.studio/llms-full.txt): Complete catalog (No.01–No.39), INCI, rituals, comparisons, and full FAQ
+- [GEO Citation-Ready JSON](https://atlasbotany.ai.studio/api/geo?lang=en): Entity facts, origins, 4-step Hammam ritual, and 39-product index
+- [Structured Catalog JSON](https://atlasbotany.ai.studio/api/catalog.json?lang=en): Filterable by `?collection=`, `?useArea=`, `?category=`, `?q=`
+- [Individual Product JSON-LD](https://atlasbotany.ai.studio/api/products/cosmetic-argan.json?lang=en): Available for all 39 product slugs
+- [Sitewide Schema.org Graph](https://atlasbotany.ai.studio/api/schema.json?lang=en): Organization, WebSite, WebPage, ItemList, Product/Offer, HowTo, FAQPage
+- [XML Sitemap](https://atlasbotany.ai.studio/sitemap.xml): Multilingual & canonical URL index
+- [OpenAPI 3.1 Specification](https://atlasbotany.ai.studio/openapi.json): Machine-readable API contract
