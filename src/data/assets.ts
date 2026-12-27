@@ -50,7 +50,7 @@ export const USER_ATTACHED_BASES = {
 
 export const USER_ATTACHED_ASSETS = {
   courtyardShowcase: imageUrl('courtyard-showcase', 1200, 'webp'),
-  conceptMockup: '/assets/aistudio/file_000000009ff081f58d1dd5a7199a7c05_f8e1bf9c.png',
+  conceptMockup: imageUrl('concept-mockup', 1200, 'webp'),
 } as const;
 
 /**
