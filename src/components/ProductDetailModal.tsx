@@ -409,13 +409,6 @@ export function ProductDetailModal({
                   />
                 </div>
               )}
-              {(showOwnerNotes ? product.photoNote?.[lang] : ct.catalogUi.customerPhotoNote) && (
-                <p className="mt-3 text-[11px] leading-relaxed text-[#485042] bg-[#FDFCF9] border border-[#BAC6B0] p-2.5">
-                  {showOwnerNotes && product.photoNote
-                    ? product.photoNote[lang]
-                    : ct.catalogUi.customerPhotoNote}
-                </p>
-              )}
               <div className="mt-4 flex items-center justify-between text-xs text-[#5D6656]">
                 <span className="font-mono tabular-nums">
                   <bdi dir="ltr">SKU AB-{product.number}-{activeVariant.size.replace(/\s+/g, '').toUpperCase()}</bdi>

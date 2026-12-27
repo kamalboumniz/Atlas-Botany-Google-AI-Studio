@@ -617,18 +617,18 @@ export default function App() {
           ref={headerRef}
           className="sticky top-0 z-30 shadow-[0_6px_22px_-12px_rgba(24,29,21,0.22)]"
         >
-          {/* Tier 1: Always-visible Top Language & Currency Utility Band */}
-          <div className="bg-[#2A3423] text-[#F4F2EC] border-b border-[#8B6B3E]/35">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3">
-              <div className="hidden lg:flex items-center gap-2 text-[11px] text-[#D7DFCE] shrink-0">
-                <Globe className="w-3.5 h-3.5 text-[#C9B382]" aria-hidden="true" />
+          {/* Tier 1: Prominent, Bold Always-Visible Top Language & Currency Band */}
+          <div className="bg-[#1C2517] text-[#FDFCF9] border-b-2 border-[#B38E52]/65">
+            <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+              <div className="hidden lg:flex items-center gap-2 text-xs font-bold tracking-[0.04em] text-[#E6DFCE] shrink-0">
+                <Globe className="w-4 h-4 text-[#D4B475]" aria-hidden="true" />
                 <span>{t.footer.location}</span>
               </div>
 
               <div
                 role="group"
                 aria-label={t.common.language}
-                className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex-1 lg:flex-initial lg:justify-center"
+                className="flex items-center justify-between sm:justify-center gap-1 sm:gap-1.5 w-full sm:w-auto sm:flex-1 lg:flex-initial"
               >
                 {LANGUAGES.map((l) => {
                   const active = lang === l.code;
@@ -638,10 +638,10 @@ export default function App() {
                       type="button"
                       onClick={() => handleChangeLang(l.code)}
                       aria-pressed={active}
-                      className={`px-2.5 py-0.5 text-[11px] leading-snug whitespace-nowrap border transition-colors cursor-pointer shrink-0 ${
+                      className={`flex-auto sm:flex-initial text-center px-1 min-[390px]:px-1.5 sm:px-3.5 py-1 text-[11px] min-[390px]:text-xs sm:text-sm leading-snug whitespace-nowrap border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#FDFCF9] text-[#181D15] border-[#FDFCF9] font-semibold'
-                          : 'bg-transparent text-[#E5EBDF] border-transparent hover:bg-[#3A4830] hover:text-white'
+                          ? 'bg-[#FDFCF9] text-[#151C12] border-[#D4B475] font-extrabold shadow-[0_2px_8px_rgba(0,0,0,0.28)]'
+                          : 'bg-[#2A3623] text-[#F5F3EC] border-[#4A5B3E]/80 font-bold hover:bg-[#3A4A30] hover:border-[#D4B475] hover:text-white'
                       }`}
                     >
                       {l.native}
@@ -663,10 +663,10 @@ export default function App() {
                       type="button"
                       onClick={() => setCurrency(c)}
                       aria-pressed={active}
-                      className={`px-2 py-0.5 font-mono text-[10px] tracking-wider border transition-colors cursor-pointer ${
+                      className={`px-2.5 py-1 font-mono text-xs tracking-wider border transition-colors cursor-pointer font-bold ${
                         active
-                          ? 'bg-[#8B6B3E]/40 text-[#FDFCF9] border-[#C9B382]/65 font-semibold'
-                          : 'bg-transparent text-[#C7D1BE] border-transparent hover:text-[#FDFCF9] hover:bg-[#3A4830]'
+                          ? 'bg-[#B38E52] text-[#151C12] border-[#D4B475]'
+                          : 'bg-[#2A3623] text-[#E6ECE0] border-[#4A5B3E]/70 hover:text-white hover:border-[#D4B475]'
                       }`}
                     >
                       {c}
@@ -698,46 +698,46 @@ export default function App() {
                   }}
                   className="group flex items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF9]"
                 >
-                  <AtlasEmblem className="w-6 h-5 text-[#2A3423] transition-colors group-hover:text-[#8B6B3E]" />
-                  <span className="font-display text-2xl font-semibold tracking-tight text-[#181D15]">
+                  <AtlasEmblem className="w-6 h-5 text-[#7C5B2E] transition-colors group-hover:text-[#23301B]" />
+                  <span className="font-display text-[26px] font-bold tracking-tight text-[#182213]">
                     AtlasBotany
                   </span>
                 </a>
               </div>
 
-              {/* Zone 2: Editorial Story & Concierge Links */}
+              {/* Zone 2: Editorial Story & Concierge Links (Bold Brand-DNA Typography) */}
               <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
                 <a
                   href="#cooperative"
-                  className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  className="text-[13px] font-bold tracking-[0.04em] text-[#1D2818] hover:text-[#7C5B2E] border-b-2 border-transparent hover:border-[#8B6B3E] py-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   {ct.nav.ourAtlas}
                 </a>
                 {showOwnerNotes && (
                   <a
                     href="#atelier"
-                    className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 transition-colors"
+                    className="text-[13px] font-bold tracking-[0.04em] text-[#1D2818] hover:text-[#7C5B2E] border-b-2 border-transparent hover:border-[#8B6B3E] py-1.5 whitespace-nowrap shrink-0 transition-colors"
                   >
                     {ct.nav.journal}
                   </a>
                 )}
                 <a
                   href="#faq"
-                  className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  className="text-[13px] font-bold tracking-[0.04em] text-[#1D2818] hover:text-[#7C5B2E] border-b-2 border-transparent hover:border-[#8B6B3E] py-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   {ct.nav.faq}
                 </a>
                 <button
                   type="button"
                   onClick={() => setWholesaleOpen(true)}
-                  className="text-xs uppercase tracking-[0.15em] text-[#485042] hover:text-[#181D15] border-b border-transparent hover:border-[#8B6B3E]/60 py-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                  className="text-[13px] font-bold tracking-[0.04em] text-[#1D2818] hover:text-[#7C5B2E] border-b-2 border-transparent hover:border-[#8B6B3E] py-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                 >
                   {t.footer.wholesaleLink}
                 </button>
                 <button
                   type="button"
                   onClick={() => setAdvisorOpen(true)}
-                  className="text-xs uppercase tracking-[0.15em] text-[#2A3423] hover:text-[#181D15] border-b border-[#8B6B3E]/50 hover:border-[#2A3423] py-1.5 whitespace-nowrap shrink-0 cursor-pointer font-medium transition-colors"
+                  className="text-[13px] font-bold tracking-[0.04em] text-[#74562B] hover:text-[#182213] border-b-2 border-[#8B6B3E]/70 hover:border-[#23301B] py-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                 >
                   {t.nav.advisor}
                 </button>
@@ -754,7 +754,7 @@ export default function App() {
                     }, 340);
                   }}
                   aria-label={ct.nav.searchPlaceholder}
-                  className="p-2 text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer hidden sm:inline-flex"
+                  className="p-2 text-[#1D2818] hover:text-[#7C5B2E] hover:bg-[#E7EDE2] transition-colors cursor-pointer hidden sm:inline-flex"
                 >
                   <Search className="w-4 h-4" />
                 </button>
@@ -763,7 +763,7 @@ export default function App() {
                   type="button"
                   onClick={() => setSavedOpen(true)}
                   aria-label={`${t.nav.saved} (${savedIds.length})`}
-                  className="relative p-2 text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
+                  className="relative p-2 text-[#1D2818] hover:text-[#7C5B2E] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
                 >
                   <Heart className="w-4 h-4" />
                   {savedIds.length > 0 && (
@@ -777,7 +777,7 @@ export default function App() {
                   type="button"
                   onClick={() => setBagOpen(true)}
                   aria-label={`${t.nav.bag} (${bagCount})`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15] text-xs whitespace-nowrap transition-colors duration-200 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#23301B] text-[#FDFCF9] hover:bg-[#151C12] text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{t.nav.bag}</span>
@@ -787,67 +787,100 @@ export default function App() {
             </div>
           </div>
 
-          {/* Tier 3: Persistent 1-Click Category & Care-Need Bar */}
+          {/* Tier 3: Persistent 1-Click Category Bar — Pinned "All" + Slow Continuous Sliding Track */}
           <div className="bg-[#EEF2EA]/96 backdrop-blur-md border-b border-[#BAC6B0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <nav
                 aria-label={ct.nav.megaByType}
-                className="flex items-center lg:justify-center gap-1.5 py-2 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex items-center gap-2.5 py-2"
               >
+                {/* Pinned "All" button (never scrolls) */}
                 <button
                   type="button"
                   aria-current={activeCollection === 'all' && activeUseArea === 'all' ? 'true' : undefined}
                   onClick={() => handleSelectCollection('all')}
-                  className={`snap-start shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                  className={`shrink-0 px-3.5 py-1.5 text-[13px] font-bold border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
                     activeCollection === 'all' && activeUseArea === 'all'
-                      ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423] shadow-[0_1px_4px_rgba(24,29,21,0.16)]'
-                      : 'bg-transparent text-[#2B3325] border-transparent hover:bg-[#FDFCF9] hover:text-[#181D15] hover:border-[#BAC6B0]'
+                      ? 'bg-[#23301B] text-[#FDFCF9] border-[#23301B] shadow-[0_2px_6px_rgba(24,29,21,0.18)]'
+                      : 'bg-[#FDFCF9] text-[#1D2818] border-[#AEBC9F] hover:border-[#23301B] hover:text-[#7C5B2E]'
                   }`}
                 >
                   {ct.collections.all}
                 </button>
-                {activeCollections.map((col) => {
-                  const active = activeCollection === col.id && activeUseArea === 'all';
-                  return (
-                    <button
-                      key={col.id}
-                      type="button"
-                      aria-current={active ? 'true' : undefined}
-                      onClick={() => handleSelectCollection(col.id)}
-                      className={`snap-start shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423] shadow-[0_1px_4px_rgba(24,29,21,0.16)]'
-                          : 'bg-transparent text-[#2B3325] border-transparent hover:bg-[#FDFCF9] hover:text-[#181D15] hover:border-[#BAC6B0]'
-                      }`}
-                    >
-                      {ct.collections[col.id]}
-                    </button>
-                  );
-                })}
 
-                <span aria-hidden="true" className="h-4 w-px bg-[#8B6B3E]/45 shrink-0 mx-1.5" />
+                <span aria-hidden="true" className="h-5 w-px bg-[#8B6B3E]/45 shrink-0" />
 
-                <span className="hidden xl:inline text-[10px] uppercase tracking-[0.14em] text-[#5D6656] whitespace-nowrap me-0.5 shrink-0">
-                  {ct.useAreas.label}
-                </span>
-                {activeUseAreas.map((area) => {
-                  const active = activeUseArea === area;
-                  return (
-                    <button
-                      key={area}
-                      type="button"
-                      aria-current={active ? 'true' : undefined}
-                      onClick={() => handleSelectUseArea(area)}
-                      className={`snap-start shrink-0 px-3 py-1.5 text-xs font-medium border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423] shadow-[0_1px_4px_rgba(24,29,21,0.16)]'
-                          : 'bg-transparent text-[#2B3325] border-transparent hover:bg-[#FDFCF9] hover:text-[#181D15] hover:border-[#BAC6B0]'
-                      }`}
-                    >
-                      {ct.useAreas[area]}
-                    </button>
-                  );
-                })}
+                {/* Slow continuous auto-sliding marquee for Collections & Care Needs (2 seamless halves × 2 copies = zero gaps on any width) */}
+                <div className="atlas-marquee-viewport flex-1 min-w-0">
+                  <div className="atlas-marquee-track">
+                    {[0, 1].map((halfIdx) => (
+                      <div
+                        key={halfIdx}
+                        aria-hidden={halfIdx === 1 ? true : undefined}
+                        className="flex items-center shrink-0"
+                      >
+                        {[0, 1].map((repeatIdx) => {
+                          const isPrimary = halfIdx === 0 && repeatIdx === 0;
+                          return (
+                            <div
+                              key={`${halfIdx}-${repeatIdx}`}
+                              aria-hidden={!isPrimary ? true : undefined}
+                              className="flex items-center gap-2 pe-6 shrink-0"
+                            >
+                              {activeCollections.map((col) => {
+                                const active = activeCollection === col.id && activeUseArea === 'all';
+                                return (
+                                  <button
+                                    key={`${halfIdx}-${repeatIdx}-${col.id}`}
+                                    type="button"
+                                    tabIndex={isPrimary ? undefined : -1}
+                                    aria-current={isPrimary && active ? 'true' : undefined}
+                                    onClick={() => handleSelectCollection(col.id)}
+                                    className={`shrink-0 px-3 py-1.5 text-[13px] font-bold border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                                      active
+                                        ? 'bg-[#23301B] text-[#FDFCF9] border-[#23301B] shadow-[0_2px_6px_rgba(24,29,21,0.18)]'
+                                        : 'bg-transparent text-[#1D2818] border-transparent hover:bg-[#FDFCF9] hover:text-[#7C5B2E] hover:border-[#C5B18C]'
+                                    }`}
+                                  >
+                                    {ct.collections[col.id]}
+                                  </button>
+                                );
+                              })}
+
+                              <span aria-hidden="true" className="text-[#8B6B3E] text-[9px] px-1 select-none">
+                                ◆
+                              </span>
+
+                              {activeUseAreas.map((area) => {
+                                const active = activeUseArea === area;
+                                return (
+                                  <button
+                                    key={`${halfIdx}-${repeatIdx}-${area}`}
+                                    type="button"
+                                    tabIndex={isPrimary ? undefined : -1}
+                                    aria-current={isPrimary && active ? 'true' : undefined}
+                                    onClick={() => handleSelectUseArea(area)}
+                                    className={`shrink-0 px-3 py-1.5 text-[13px] font-bold border transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                                      active
+                                        ? 'bg-[#23301B] text-[#FDFCF9] border-[#23301B] shadow-[0_2px_6px_rgba(24,29,21,0.18)]'
+                                        : 'bg-transparent text-[#664A23] border-transparent hover:bg-[#FDFCF9] hover:text-[#1D2818] hover:border-[#C5B18C]'
+                                    }`}
+                                  >
+                                    {ct.useAreas[area]}
+                                  </button>
+                                );
+                              })}
+
+                              <span aria-hidden="true" className="text-[#8B6B3E]/70 text-[9px] ps-2 select-none">
+                                ◆
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </nav>
             </div>
           </div>
@@ -863,28 +896,36 @@ export default function App() {
 
         <main id="main-content">
           {/* Editorial Hero Section */}
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-6">
-                <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
-                  <span aria-hidden="true" className="w-6 h-px bg-[#8B6B3E]" />
-                  <span>{t.hero.kicker}</span>
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-8 lg:pt-10 lg:pb-11">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-11 items-center">
+              <div className="lg:col-span-6 space-y-4">
+                <div className="inline-flex items-center gap-2 text-[#74562B]">
+                  <AtlasEmblem className="w-5 h-4 text-[#8B6B3E] shrink-0" />
+                  <span className="font-display text-sm sm:text-base font-bold uppercase tracking-[0.16em]">
+                    {t.hero.kicker}
+                  </span>
                 </div>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-medium text-[#181D15] leading-[1.06] tracking-tight balance-text">
-                  {t.hero.title}
-                </h1>
-                <p className="text-[15px] sm:text-base text-[#485042] leading-relaxed max-w-xl">
+                <div className="space-y-3">
+                  <h1 className="font-display text-[2.5rem] sm:text-[3.35rem] lg:text-[4rem] font-bold text-[#151C12] leading-[1.03] tracking-[-0.015em] balance-text">
+                    {t.hero.title}
+                  </h1>
+                  <div
+                    aria-hidden="true"
+                    className="w-16 h-[2px] bg-gradient-to-r from-[#8B6B3E] via-[#C4A267] to-transparent rtl:bg-gradient-to-l"
+                  />
+                </div>
+                <p className="text-sm sm:text-[15px] text-[#3F483A] leading-relaxed max-w-lg">
                   {t.hero.subtitle}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-1.5">
                   <a
                     href="#collection"
                     onClick={(e) => {
                       e.preventDefault();
                       scrollToCollection();
                     }}
-                    className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#2A3423] text-[#FDFCF9] hover:bg-[#181D15] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 whitespace-nowrap shadow-[0_6px_18px_-8px_rgba(24,29,21,0.35)]"
+                    className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#23301B] text-[#FDFCF9] hover:bg-[#151C12] text-xs uppercase tracking-[0.15em] font-semibold transition-colors duration-200 whitespace-nowrap shadow-[0_6px_18px_-8px_rgba(24,29,21,0.35)]"
                   >
                     <span>{t.hero.primaryCta}</span>
                     <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 rtl:motion-safe:group-hover:-translate-x-0.5" />
@@ -892,7 +933,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setWholesaleOpen(true)}
-                    className="px-6 py-3.5 border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.15em] font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap shadow-[0_3px_10px_rgba(24,29,21,0.06)]"
+                    className="px-6 py-3.5 border border-[#23301B] bg-[#FDFCF9] text-[#181D15] hover:bg-[#23301B] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.15em] font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shadow-[0_3px_10px_rgba(24,29,21,0.06)]"
                   >
                     {t.hero.secondaryCta}
                   </button>
@@ -902,10 +943,10 @@ export default function App() {
                     onClick={() =>
                       playVoice(buildHeroNarration(lang), 'hero-story')
                     }
-                    className={`inline-flex items-center gap-2 px-4 py-3 text-xs border transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                    className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                       activeVoiceId === 'hero-story'
-                        ? 'border-[#2A3423] bg-[#2A3423] text-[#FDFCF9]'
-                        : 'border-[#BAC6B0] bg-[#FDFCF9]/80 text-[#2A3423] hover:bg-[#FDFCF9] hover:border-[#2A3423] hover:text-[#181D15]'
+                        ? 'border-[#23301B] bg-[#23301B] text-[#FDFCF9]'
+                        : 'border-[#BAC6B0] bg-[#FDFCF9]/85 text-[#23301B] hover:bg-[#FDFCF9] hover:border-[#23301B] hover:text-[#181D15]'
                     }`}
                   >
                     {loadingVoiceId === 'hero-story' ? (
@@ -934,7 +975,7 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-6">
-                <figure className="bg-[#FDFCF9] p-2.5 sm:p-3 border border-[#BAC6B0] shadow-[0_22px_48px_-22px_rgba(24,29,21,0.24)]">
+                <div className="bg-[#FDFCF9] p-2 sm:p-2.5 border border-[#BAC6B0] shadow-[0_22px_48px_-22px_rgba(24,29,21,0.24)]">
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={MEDIA_IMAGE_BASES.hero}
@@ -946,43 +987,24 @@ export default function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <figcaption className="pt-3 pb-1 px-1.5 flex items-center justify-between gap-3 text-[11px] text-[#5D6656]">
-                    <span>{showOwnerNotes ? t.hero.imageCaption : ct.catalogUi.customerPhotoNote}</span>
-                    <span aria-hidden="true" className="hidden sm:inline font-mono text-[10px] text-[#8B6B3E] shrink-0">
-                      MA · ATLAS
-                    </span>
-                  </figcaption>
-                </figure>
+                </div>
               </div>
             </div>
 
-            {/* Full-Width Architectural Fact Strip below the 2-column hero split */}
-            <dl className="mt-10 lg:mt-14 grid grid-cols-2 lg:grid-cols-4 bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_6px_20px_-10px_rgba(24,29,21,0.12)] divide-y sm:divide-y-0 sm:divide-x divide-[#E5EAE0]">
-              <div className="px-5 py-4 sm:px-6">
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#5D6656]">
-                  {ct.catalogUi.heroProductsLabel}
-                </dt>
-                <dd className="font-display text-2xl sm:text-[26px] text-[#181D15] mt-1 tabular-nums leading-none">
-                  {ct.catalogUi.heroProductsValue.replace('{count}', String(CATALOG.length))}
-                </dd>
-              </div>
-              <div className="px-5 py-4 sm:px-6 lg:col-span-2">
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#5D6656]">
-                  {ct.catalogUi.heroCollectionsLabel.replace('{count}', String(activeCollections.length))}
-                </dt>
-                <dd className="font-display text-lg sm:text-xl text-[#181D15] mt-1 leading-snug">
-                  {activeCollections.map((c) => ct.collections[c.id]).join(' · ')}
-                </dd>
-              </div>
-              <div className="px-5 py-4 sm:px-6">
-                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#5D6656]">
-                  {t.stats.languagesLabel}
-                </dt>
-                <dd className="font-display text-2xl sm:text-[26px] text-[#181D15] mt-1 tabular-nums leading-none">
-                  {t.stats.languagesValue}
-                </dd>
-              </div>
-            </dl>
+            {/* Slim Single-Line Summary Bar below the Hero */}
+            <div className="mt-7 lg:mt-9 px-4 sm:px-6 py-2.5 bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_4px_14px_-8px_rgba(24,29,21,0.1)] flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-[13px] text-[#2A3423]">
+              <span className="font-semibold text-[#181D15] tabular-nums">
+                {ct.catalogUi.heroProductsValue.replace('{count}', String(CATALOG.length))}
+              </span>
+              <span aria-hidden="true" className="text-[#8B6B3E]">·</span>
+              <span className="font-semibold text-[#181D15] tabular-nums">
+                {ct.catalogUi.heroCollectionsLabel.replace('{count}', String(activeCollections.length))}
+              </span>
+              <span aria-hidden="true" className="text-[#8B6B3E]">·</span>
+              <span className="font-semibold text-[#181D15] tabular-nums">
+                {t.stats.languagesValue}
+              </span>
+            </div>
           </section>
 
           {/* Section 2: Shop by ritual (4 editorial lookbook portraits) */}
@@ -1356,11 +1378,10 @@ export default function App() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-22">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div className="max-w-2xl">
-                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#70463E] font-medium">
-                    <span aria-hidden="true" className="w-6 h-px bg-[#8B6B3E]" />
-                    <span>{ct.hammamBand.kicker}</span>
-                  </div>
-                  <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181D15] mt-2">
+                  <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-[#7A4A40]">
+                    {ct.hammamBand.kicker}
+                  </p>
+                  <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#151C12] mt-2">
                     {ct.hammamBand.heading}
                   </h2>
                   <p className="text-sm text-[#4F433E] mt-3 leading-relaxed">
@@ -1437,7 +1458,7 @@ export default function App() {
           <section id="cooperative" className="scroll-mt-36 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5">
-                <figure className="bg-[#FDFCF9] p-2.5 border border-[#BAC6B0] shadow-[0_14px_34px_-20px_rgba(24,29,21,0.2)] overflow-hidden">
+                <div className="bg-[#FDFCF9] p-2.5 border border-[#BAC6B0] shadow-[0_14px_34px_-20px_rgba(24,29,21,0.2)] overflow-hidden">
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={USER_ATTACHED_BASES.courtyardShowcase}
@@ -1448,18 +1469,8 @@ export default function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <figcaption className="pt-2.5 pb-1 px-1 text-[11px] text-[#5D6656]">
-                    {{
-                      en: 'AtlasBotany collection — Moroccan courtyard showcase',
-                      fr: 'Collection AtlasBotany — mise en scène cour marocaine',
-                      de: 'AtlasBotany-Kollektion — marokkanische Innenhofszene',
-                      es: 'Colección AtlasBotany — patio marroquí',
-                      zh: 'AtlasBotany 系列 — 摩洛哥庭院陈列',
-                      ar: 'مجموعة أطلس بوتاني — عرض في فناء مغربي',
-                    }[lang]}
-                  </figcaption>
-                </figure>
-                <figure className="bg-[#FDFCF9] p-2.5 border border-[#BAC6B0] shadow-[0_14px_34px_-20px_rgba(24,29,21,0.18)] overflow-hidden">
+                </div>
+                <div className="bg-[#FDFCF9] p-2.5 border border-[#BAC6B0] shadow-[0_14px_34px_-20px_rgba(24,29,21,0.18)] overflow-hidden">
                   <div className="aspect-[16/10] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={MEDIA_IMAGE_BASES.cooperative}
@@ -1470,18 +1481,14 @@ export default function App() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <figcaption className="pt-2.5 pb-1 px-1 text-[11px] text-[#5D6656]">
-                    {t.cooperative.photoDisclosure}
-                  </figcaption>
-                </figure>
+                </div>
               </div>
               <div className="lg:col-span-7 space-y-6">
                 <div>
-                  <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
-                    <span aria-hidden="true" className="w-6 h-px bg-[#8B6B3E]" />
-                    <span>{t.cooperative.kicker}</span>
-                  </div>
-                  <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#181D15] mt-2">
+                  <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-[#74562B]">
+                    {t.cooperative.kicker}
+                  </p>
+                  <h2 className="font-display text-3xl sm:text-5xl font-bold text-[#151C12] mt-2">
                     {t.cooperative.heading}
                   </h2>
                   <p className="text-[15px] text-[#485042] mt-3.5 leading-relaxed max-w-2xl">

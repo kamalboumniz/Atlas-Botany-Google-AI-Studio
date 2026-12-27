@@ -331,8 +331,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       formulationsValue: 'Carriers · Macerates · Essentials',
       docsLabel: 'Documentation',
       docsValue: 'Batch Records on Request',
-      languagesLabel: 'Storefront Languages',
-      languagesValue: '6 Languages · RTL Arabic',
+      languagesLabel: 'Languages',
+      languagesValue: '6 Languages',
     },
     formulationLabels: {
       carrier: 'Carrier oil',
@@ -636,7 +636,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       docsLabel: 'Documentation',
       docsValue: 'Fiches de lot sur demande',
       languagesLabel: 'Langues',
-      languagesValue: '6 langues · Arabe RTL',
+      languagesValue: '6 langues',
     },
     formulationLabels: {
       carrier: 'Huile végétale',
@@ -908,7 +908,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       docsLabel: 'Nachweise',
       docsValue: 'Chargeninfos auf Anfrage',
       languagesLabel: 'Sprachen',
-      languagesValue: '6 Sprachen · Arabisch RTL',
+      languagesValue: '6 Sprachen',
     },
     formulationLabels: {
       carrier: 'Trägeröl',
@@ -1180,7 +1180,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       docsLabel: 'Documentación',
       docsValue: 'Fichas de lote bajo solicitud',
       languagesLabel: 'Idiomas',
-      languagesValue: '6 idiomas · Árabe RTL',
+      languagesValue: '6 idiomas',
     },
     formulationLabels: {
       carrier: 'Aceite portador',
@@ -1451,8 +1451,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       formulationsValue: '基础油 · 浸泡油 · 精油',
       docsLabel: '文件状态',
       docsValue: '批次资料可应要求提供',
-      languagesLabel: '支持语言',
-      languagesValue: '6种语言 · 阿拉伯语 RTL',
+      languagesLabel: '语言',
+      languagesValue: '6 种语言',
     },
     formulationLabels: {
       carrier: '基础植物油',
@@ -1724,7 +1724,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
       docsLabel: 'التوثيق',
       docsValue: 'بيانات الدفعات عند الطلب',
       languagesLabel: 'اللغات',
-      languagesValue: '6 لغات · دعم RTL',
+      languagesValue: '6 لغات',
     },
     formulationLabels: {
       carrier: 'زيت ناقل',

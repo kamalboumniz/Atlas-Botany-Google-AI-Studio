@@ -70,7 +70,9 @@
     html {
       scroll-behavior: auto;
     }
-    *, *::before, *::after {
+    *:not(.atlas-marquee-track),
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
@@ -217,6 +219,65 @@ html[dir="rtl"] .animate-drawer-start {
 
 .animate-ken-burns {
   animation: atlas-ken-burns 26s ease-in-out infinite;
+}
+
+/* Continuous slow category marquee (pinned All button sits outside) */
+@keyframes atlas-category-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes atlas-category-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+
+.atlas-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 20px,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 20px,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+}
+
+.atlas-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: atlas-category-marquee 38s linear infinite;
+}
+
+html[dir="rtl"] .atlas-marquee-track {
+  animation-name: atlas-category-marquee-rtl;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atlas-marquee-viewport:hover .atlas-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+.atlas-marquee-viewport:has(:focus-visible) .atlas-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
