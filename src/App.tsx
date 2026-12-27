@@ -40,6 +40,9 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { SavedDrawer } from './components/SavedDrawer';
 import { MobileMenuDrawer } from './components/MobileMenuDrawer';
+import { AdvisorDrawer } from './components/AdvisorDrawer';
+import { WholesaleModal } from './components/WholesaleModal';
+import { PolicyModal } from './components/PolicyModal';
 import type {
   CartItem,
   CatalogProduct,
@@ -51,21 +54,12 @@ import type {
   UseArea,
 } from './types';
 
-// Lazy-load optional sections and dialogs to reduce initial JS payload
+// Keep optional owner-only views lazy-loaded
 const AtelierSection = lazy(() =>
   import('./components/AtelierSection').then((m) => ({ default: m.AtelierSection }))
 );
-const AdvisorDrawer = lazy(() =>
-  import('./components/AdvisorDrawer').then((m) => ({ default: m.AdvisorDrawer }))
-);
 const SchemaDirectoryModal = lazy(() =>
   import('./components/SchemaDirectoryModal').then((m) => ({ default: m.SchemaDirectoryModal }))
-);
-const WholesaleModal = lazy(() =>
-  import('./components/WholesaleModal').then((m) => ({ default: m.WholesaleModal }))
-);
-const PolicyModal = lazy(() =>
-  import('./components/PolicyModal').then((m) => ({ default: m.PolicyModal }))
 );
 
 function parseLangFromUrl(): Language {
@@ -80,6 +74,12 @@ const VALID_USE_AREAS = new Set<string>(['face', 'hair', 'body']);
 
 function parseProductFromLocation(): CatalogProduct | null {
   if (typeof window === 'undefined') return null;
+  const pathname = window.location.pathname || '';
+  const pathMatch = pathname.match(/^\/product\/([^/?#]+)/);
+  if (pathMatch) {
+    const slug = decodeURIComponent(pathMatch[1]);
+    return CATALOG.find((p) => p.slug === slug || p.id === slug) || null;
+  }
   const hash = window.location.hash || '';
   const prodMatch = hash.match(/^#\/product\/([^/?#]+)/);
   if (prodMatch) {
@@ -91,8 +91,13 @@ function parseProductFromLocation(): CatalogProduct | null {
   return CATALOG.find((p) => p.slug === slug || p.id === slug) || null;
 }
 
-function parseCollectionFromHash(): CollectionId | 'all' {
+function parseCollectionFromLocation(): CollectionId | 'all' {
   if (typeof window === 'undefined') return 'all';
+  const pathname = window.location.pathname || '';
+  const pathMatch = pathname.match(/^\/shop\/([^/?#]+)/);
+  if (pathMatch && VALID_COLLECTIONS.has(pathMatch[1])) {
+    return pathMatch[1] as CollectionId;
+  }
   const hash = window.location.hash || '';
   const match = hash.match(/^#\/shop\/([^/?#]+)/);
   if (match && VALID_COLLECTIONS.has(match[1])) {
@@ -101,8 +106,13 @@ function parseCollectionFromHash(): CollectionId | 'all' {
   return 'all';
 }
 
-function parseUseAreaFromHash(): UseArea | 'all' {
+function parseUseAreaFromLocation(): UseArea | 'all' {
   if (typeof window === 'undefined') return 'all';
+  const pathname = window.location.pathname || '';
+  const pathMatch = pathname.match(/^\/need\/([^/?#]+)/);
+  if (pathMatch && VALID_USE_AREAS.has(pathMatch[1])) {
+    return pathMatch[1] as UseArea;
+  }
   const hash = window.location.hash || '';
   const match = hash.match(/^#\/need\/([^/?#]+)/);
   if (match && VALID_USE_AREAS.has(match[1])) {
@@ -158,8 +168,8 @@ export default function App() {
   });
 
   const [bannerVisible, setBannerVisible] = useState(true);
-  const [activeCollection, setActiveCollection] = useState<CollectionId | 'all'>(parseCollectionFromHash);
-  const [activeUseArea, setActiveUseArea] = useState<UseArea | 'all'>(parseUseAreaFromHash);
+  const [activeCollection, setActiveCollection] = useState<CollectionId | 'all'>(parseCollectionFromLocation);
+  const [activeUseArea, setActiveUseArea] = useState<UseArea | 'all'>(parseUseAreaFromLocation);
   const [activeCategory, setActiveCategory] = useState<OilCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState(parseQueryFromUrl);
   const [sortBy, setSortBy] = useState<'featured' | 'priceAsc' | 'priceDesc' | 'name'>('featured');
@@ -176,12 +186,11 @@ export default function App() {
   const [activePolicy, setActivePolicy] = useState<PolicyId | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [bagToast, setBagToast] = useState<{ name: string; size: string } | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  // Audio state
+  // Audio & imperative DOM refs (avoid scroll-triggered React re-renders)
   const [ambientPlaying, setAmbientPlaying] = useState(false);
   const [activeVoiceId, setActiveVoiceId] = useState<string | null>(null);
   const [loadingVoiceId, setLoadingVoiceId] = useState<string | null>(null);
@@ -190,6 +199,9 @@ export default function App() {
   const addedCardTimerRef = useRef<number | null>(null);
   const bagToastTimerRef = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const showScrollTopRef = useRef(false);
+  const marqueeViewportRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let rafId = 0;
@@ -200,8 +212,15 @@ export default function App() {
         const doc = document.documentElement;
         const max = Math.max(1, doc.scrollHeight - window.innerHeight);
         const y = window.scrollY;
-        setScrollProgress(Math.min(1, Math.max(0, y / max)));
-        setShowScrollTop(y > 680);
+        const progress = Math.min(1, Math.max(0, y / max));
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${progress})`;
+        }
+        const nextShow = y > 680;
+        if (nextShow !== showScrollTopRef.current) {
+          showScrollTopRef.current = nextShow;
+          setShowScrollTop(nextShow);
+        }
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -238,10 +257,10 @@ export default function App() {
   const activeCollections = useMemo(() => getActiveCollections(), []);
   const activeUseAreas = useMemo(() => getActiveUseAreas(), []);
 
-  // Helper to sync URL cleanly without reloading (supports hash deep links)
+  // Helper to sync clean, crawlable URLs without reloading
   const syncUrl = useCallback(
     (
-      next: { lang?: Language; oil?: CatalogProduct | null; q?: string; hash?: string },
+      next: { lang?: Language; oil?: CatalogProduct | null; q?: string; pathname?: string; hash?: string },
       replace = false
     ) => {
       if (typeof window === 'undefined') return;
@@ -258,30 +277,45 @@ export default function App() {
         else params.delete('q');
       }
 
+      const nextPathname = next.pathname !== undefined ? next.pathname : window.location.pathname;
       const nextHash = next.hash !== undefined ? next.hash : window.location.hash;
-      const nextUrl = `${window.location.pathname}?${params.toString()}${nextHash}`;
+      const nextUrl = `${nextPathname}?${params.toString()}${nextHash}`;
       if (replace) window.history.replaceState({}, '', nextUrl);
       else window.history.pushState({}, '', nextUrl);
     },
     [lang]
   );
 
-  const scrollToCollection = useCallback(() => {
+  // Unified accurate scroll helper that clears sticky header height and waits for drawer unlock
+  const scrollToSection = useCallback((sectionId: string, focusElementId?: string) => {
     if (typeof window === 'undefined') return;
-    window.setTimeout(() => {
-      const target = document.getElementById('collection');
-      if (!target) return;
-      const offset = headerRef.current ? headerRef.current.getBoundingClientRect().height + 8 : 72;
-      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
-    }, 50);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById(sectionId);
+        if (!target) return;
+        const headerHeight = headerRef.current ? headerRef.current.getBoundingClientRect().height : 152;
+        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 12);
+        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
+        if (focusElementId) {
+          document.getElementById(focusElementId)?.focus({ preventScroll: true });
+        }
+      });
+    });
   }, []);
 
-  // Scroll to #collection on initial load if deep-linked to #/shop/... or #/need/...
+  const scrollToCollection = useCallback(
+    (focusSearch = false) => {
+      scrollToSection('collection', focusSearch ? 'catalog-search-input' : undefined);
+    },
+    [scrollToSection]
+  );
+
+  // Scroll to #collection on initial load if deep-linked to /shop/... or /need/... (path or hash)
   useEffect(() => {
+    const pathname = window.location.pathname || '';
     const hash = window.location.hash || '';
-    if (/^#\/(shop|need)\//.test(hash)) {
+    if (/^\/(shop|need)\//.test(pathname) || /^#\/(shop|need)\//.test(hash)) {
       scrollToCollection();
     }
   }, [scrollToCollection]);
@@ -291,18 +325,24 @@ export default function App() {
     setVisibleCount(12);
   }, [activeCollection, activeUseArea, activeCategory, searchQuery, sortBy]);
 
-  // Popstate & hashchange listener so Browser Back/Forward stays in sync with modal & filters
+  // Popstate & hashchange listener so Browser Back/Forward stays in sync without wiping filters on editorial anchors
   useEffect(() => {
     const syncFromLocation = () => {
       setLang(parseLangFromUrl());
-      setSelectedOil(parseProductFromLocation());
-      const nextCol = parseCollectionFromHash();
-      const nextArea = parseUseAreaFromHash();
-      setActiveCollection(nextCol);
-      setActiveUseArea(nextArea);
-      setSearchQuery(parseQueryFromUrl());
-      if (/^#\/(shop|need)\//.test(window.location.hash || '')) {
-        scrollToCollection();
+      const nextProd = parseProductFromLocation();
+      setSelectedOil(nextProd);
+
+      const pathname = window.location.pathname || '/';
+      const hash = window.location.hash || '';
+      const isEditorialAnchor = /^#(cooperative|faq|atelier|main-content)$/.test(hash);
+
+      if (!isEditorialAnchor) {
+        setActiveCollection(parseCollectionFromLocation());
+        setActiveUseArea(parseUseAreaFromLocation());
+        setSearchQuery(parseQueryFromUrl());
+        if (/^\/(shop|need)\//.test(pathname) || /^#\/(shop|need)\//.test(hash)) {
+          scrollToCollection();
+        }
       }
     };
     window.addEventListener('popstate', syncFromLocation);
@@ -338,21 +378,39 @@ export default function App() {
     }
   }, [currency]);
 
-  // Keep <html lang/dir>, <title>, and client JSON-LD synchronized
+  // Keep <html lang/dir> and <title> instant; defer large JSON-LD rebuild so clicks never hitch
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
     document.title = selectedOil ? `${selectedOil.name[lang]} — AtlasBotany` : t.seoTitle;
-    const jsonScript = document.getElementById('atlasbotany-jsonld');
-    if (jsonScript) {
-      jsonScript.textContent = JSON.stringify(
-        buildAtlasBotanyJsonLd(
-          lang,
-          window.location.origin,
-          selectedOil
-        )
-      );
+
+    let cancelled = false;
+    const updateSchema = () => {
+      if (cancelled) return;
+      const jsonScript = document.getElementById('atlasbotany-jsonld');
+      if (jsonScript) {
+        jsonScript.textContent = JSON.stringify(
+          buildAtlasBotanyJsonLd(lang, window.location.origin, selectedOil)
+        );
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(updateSchema, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(idleId);
+      };
     }
+    const timer = window.setTimeout(updateSchema, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [lang, isRtl, selectedOil, t.seoTitle]);
 
   const handleChangeLang = (nextLang: Language) => {
@@ -361,37 +419,71 @@ export default function App() {
   };
 
   const handleOpenProduct = (product: CatalogProduct) => {
+    setBagOpen(false);
+    setSavedOpen(false);
+    setMobileMenuOpen(false);
+    setAdvisorOpen(false);
     setSelectedOil(product);
-    syncUrl({ oil: product, hash: `#/product/${encodeURIComponent(product.slug)}` }, false);
+    syncUrl(
+      {
+        oil: product,
+        pathname: `/product/${encodeURIComponent(product.slug)}`,
+        hash: '',
+      },
+      false
+    );
   };
 
   const handleCloseOil = () => {
     setSelectedOil(null);
-    const fallbackHash = activeCollection !== 'all' ? `#/shop/${activeCollection}` : '#collection';
-    syncUrl({ oil: null, hash: fallbackHash }, false);
+    const nextPathname =
+      activeCollection !== 'all'
+        ? `/shop/${activeCollection}`
+        : activeUseArea !== 'all'
+          ? `/need/${activeUseArea}`
+          : '/';
+    syncUrl({ oil: null, pathname: nextPathname, hash: '' }, false);
   };
 
   const handleSelectCollection = (collection: CollectionId | 'all', scroll = true) => {
+    setSelectedOil(null);
+    setMobileMenuOpen(false);
+    setBagOpen(false);
+    setSavedOpen(false);
     setActiveCollection(collection);
     setActiveUseArea('all');
     if (collection !== 'oils') setActiveCategory('all');
-    syncUrl({ hash: collection === 'all' ? '#collection' : `#/shop/${collection}` }, false);
+    setSearchQuery('');
+    syncUrl(
+      {
+        oil: null,
+        q: '',
+        pathname: collection === 'all' ? '/' : `/shop/${collection}`,
+        hash: '',
+      },
+      false
+    );
     if (scroll) {
       scrollToCollection();
     }
   };
 
   const handleSelectUseArea = (area: UseArea | 'all', scroll = true) => {
+    setSelectedOil(null);
+    setMobileMenuOpen(false);
+    setBagOpen(false);
+    setSavedOpen(false);
     setActiveUseArea(area);
+    setSearchQuery('');
     if (area !== 'all') {
       setActiveCollection('all');
       setActiveCategory('all');
-      syncUrl({ hash: `#/need/${area}` }, false);
+      syncUrl({ oil: null, q: '', pathname: `/need/${area}`, hash: '' }, false);
       if (scroll) {
         scrollToCollection();
       }
     } else {
-      syncUrl({ hash: '#collection' }, false);
+      syncUrl({ oil: null, q: '', pathname: '/', hash: '' }, false);
     }
   };
 
@@ -431,7 +523,7 @@ export default function App() {
     setLiveAnnouncement(`${product.name[lang]} (${size}) — ${t.catalog.added}`);
     if (openBag) {
       setSelectedOil(null);
-      syncUrl({ oil: null, hash: '#collection' }, true);
+      syncUrl({ oil: null, pathname: '/', hash: '' }, true);
       setBagToast(null);
       setBagOpen(true);
     } else {
@@ -709,6 +801,10 @@ export default function App() {
               <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
                 <a
                   href="#cooperative"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('cooperative');
+                  }}
                   className="text-[13px] font-bold tracking-[0.04em] text-[#1D2818] hover:text-[#7C5B2E] border-b-2 border-transparent hover:border-[#8B6B3E] py-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   {ct.nav.ourAtlas}
@@ -716,6 +812,10 @@ export default function App() {
                 {showOwnerNotes && (
                   <a
                     href="#atelier"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToSection('atelier');
+                    }}
                     className="text-[13px] font-bold tracking-[0.04em] text-[#1D2818] hover:text-[#7C5B2E] border-b-2 border-transparent hover:border-[#8B6B3E] py-1.5 whitespace-nowrap shrink-0 transition-colors"
                   >
                     {ct.nav.journal}
@@ -723,6 +823,10 @@ export default function App() {
                 )}
                 <a
                   href="#faq"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('faq');
+                  }}
                   className="text-[13px] font-bold tracking-[0.04em] text-[#1D2818] hover:text-[#7C5B2E] border-b-2 border-transparent hover:border-[#8B6B3E] py-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   {ct.nav.faq}
@@ -747,12 +851,7 @@ export default function App() {
               <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
-                    scrollToCollection();
-                    window.setTimeout(() => {
-                      document.getElementById('catalog-search-input')?.focus();
-                    }, 340);
-                  }}
+                  onClick={() => scrollToCollection(true)}
                   aria-label={ct.nav.searchPlaceholder}
                   className="p-2 text-[#1D2818] hover:text-[#7C5B2E] hover:bg-[#E7EDE2] transition-colors cursor-pointer hidden sm:inline-flex"
                 >
@@ -810,8 +909,15 @@ export default function App() {
 
                 <span aria-hidden="true" className="h-5 w-px bg-[#8B6B3E]/45 shrink-0" />
 
-                {/* Slow continuous auto-sliding marquee for Collections & Care Needs (2 seamless halves × 2 copies = zero gaps on any width) */}
-                <div className="atlas-marquee-viewport flex-1 min-w-0">
+                {/* Slow continuous auto-sliding marquee for Collections & Care Needs — pauses instantly on touch/pointer down for accurate taps */}
+                <div
+                  ref={marqueeViewportRef}
+                  onPointerDown={() => marqueeViewportRef.current?.classList.add('atlas-marquee-paused')}
+                  onPointerUp={() => marqueeViewportRef.current?.classList.remove('atlas-marquee-paused')}
+                  onPointerCancel={() => marqueeViewportRef.current?.classList.remove('atlas-marquee-paused')}
+                  onPointerLeave={() => marqueeViewportRef.current?.classList.remove('atlas-marquee-paused')}
+                  className="atlas-marquee-viewport flex-1 min-w-0"
+                >
                   <div className="atlas-marquee-track">
                     {[0, 1].map((halfIdx) => (
                       <div
@@ -885,11 +991,12 @@ export default function App() {
             </div>
           </div>
 
-          {/* Whisper-thin reading progress rule */}
+          {/* Whisper-thin reading progress rule (updated imperatively via ref, zero React re-renders) */}
           <div aria-hidden="true" className="h-[2px] w-full bg-transparent overflow-hidden pointer-events-none">
             <div
+              ref={progressBarRef}
               className="h-full w-full bg-[#8B6B3E]/75 origin-left rtl:origin-right will-change-transform"
-              style={{ transform: `scaleX(${scrollProgress})` }}
+              style={{ transform: 'scaleX(0)' }}
             />
           </div>
         </header>
@@ -1099,7 +1206,7 @@ export default function App() {
           {/* The Collection (all 5 active collections, navigated via sticky top bar) */}
           <section
             id="collection"
-            className="scroll-mt-36 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 border-t border-[#BAC6B0]"
+            className="scroll-mt-44 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16 border-t border-[#BAC6B0]"
           >
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6">
               <div>
@@ -1141,8 +1248,8 @@ export default function App() {
                       setActiveCollection('all');
                       setActiveUseArea('all');
                       setActiveCategory('all');
-                      handleSearchChange('');
-                      syncUrl({ hash: '#collection', q: '' }, false);
+                      setSearchQuery('');
+                      syncUrl({ pathname: '/', hash: '', q: '' }, false);
                     }}
                     className="text-xs text-[#2A3423] hover:text-[#181D15] underline underline-offset-4 cursor-pointer"
                   >
@@ -1230,8 +1337,8 @@ export default function App() {
                     setActiveCollection('all');
                     setActiveUseArea('all');
                     setActiveCategory('all');
-                    handleSearchChange('');
-                    syncUrl({ hash: '#collection', q: '' }, false);
+                    setSearchQuery('');
+                    syncUrl({ pathname: '/', hash: '', q: '' }, false);
                   }}
                   className="mt-4 px-5 py-2.5 border border-[#2A3423] bg-[#FDFCF9] text-[#181D15] hover:bg-[#2A3423] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.12em] transition-colors cursor-pointer"
                 >
@@ -1245,7 +1352,7 @@ export default function App() {
                   const firstAvailable = product.variants.find((v) => v.inStock);
                   const minPrice = getStartingPriceEur(product);
                   const saved = savedIds.includes(product.id);
-                  const href = `?lang=${lang}#/product/${encodeURIComponent(product.slug)}`;
+                  const href = `/product/${encodeURIComponent(product.slug)}?lang=${lang}`;
                   const isAdded = addedCardId === product.id;
                   const setSavings = isSetProduct(product) ? getDisplaySetSavingsEur(product) : 0;
                   // Maximum 1 quiet tag per card: Set savings (>= €3) -> New -> Best seller
@@ -1455,7 +1562,7 @@ export default function App() {
           </section>
 
           {/* Origins & Standards (Honest Framing) — extended with Our Atlas 3 landscapes */}
-          <section id="cooperative" className="scroll-mt-36 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <section id="cooperative" className="scroll-mt-44 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-5 space-y-5">
                 <div className="bg-[#FDFCF9] p-2.5 border border-[#BAC6B0] shadow-[0_14px_34px_-20px_rgba(24,29,21,0.2)] overflow-hidden">
@@ -1609,7 +1716,7 @@ export default function App() {
           )}
 
           {/* Honest FAQ */}
-          <section id="faq" className="scroll-mt-36 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <section id="faq" className="scroll-mt-44 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <BotanicalDivider className="mb-12" />
             <div className="text-center mb-10">
               <p className="text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
@@ -1814,6 +1921,7 @@ export default function App() {
         onClearCart={() => setCart([])}
         onAddToCart={addToCart}
         onOpenProduct={handleOpenProduct}
+        onBrowseCollection={() => scrollToCollection()}
       />
 
       <SavedDrawer
@@ -1833,9 +1941,11 @@ export default function App() {
         currency={currency}
         savedCount={savedIds.length}
         searchQuery={searchQuery}
+        showOwnerNotes={showOwnerNotes}
         onSearchChange={handleSearchChange}
         onSelectCollection={(col) => handleSelectCollection(col)}
         onSelectUseArea={(area) => handleSelectUseArea(area)}
+        onNavigateSection={(sectionId) => scrollToSection(sectionId)}
         onChangeLang={handleChangeLang}
         onChangeCurrency={setCurrency}
         onOpenSaved={() => setSavedOpen(true)}
@@ -1915,32 +2025,27 @@ export default function App() {
         </div>
       </AccessibleDialog>
 
+      <AdvisorDrawer
+        open={advisorOpen}
+        onClose={() => setAdvisorOpen(false)}
+        lang={lang}
+        onOpenProduct={handleOpenProduct}
+      />
+      <WholesaleModal
+        open={wholesaleOpen}
+        onClose={() => setWholesaleOpen(false)}
+        lang={lang}
+      />
+      <PolicyModal
+        policyId={activePolicy}
+        lang={lang}
+        onClose={() => setActivePolicy(null)}
+        onSelectPolicy={(id) => setActivePolicy(id)}
+      />
+
       <Suspense fallback={null}>
-        {advisorOpen && (
-          <AdvisorDrawer
-            open={advisorOpen}
-            onClose={() => setAdvisorOpen(false)}
-            lang={lang}
-            onOpenProduct={handleOpenProduct}
-          />
-        )}
-        {wholesaleOpen && (
-          <WholesaleModal
-            open={wholesaleOpen}
-            onClose={() => setWholesaleOpen(false)}
-            lang={lang}
-          />
-        )}
         {schemaOpen && (
           <SchemaDirectoryModal open={schemaOpen} onClose={() => setSchemaOpen(false)} lang={lang} />
-        )}
-        {activePolicy && (
-          <PolicyModal
-            policyId={activePolicy}
-            lang={lang}
-            onClose={() => setActivePolicy(null)}
-            onSelectPolicy={(id) => setActivePolicy(id)}
-          />
         )}
       </Suspense>
     </>

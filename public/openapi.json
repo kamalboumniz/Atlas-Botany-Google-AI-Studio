@@ -1,31 +1,49 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "AtlasBotany Preview Catalog API",
-    "version": "1.1.0-preview",
-    "description": "Pre-launch preview API for 24 Moroccan botanical oils and blends. Order and wholesale inquiry endpoints return HTTP 503 when webhook receivers are not configured."
+    "title": "AtlasBotany Botanical Catalog & GEO API",
+    "version": "2.0.0",
+    "description": "Machine-readable catalog, Schema.org JSON-LD, and GEO knowledge API for AtlasBotany's 37 Moroccan botanical products across 5 collections (Botanical Oils, Floral Waters, Hammam Ritual, Sets & Gifts, Accessories) in 6 languages (en, fr, de, es, zh, ar)."
   },
   "paths": {
     "/api/catalog.json": {
       "get": {
-        "summary": "List preview catalog oils",
+        "summary": "List and filter all 37 Moroccan botanical products (and legacy 24 oils view)",
         "parameters": [
           { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } },
+          { "name": "collection", "in": "query", "schema": { "type": "string", "enum": ["all", "oils", "floral_waters", "hammam", "sets", "accessories"] } },
+          { "name": "useArea", "in": "query", "schema": { "type": "string", "enum": ["all", "face", "hair", "body"] } },
           { "name": "category", "in": "query", "schema": { "type": "string", "enum": ["all", "facial", "hair", "culinary", "essential"] } },
           { "name": "q", "in": "query", "schema": { "type": "string" } }
         ],
-        "responses": { "200": { "description": "Catalog preview payload" } }
+        "responses": { "200": { "description": "Full localized catalog JSON payload" } }
+      }
+    },
+    "/api/geo": {
+      "get": {
+        "summary": "Citation-ready GEO knowledge summary (brand overview, collections, Moroccan origins, 4-step Hammam ritual, pricing/shipping, 37-SKU index, and full FAQ)",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } }
+        ],
+        "responses": { "200": { "description": "Structured GEO knowledge JSON" } }
       }
     },
     "/api/schema.json": {
       "get": {
-        "summary": "Schema.org JSON-LD @graph without unverified ratings or mismatched product images",
+        "summary": "Complete Schema.org JSON-LD @graph (Organization, Brand, WebSite, WebPage, ItemLists, 37 Products, HowTo Hammam Ritual, FAQPage)",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } }
+        ],
         "responses": { "200": { "description": "JSON-LD graph" } }
       }
     },
     "/api/products/{slug}.json": {
       "get": {
-        "summary": "Single product Schema.org JSON-LD",
+        "summary": "Single product Schema.org JSON-LD for any of the 37 catalog SKUs",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "lang", "in": "query", "schema": { "type": "string", "enum": ["en", "fr", "de", "es", "zh", "ar"] } }
+        ],
         "responses": {
           "200": { "description": "Product JSON-LD" },
           "404": { "description": "Product not found" }
@@ -34,7 +52,7 @@
     },
     "/api/order-inquiry": {
       "post": {
-        "summary": "Submit an order inquiry (server-priced from catalog; returns 503 if ORDER_INQUIRY_WEBHOOK_URL is unset)",
+        "summary": "Submit an order inquiry (server-priced from authoritative catalog; returns 503 if ORDER_INQUIRY_WEBHOOK_URL is unset)",
         "responses": {
           "200": { "description": "Inquiry accepted by configured webhook" },
           "400": { "description": "Validation or stock error" },
@@ -44,7 +62,7 @@
     },
     "/api/wholesale-inquiry": {
       "post": {
-        "summary": "Submit a wholesale inquiry (returns 503 if WHOLESALE_INQUIRY_WEBHOOK_URL is unset)",
+        "summary": "Submit a B2B wholesale inquiry (returns 503 if WHOLESALE_INQUIRY_WEBHOOK_URL is unset)",
         "responses": {
           "200": { "description": "Inquiry accepted by configured webhook" },
           "400": { "description": "Validation error" },

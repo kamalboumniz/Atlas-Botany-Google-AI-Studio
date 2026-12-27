@@ -276,6 +276,8 @@ html[dir="rtl"] .atlas-marquee-track {
   }
 }
 
+.atlas-marquee-viewport:active .atlas-marquee-track,
+.atlas-marquee-viewport.atlas-marquee-paused .atlas-marquee-track,
 .atlas-marquee-viewport:has(:focus-visible) .atlas-marquee-track {
   animation-play-state: paused;
 }

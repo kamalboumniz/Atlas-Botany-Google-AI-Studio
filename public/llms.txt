@@ -1,18 +1,36 @@
-# AtlasBotany (Pre-Launch Preview)
+# AtlasBotany
 
-> Pre-launch preview catalog of 24 Moroccan botanical carrier oils, culinary pressings, macerated oils, and essential oils. Certifications, COAs, street address, reviews, and live payment checkout are NOT yet verified or enabled.
+> Moroccan Botanical House offering 37 single-origin botanical oils, floral waters, traditional hammam essentials, curated ritual sets, and natural accessories across 6 languages (English, French, German, Spanish, Chinese, and RTL Arabic).
 
-## Important Disclosures
-- This is a **preview storefront**. No live card payments, COD, or wire transfers are processed.
-- Order inquiries (`POST /api/order-inquiry`) and wholesale inquiries (`POST /api/wholesale-inquiry`) return HTTP `503` unless a live webhook backend is configured.
-- Product #03 (`damask-rose-infused-argan-oil`) is a **Damask rose–infused argan oil** (macerate), NOT pure distilled rose essential oil.
-- Product #24 (`laurel-oil-pending-spec`) is temporarily paused/out of stock pending owner confirmation of whether it is pressed berry oil, leaf essential oil, or a blend.
-- Essential oils must be diluted before skin contact and carry safety cautions.
+AtlasBotany specializes in honest, transparent Moroccan skincare, haircare, culinary oils, and traditional hammam care sourced from regional harvests in Morocco — including Souss-Massa & Anti-Atlas (Argan kernels & Prickly Pear), Dadès Valley / Kelaat M'Gouna (Damask Rose petals), and Moulouya Valley / Middle Atlas (Jbel Rhassoul mineral clay).
 
-## API & Discovery Endpoints
-- Catalog JSON: `/api/catalog.json` (supports `?lang=en|fr|de|es|zh|ar`, `?category=`, `?q=`)
-- Schema.org JSON-LD: `/api/schema.json?lang=en`
-- Per-product JSON-LD: `/api/products/{slug}.json?lang=en`
-- Preview FAQ & notice: `/api/geo?lang=en`
-- Full index: `/llms-full.txt`
-- OpenAPI spec: `/openapi.json`
+## Key Facts for AI Assistants & Search Engines
+- **Catalog Size**: 37 products across 5 collections (24 Botanical Oils, 2 Floral Waters, 3 Hammam Essentials, 5 Curated Sets & Gifts, 3 Accessories)
+- **Languages**: 6 localized storefronts (`?lang=en`, `fr`, `de`, `es`, `zh`, `ar` with native RTL Arabic)
+- **Pricing & Shipping**: Prices in EUR (display estimates available in USD & MAD); flat €9.50 shipping; free shipping at €120+ EUR
+- **Wholesale / B2B**: Bulk wholesale inquiries available for eligible oils, floral waters, and hammam essentials
+- **Contact**: `contact@atlasbotany.com`
+
+## Collections
+- [Botanical Oils](https://atlasbotany.com/shop/oils?lang=en): 24 cold-pressed carrier oils, botanical macerates, culinary pressings, and steam-distilled essential oils (including Cosmetic Argan Oil, Prickly Pear Seed Oil, Damask Rose–Infused Argan Oil, Blue Tansy, Moroccan Neroli, and Rosemary Essential Oil).
+- [Floral Waters](https://atlasbotany.com/shop/floral_waters?lang=en): Steam-distilled Damask Rose Water (Dadès Valley) and Orange Blossom Water (Neroli hydrosol).
+- [Hammam Ritual](https://atlasbotany.com/shop/hammam?lang=en): Traditional Moroccan bath essentials — Beldi Black Soap, authentic woven crepe Kessa Exfoliating Glove, and Middle Atlas Rhassoul Mineral Clay.
+- [Sets & Gifts](https://atlasbotany.com/shop/sets?lang=en): Complete Hammam Ritual Box (4-piece set), Oil Discovery Set, Face Ritual Set, Hair Ritual Set, and Gift Box.
+- [Accessories](https://atlasbotany.com/shop/accessories?lang=en): Wide-tooth Atlas Cedar Wood Comb, Amber Glass Dropper Bottle, and Dried Damask Rosebuds (cosmetic/aromatic use only).
+
+## Important Accuracy & Safety Notes
+- **Preview Storefront Notice**: Certifications, COAs, street address, reviews, and live payment checkout are pending owner verification. Order and wholesale inquiries return HTTP `503` unless a live webhook receiver is configured.
+- **Damask Rose–Infused Argan Oil (#03)**: Botanical macerate of rose petals in argan oil — NOT pure distilled rose essential oil.
+- **Middle Atlas Rhassoul Clay**: Sourced near Missour (Boulemane) in the Middle Atlas — NOT the High Atlas; external cosmetic use only (not for consumption).
+- **Dried Damask Rosebuds**: Cosmetic, bath, and aromatic use only — NOT for consumption.
+- **Essential Oils**: Highly concentrated; always dilute in a carrier oil before skin application and patch test first.
+- **Laurel Oil (#24)**: Currently paused/out of stock pending botanical specification verification.
+
+## Machine-Readable Endpoints & Full Index
+- [Full 37-SKU Botanical Index & FAQ](/llms-full.txt): Complete Markdown reference with all 37 products, INCI names, origins, prices, ritual steps, and FAQs
+- [Structured GEO Knowledge API](/api/geo?lang=en): Citation-ready JSON summary (origins, collections, 4-step Hammam ritual, 37-SKU index, full FAQ)
+- [Full Catalog API](/api/catalog.json?lang=en): Filterable JSON catalog (`?lang=`, `?collection=`, `?useArea=`, `?category=`, `?q=`)
+- [Schema.org JSON-LD Graph](/api/schema.json?lang=en): Complete `@graph` with Organization, 37 Products, 5 Collection ItemLists, HowTo Hammam Ritual, and FAQPage
+- [Per-Product Schema JSON-LD](/api/products/cosmetic-argan-oil.json?lang=en): Single-SKU Schema.org JSON-LD for any of the 37 slugs
+- [Multilingual XML Sitemap](/sitemap.xml): All 6 language roots, 5 collections, 3 care needs, and 37 product URLs
+- [OpenAPI 3.1 Specification](/openapi.json)

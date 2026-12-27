@@ -56,7 +56,7 @@ export function buildProductSchema(
   const prices = product.variants.map((v) => v.priceEur);
   const lowPrice = Math.min(...prices);
   const highPrice = Math.max(...prices);
-  const productUrl = `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(product.slug)}`;
+  const productUrl = `${cleanBase}/product/${encodeURIComponent(product.slug)}?lang=${lang}`;
   const hasAnyStock = product.variants.some((v) => v.inStock);
 
   // CRITICAL: Only emit Product.image when the SKU has a verified matching photograph.
@@ -112,6 +112,11 @@ export function buildProductSchema(
     },
     {
       '@type': 'PropertyValue',
+      name: 'Usage Ritual',
+      value: product.ritual[lang],
+    },
+    {
+      '@type': 'PropertyValue',
       name: 'Safety Notice',
       value: product.safetyNote[lang],
     },
@@ -136,6 +141,10 @@ export function buildProductSchema(
     ...(verifiedImageRel ? { image: [`${cleanBase}${verifiedImageRel}`] } : {}),
     description: product.description[lang],
     keywords: product.keywords.join(', '),
+    countryOfOrigin: {
+      '@type': 'Country',
+      name: 'Morocco',
+    },
     brand: {
       '@type': 'Brand',
       name: 'AtlasBotany',
@@ -202,11 +211,11 @@ export function buildAtlasBotanyJsonLd(
       name: ct.collections[col.id],
       description: ct.collections[`${col.id}Desc` as keyof typeof ct.collections] || '',
       numberOfItems: colProducts.length,
-      url: `${cleanBase}/?lang=${lang}#/shop/${col.id}`,
+      url: `${cleanBase}/shop/${col.id}?lang=${lang}`,
       itemListElement: colProducts.map((p, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(p.slug)}`,
+        url: `${cleanBase}/product/${encodeURIComponent(p.slug)}?lang=${lang}`,
         name: p.name[lang],
       })),
     };
@@ -217,14 +226,33 @@ export function buildAtlasBotanyJsonLd(
       '@type': 'Organization',
       '@id': `${cleanBase}/#organization`,
       name: 'AtlasBotany',
+      alternateName: 'AtlasBotany Moroccan Botanical House',
       url: cleanBase,
       description: t.seoDescription,
       slogan: t.hero.title,
       email: 'contact@atlasbotany.com',
+      foundingLocation: {
+        '@type': 'Place',
+        name: 'Morocco (Souss-Massa, Dadès Valley & Middle Atlas)',
+      },
+      knowsAbout: [
+        'Moroccan Argan Oil (Argania spinosa)',
+        'Prickly Pear Seed Oil (Opuntia ficus-indica)',
+        'Damask Rose Floral Water (Rosa damascena, Dadès Valley)',
+        'Middle Atlas Rhassoul Mineral Clay (Moroccan Lava Clay)',
+        'Traditional Moroccan Hammam Ritual (Beldi Black Soap & Kessa Exfoliation)',
+        'Cold-Pressed Botanical Carrier Oils & Essential Oils',
+      ],
       contactPoint: [
         {
           '@type': 'ContactPoint',
           contactType: 'customer inquiry',
+          email: 'contact@atlasbotany.com',
+          availableLanguage: ['English', 'French', 'German', 'Spanish', 'Chinese', 'Arabic'],
+        },
+        {
+          '@type': 'ContactPoint',
+          contactType: 'wholesale inquiry',
           email: 'contact@atlasbotany.com',
           availableLanguage: ['English', 'French', 'German', 'Spanish', 'Chinese', 'Arabic'],
         },
@@ -237,6 +265,7 @@ export function buildAtlasBotanyJsonLd(
         itemListElement: activeCollections.map((col) => ({
           '@type': 'OfferCatalog',
           name: ct.collections[col.id],
+          url: `${cleanBase}/shop/${col.id}?lang=${lang}`,
         })),
       },
       sameAs: ['https://atlasbotany.com'],
@@ -263,6 +292,26 @@ export function buildAtlasBotanyJsonLd(
       },
     },
     {
+      '@type': 'WebPage',
+      '@id': activeProduct
+        ? `${cleanBase}/product/${encodeURIComponent(activeProduct.slug)}?lang=${lang}#webpage`
+        : `${cleanBase}/?lang=${lang}#webpage`,
+      url: activeProduct
+        ? `${cleanBase}/product/${encodeURIComponent(activeProduct.slug)}?lang=${lang}`
+        : `${cleanBase}/?lang=${lang}`,
+      name: activeProduct ? `${activeProduct.name[lang]} — AtlasBotany` : t.seoTitle,
+      description: activeProduct ? activeProduct.description[lang] : t.seoDescription,
+      inLanguage: lang,
+      isPartOf: { '@id': `${cleanBase}/#website` },
+      about: activeProduct
+        ? { '@id': `${cleanBase}/#product-${activeProduct.id}` }
+        : { '@id': `${cleanBase}/#organization` },
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '#collection h2', '#cooperative h2', '#faq h2'],
+      },
+    },
+    {
       '@type': 'BreadcrumbList',
       '@id': `${cleanBase}/#breadcrumb`,
       itemListElement: [
@@ -284,7 +333,7 @@ export function buildAtlasBotanyJsonLd(
                 '@type': 'ListItem',
                 position: 3,
                 name: activeProduct.name[lang],
-                item: `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(activeProduct.slug)}`,
+                item: `${cleanBase}/product/${encodeURIComponent(activeProduct.slug)}?lang=${lang}`,
               },
             ]
           : []),
@@ -300,11 +349,25 @@ export function buildAtlasBotanyJsonLd(
       itemListElement: CATALOG.map((item, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `${cleanBase}/?lang=${lang}#/product/${encodeURIComponent(item.slug)}`,
+        url: `${cleanBase}/product/${encodeURIComponent(item.slug)}?lang=${lang}`,
         item: buildProductSchema(item, lang, cleanBase),
       })),
     },
     ...collectionItemLists,
+    {
+      '@type': 'HowTo',
+      '@id': `${cleanBase}/#hammam-ritual-howto`,
+      name: ct.hammamBand.heading,
+      description: ct.hammamBand.intro,
+      inLanguage: lang,
+      step: ct.hammamBand.steps.map((s, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        name: s.title,
+        text: s.text,
+        url: `${cleanBase}/product/${encodeURIComponent(s.productId)}?lang=${lang}`,
+      })),
+    },
     {
       '@type': 'FAQPage',
       '@id': `${cleanBase}/#faq`,

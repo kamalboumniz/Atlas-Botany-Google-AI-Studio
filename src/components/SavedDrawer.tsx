@@ -64,7 +64,7 @@ export function SavedDrawer({
           </div>
         ) : (
           savedItems.map((item) => {
-            const href = `?lang=${lang}#/product/${encodeURIComponent(item.slug)}`;
+            const href = `/product/${encodeURIComponent(item.slug)}?lang=${lang}`;
             const secondaryLine =
               'inci' in item && item.inci
                 ? item.inci

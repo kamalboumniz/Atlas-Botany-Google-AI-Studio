@@ -128,7 +128,10 @@ export function ProductDetailModal({
 
   const isOil = isOilProduct(product);
   const isSet = isSetProduct(product);
-  const activeVariant = product.variants.find((v) => v.size === selectedSize) || product.variants[0];
+  const activeVariant =
+    product.variants.find((v) => v.size === selectedSize) ||
+    product.variants.find((v) => v.inStock) ||
+    product.variants[0];
   const isAvailable = activeVariant.inStock;
   const setValueEur = isSet ? getSetValueEur(product) : 0;
   const setSavingsEur = isSet ? getDisplaySetSavingsEur(product) : 0;
@@ -253,6 +256,7 @@ export function ProductDetailModal({
       }}
       maxWidthClass="max-w-5xl"
       ariaLabelledBy="product-modal-title"
+      scrollResetKey={product.id}
     >
       <div className="relative bg-[#E5ECE0]">
         <button

@@ -15,9 +15,11 @@ interface MobileMenuDrawerProps {
   currency: Currency;
   savedCount: number;
   searchQuery: string;
+  showOwnerNotes?: boolean;
   onSearchChange: (q: string) => void;
   onSelectCollection: (collection: CollectionId | 'all') => void;
   onSelectUseArea: (area: UseArea | 'all') => void;
+  onNavigateSection: (sectionId: string) => void;
   onChangeLang: (lang: Language) => void;
   onChangeCurrency: (currency: Currency) => void;
   onOpenSaved: () => void;
@@ -43,9 +45,11 @@ export function MobileMenuDrawer({
   currency,
   savedCount,
   searchQuery,
+  showOwnerNotes = false,
   onSearchChange,
   onSelectCollection,
   onSelectUseArea,
+  onNavigateSection,
   onChangeLang,
   onChangeCurrency,
   onOpenSaved,
@@ -87,7 +91,7 @@ export function MobileMenuDrawer({
           onSubmit={(e) => {
             e.preventDefault();
             onClose();
-            document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' });
+            onNavigateSection('collection');
           }}
           className="relative"
         >
@@ -175,21 +179,35 @@ export function MobileMenuDrawer({
           </button>
           <a
             href="#cooperative"
-            onClick={onClose}
+            onClick={(e) => {
+              e.preventDefault();
+              onClose();
+              onNavigateSection('cooperative');
+            }}
             className="block py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors"
           >
             {ct.nav.ourAtlas}
           </a>
-          <a
-            href="#atelier"
-            onClick={onClose}
-            className="block py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors"
-          >
-            {ct.nav.journal}
-          </a>
+          {showOwnerNotes && (
+            <a
+              href="#atelier"
+              onClick={(e) => {
+                e.preventDefault();
+                onClose();
+                onNavigateSection('atelier');
+              }}
+              className="block py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors"
+            >
+              {ct.nav.journal}
+            </a>
+          )}
           <a
             href="#faq"
-            onClick={onClose}
+            onClick={(e) => {
+              e.preventDefault();
+              onClose();
+              onNavigateSection('faq');
+            }}
             className="block py-2.5 text-sm font-medium text-[#181D15] border-b border-[#D6DFCE] hover:text-[#2A3423] transition-colors"
           >
             {ct.nav.faq}

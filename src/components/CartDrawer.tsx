@@ -32,6 +32,7 @@ interface CartDrawerProps {
   onClearCart: () => void;
   onAddToCart?: (product: CatalogProduct, size: string, priceEur: number, openBag?: boolean) => void;
   onOpenProduct?: (product: CatalogProduct) => void;
+  onBrowseCollection?: () => void;
 }
 
 const INITIAL_FORM: OrderInquiryForm = {
@@ -58,6 +59,7 @@ export function CartDrawer({
   onClearCart,
   onAddToCart,
   onOpenProduct,
+  onBrowseCollection,
 }: CartDrawerProps) {
   const t = TRANSLATIONS[lang];
   const ct = CATALOG_TRANSLATIONS[lang];
@@ -249,7 +251,10 @@ export function CartDrawer({
                 <p className="text-sm text-[#5D6656] mt-2 max-w-xs">{t.bag.emptyBody}</p>
                 <button
                   type="button"
-                  onClick={handleClose}
+                  onClick={() => {
+                    handleClose();
+                    onBrowseCollection?.();
+                  }}
                   className="mt-6 px-5 py-2.5 bg-[#2A3423] hover:bg-[#181D15] text-[#FDFCF9] text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
                 >
                   {t.bag.browseOils}

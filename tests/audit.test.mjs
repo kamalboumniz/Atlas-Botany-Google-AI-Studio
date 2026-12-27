@@ -199,6 +199,10 @@ test('Schema.org JSON-LD covers all 37 SKUs, per-collection ItemLists, and never
   const faqNode = graph['@graph'].find((n) => n['@type'] === 'FAQPage');
   assert.equal(faqNode.mainEntity.length, TRANSLATIONS.en.faq.items.length + CATALOG_TRANSLATIONS.en.extraFaq.length);
 
+  const howToNode = graph['@graph'].find((n) => n['@type'] === 'HowTo');
+  assert.ok(howToNode, 'Expected HowTo schema node for the Moroccan Hammam Ritual');
+  assert.equal(howToNode.step.length, 4);
+
   for (const item of CATALOG) {
     const product = buildProductSchema(item, 'en', 'https://atlasbotany.com');
     assert.equal(product.aggregateRating, undefined, `aggregateRating leaked on ${item.id}`);
@@ -249,18 +253,35 @@ test('exact €120 free-shipping threshold, server-side catalog pricing, and leg
   assert.equal(migrated[0].quantity, 2);
 });
 
-test('localized SSR head injection renders Arabic RTL, hreflang, and PREVIEW_NOINDEX', () => {
+test('localized SSR head injection renders Arabic RTL, hreflang, GEO crawler HTML, and PREVIEW_NOINDEX override', () => {
   const html = fs.readFileSync('index.html', 'utf-8');
-  const rendered = injectLocalizedHeadAndJsonLd(html, {
-    query: { lang: 'ar' },
-    headers: {},
-    protocol: 'https',
-    get: () => 'atlasbotany.com',
-  });
-  assert.match(rendered, /<html lang="ar" dir="rtl">/);
-  assert.match(rendered, /<meta name="robots" content="noindex, nofollow" \/>/);
-  assert.match(rendered, /hreflang="ar"/);
-  assert.match(rendered, /hreflang="x-default"/);
+  const prevNoindex = process.env.PREVIEW_NOINDEX;
+  try {
+    delete process.env.PREVIEW_NOINDEX;
+    const rendered = injectLocalizedHeadAndJsonLd(html, {
+      query: { lang: 'ar' },
+      headers: {},
+      protocol: 'https',
+      get: () => 'atlasbotany.com',
+    });
+    assert.match(rendered, /<html lang="ar" dir="rtl">/);
+    assert.match(rendered, /<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" \/>/);
+    assert.match(rendered, /hreflang="ar"/);
+    assert.match(rendered, /hreflang="x-default"/);
+    assert.match(rendered, /data-ssr-crawler-view="true"/);
+
+    process.env.PREVIEW_NOINDEX = 'true';
+    const noindexRendered = injectLocalizedHeadAndJsonLd(html, {
+      query: { lang: 'en' },
+      headers: {},
+      protocol: 'https',
+      get: () => 'atlasbotany.com',
+    });
+    assert.match(noindexRendered, /<meta name="robots" content="noindex, nofollow" \/>/);
+  } finally {
+    if (prevNoindex === undefined) delete process.env.PREVIEW_NOINDEX;
+    else process.env.PREVIEW_NOINDEX = prevNoindex;
+  }
 });
 
 test('HTTP routes enforce honest 503 inquiry responses, wholesale SKU checks, and real JSON 404s', async () => {
@@ -284,6 +305,29 @@ test('HTTP routes enforce honest 503 inquiry responses, wholesale SKU checks, an
     assert.equal(cat.productsCount, 37);
     assert.equal(JSON.stringify(cat).includes('hammam-towel-fouta'), false, 'fouta must not appear in /api/catalog.json');
     assert.equal(cat.oils[0].rating, undefined);
+
+    // Non-oil SKU product JSON-LD route resolves cleanly across all 37 SKUs
+    const roseWaterRes = await fetch(`${base}/api/products/damask-rose-water.json?lang=en`);
+    assert.equal(roseWaterRes.status, 200);
+    const roseWaterJson = await roseWaterRes.json();
+    assert.equal(roseWaterJson['@type'], 'Product');
+    assert.match(roseWaterJson.url, /\/product\/damask-rose-water/);
+
+    // GEO summary endpoint returns all 37 SKUs and 4 Hammam ritual steps
+    const geoRes = await fetch(`${base}/api/geo?lang=en`);
+    assert.equal(geoRes.status, 200);
+    const geoJson = await geoRes.json();
+    assert.equal(geoJson.catalogStats.totalProducts, 37);
+    assert.equal(geoJson.productsIndex.length, 37);
+    assert.equal(geoJson.hammamRitualSteps.length, 4);
+
+    // Dynamic XML sitemap lists clean crawlable product & discovery URLs
+    const sitemapRes = await fetch(`${base}/sitemap.xml`);
+    assert.equal(sitemapRes.status, 200);
+    const sitemapXml = await sitemapRes.text();
+    assert.match(sitemapXml, /\/product\/damask-rose-water/);
+    assert.match(sitemapXml, /\/shop\/hammam/);
+    assert.match(sitemapXml, /\/llms\.txt/);
 
     const notFoundRes = await fetch(`${base}/api/does-not-exist`);
     assert.equal(notFoundRes.status, 404);

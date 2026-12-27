@@ -13,6 +13,7 @@ interface AccessibleDialogProps {
   variant?: 'modal' | 'drawer-end' | 'drawer-start';
   maxWidthClass?: string;
   className?: string;
+  scrollResetKey?: string | number | null;
   children: React.ReactNode;
 }
 
@@ -24,12 +25,19 @@ export function AccessibleDialog({
   variant = 'modal',
   maxWidthClass = 'max-w-lg',
   className = '',
+  scrollResetKey,
   children,
 }: AccessibleDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (open && scrollResetKey !== undefined && panelRef.current) {
+      panelRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, [open, scrollResetKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -97,9 +105,14 @@ export function AccessibleDialog({
       if (openDialogCount === 0) {
         document.body.style.overflow = prevOverflow;
         mainShell?.removeAttribute('inert');
-      }
-      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-        window.setTimeout(() => previousFocusRef.current?.focus({ preventScroll: true }), 0);
+        const prevEl = previousFocusRef.current;
+        if (prevEl && prevEl.isConnected && typeof prevEl.focus === 'function') {
+          window.setTimeout(() => {
+            if (openDialogCount === 0 && prevEl.isConnected) {
+              prevEl.focus({ preventScroll: true });
+            }
+          }, 0);
+        }
       }
     };
   }, [open]);
