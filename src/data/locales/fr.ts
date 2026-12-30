@@ -40,7 +40,7 @@ export const FR_TRANSLATION: TranslationPack = {
       listenStory: 'Écouter la présentation',
       stopAudio: 'Arrêter l’audio',
       imageCaption: 'Collection AtlasBotany · Huiles, eaux florales et soins hammam en verre transparent',
-      imageAlt: 'Flacons en verre transparent AtlasBotany et collection botanique marocaine face aux montagnes baignées de soleil',
+      imageAlt: 'Eau de Rose de Damas, Argile Rhassoul et Huile d’Argan Cosmétique AtlasBotany sur une corniche en travertin sculpté devant un mur en zellige avec moucharabieh à gauche',
     },
     stats: {
       oilsLabel: 'Catalogue',
@@ -140,6 +140,8 @@ export const FR_TRANSLATION: TranslationPack = {
       heading: 'Des références issues de plusieurs régions et procédés marocains.',
       body: 'Notre collection rassemble huiles pressées à froid, huiles alimentaires, macérats de pétales dans l’argan et huiles essentielles distillées à la vapeur. Chaque fiche précise clairement l’origine, la partie de la plante et le procédé.',
       photoDisclosure: 'Récolte et savoir-faire botanique marocain — Souss-Massa et montagnes de l’Atlas.',
+      courtyardImageAlt: 'Huile de Nigelle, Huile d’Argan Cosmétique, Eau de Rose de Damas et Argile Rhassoul AtlasBotany sur une table nappée de lin dans un riad marocain ensoleillé',
+      cooperativeImageAlt: 'Trois femmes marocaines en foulard concassant des noix d’argan avec des pierres tout en discutant avec de légers sourires dans un atelier coopératif baigné de lumière, entourées de paniers tressés, bols en terre cuite et moulin en pierre',
       pillars: [
         { number: '01.', title: 'Identité produit claire', text: 'Huiles végétales, alimentaires, macérats, mélanges et huiles essentielles sont clairement distingués.' },
         { number: '02.', title: 'Transparence documentaire', text: 'Les fiches de lot et informations d’origine sont partagées directement sur demande, sans promesse excessive.' },

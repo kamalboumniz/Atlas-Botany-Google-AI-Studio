@@ -105,7 +105,7 @@ test('full 39-item catalog passes localization, pricing, compliance, set value, 
 
     assert.equal('rating' in item, false, `Fake rating on ${item.id}`);
     assert.equal('reviewCount' in item, false, `Fake reviewCount on ${item.id}`);
-    assert.equal(item.verifiedPhoto, false, `Expected verifiedPhoto: false until real shoot for ${item.id}`);
+    assert.equal(item.verifiedPhoto, true, `Expected verifiedPhoto: true for finalized SKU ${item.id}`);
 
     // Every product has at least one useArea OR is a culinary/essential oil, accessory, or set
     const isExemptOil = isOilProduct(item) && (item.category === 'culinary' || item.category === 'essential');
@@ -188,7 +188,7 @@ test('full 39-item catalog passes localization, pricing, compliance, set value, 
 test('flagged audit product corrections are enforced', () => {
   const rose = OILS.find((o) => o.id === 'damask-rose-elixir');
   assert.equal(rose.formulationType, 'macerate');
-  assert.equal(rose.verifiedPhoto, false);
+  assert.equal(rose.verifiedPhoto, true);
   assert.ok(!rose.fr?.includes?.('Cueillis') && !rose.description.fr.includes('apaise immédiatement'));
 
   const rosemary = OILS.find((o) => o.id === 'rosemary-essential');
@@ -235,7 +235,9 @@ test('Schema.org JSON-LD covers all 39 SKUs, per-collection ItemLists, and never
   for (const item of CATALOG) {
     const product = buildProductSchema(item, 'en', 'https://atlasbotany.com');
     assert.equal(product.aggregateRating, undefined, `aggregateRating leaked on ${item.id}`);
-    if (!item.verifiedPhoto) {
+    if (item.verifiedPhoto) {
+      assert.match(String(product.image), /\/images\/[a-z0-9-]+-1200\.webp$/, `Expected verified Product.image for ${item.id}`);
+    } else {
       assert.equal(product.image, undefined, `Unverified Product.image emitted for ${item.id}`);
     }
   }

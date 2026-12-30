@@ -40,7 +40,7 @@ export const ES_TRANSLATION: TranslationPack = {
       listenStory: 'Escuchar resumen',
       stopAudio: 'Detener audio',
       imageCaption: 'Colección AtlasBotany · Aceites, aguas florales y cuidado hammam en vidrio transparente',
-      imageAlt: 'Frascos de vidrio transparente AtlasBotany y colección botánica marroquí frente a las montañas al sol',
+      imageAlt: 'Agua de Rosa Damascena, Arcilla Rhassoul y Aceite de Argán Cosmético AtlasBotany sobre una repisa de travertino tallado frente a una pared de zellige con celosía mashrabiya a la izquierda',
     },
     stats: {
       oilsLabel: 'Catálogo',
@@ -140,6 +140,8 @@ export const ES_TRANSLATION: TranslationPack = {
       heading: 'Procedencias y métodos diferenciados de Marruecos.',
       body: 'Nuestra colección reúne aceites vegetales prensados en frío, aceites culinarios, macerados en argán y aceites esenciales destilados al vapor, detallando siempre su origen y proceso.',
       photoDisclosure: 'Cosecha y artesanía botánica marroquí — Souss-Massa y montañas del Atlas.',
+      courtyardImageAlt: 'Aceite de Comino Negro, Aceite de Argán Cosmético, Agua de Rosa Damascena y Arcilla Rhassoul AtlasBotany sobre una mesa con mantel de lino en el patio soleado de un riad marroquí',
+      cooperativeImageAlt: 'Tres mujeres marroquíes con pañuelos partiendo semillas de argán con piedras mientras conversan con ligeras sonrisas en un taller cooperativo soleado, rodeadas de cestas tejidas, cuencos de barro y un molino de piedra',
       pillars: [
         { number: '01.', title: 'Identidad clara', text: 'Aceites portadores, culinarios, macerados, mezclas y aceites esenciales aparecen diferenciados.' },
         { number: '02.', title: 'Transparencia documental', text: 'Compartimos fichas de lote e información de origen directamente bajo solicitud.' },

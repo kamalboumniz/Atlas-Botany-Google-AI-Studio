@@ -1,14 +1,11 @@
+import { SKU_IMAGE_BASES } from '../data/assets.ts';
 import { CATALOG, getActiveCollections, isOilProduct } from '../data/catalog.ts';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog.ts';
 import { TRANSLATIONS } from '../data/translations.ts';
 import type { CatalogProduct, Language } from '../types.ts';
 
 const DEFAULT_BASE_URL = 'https://atlasbotany.ai.studio';
-export const CATALOG_LAST_UPDATED = '2026-12-27';
-
-const VERIFIED_IMAGE_PATH_MAP: Record<string, string> = {
-  argan: '/images/cosmetic-argan-1200.webp',
-};
+export const CATALOG_LAST_UPDATED = '2026-12-29';
 
 const CATEGORY_LABELS: Record<string, Record<Language, string>> = {
   facial: {
@@ -60,11 +57,10 @@ export function buildProductSchema(
   const productUrl = `${cleanBase}/product/${encodeURIComponent(product.slug)}?lang=${lang}`;
   const hasAnyStock = product.variants.some((v) => v.inStock);
 
-  // CRITICAL: Only emit Product.image when the SKU has a verified matching photograph.
-  // Never emit generated/unverified preview renders as verified Product.image URLs.
-  const verifiedImageRel = product.verifiedPhoto
-    ? VERIFIED_IMAGE_PATH_MAP[product.imageArchetype]
-    : undefined;
+  // Only emit Product.image when the SKU has a verified matching photograph.
+  const skuImageBase = SKU_IMAGE_BASES[product.id];
+  const verifiedImageRel =
+    product.verifiedPhoto && skuImageBase ? `/images/${skuImageBase}-1200.webp` : undefined;
 
   const additionalProperty: Record<string, unknown>[] = [];
   if (isOil) {

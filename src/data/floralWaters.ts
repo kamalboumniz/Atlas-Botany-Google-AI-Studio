@@ -19,7 +19,7 @@ export const FLORAL_WATERS: GeneralProduct[] = [
     isNew: true,
     isBestSeller: true,
     pdoVerified: false,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'PDO documentation pending. Placeholder price and batch details await supplier verification.',
       fr: 'Documentation AOP en attente. Prix indicatif et lot à confirmer auprès du fournisseur.',
@@ -105,7 +105,7 @@ export const FLORAL_WATERS: GeneralProduct[] = [
     imageArchetype: 'floralWater',
     accentSwatch: '#D5C7A5',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'Exact Moroccan harvest region, supplier documents, and retail price pending confirmation.',
       fr: 'Région exacte de récolte, documents fournisseur et tarif en attente de confirmation.',

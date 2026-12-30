@@ -40,7 +40,7 @@ export const EN_TRANSLATION: TranslationPack = {
       listenStory: 'Listen to overview',
       stopAudio: 'Stop audio',
       imageCaption: 'AtlasBotany collection · Clear glass botanical oils, floral waters & hammam essentials',
-      imageAlt: 'AtlasBotany clear glass dropper bottles and Moroccan botanical collection against a sunlit mountain backdrop',
+      imageAlt: 'AtlasBotany Damask Rose Water, Rhassoul Clay and Cosmetic Argan Oil on a carved travertine ledge against a zellige-tiled wall, with a mashrabiya screen at left',
     },
     stats: {
       oilsLabel: 'Catalog Size',
@@ -140,6 +140,8 @@ export const EN_TRANSLATION: TranslationPack = {
       heading: 'Sourced across distinct Moroccan regions and extraction methods.',
       body: 'Our collection brings together cold-pressed seed and nut oils, culinary pressings, petal-infused argan macerates, and steam-distilled essential oils. Every formula keeps its origin, plant part, and extraction method clear and transparent.',
       photoDisclosure: 'Moroccan harvest & botanical workshop — Souss-Massa & Atlas regions.',
+      courtyardImageAlt: 'AtlasBotany Black Seed Oil, Cosmetic Argan Oil, Damask Rose Water and Rhassoul Clay on a linen-covered table in a sunlit Moroccan riad courtyard',
+      cooperativeImageAlt: 'Three Moroccan women in headscarves cracking argan kernels with stones while talking with slight smiles in a sunlit cooperative room, surrounded by woven baskets, clay bowls, and a stone quern',
       pillars: [
         { number: '01.', title: 'Clear product identity', text: 'Carrier oils, culinary oils, petal macerates, blends, and essential oils are kept distinct so you know exactly what is inside each bottle.' },
         { number: '02.', title: 'Transparent records', text: 'Batch records and origin documentation are kept concise and shared directly upon request without exaggerated claims.' },

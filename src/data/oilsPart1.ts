@@ -15,7 +15,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'July – September',
     shelfLifeMonths: 24,
     imageArchetype: 'prickly',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography highlighting the pale yellow-green hue of cold-pressed prickly pear seed oil.',
       fr: 'Photographie de studio en lumière naturelle mettant en valeur la teinte jaune-vert pâle de l’huile de pépins de figue de Barbarie.',
@@ -96,7 +96,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'June – August',
     shelfLifeMonths: 30,
     imageArchetype: 'argan',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography of unroasted golden cosmetic argan oil in clear glass.',
       fr: 'Photographie de studio en lumière naturelle de l’huile d’argan cosmétique dorée non torréfiée en verre transparent.',
@@ -187,7 +187,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'April – May',
     shelfLifeMonths: 24,
     imageArchetype: 'rose',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography showing the golden hue of Damask rose petals macerated in argan oil.',
       fr: 'Photographie de studio en lumière naturelle montrant la teinte dorée des pétales de rose de Damas macérés dans l’huile d’argan.',
@@ -275,7 +275,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'September – November',
     shelfLifeMonths: 18,
     imageArchetype: 'rose',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography of pale-to-golden yellow pomegranate seed oil in clear glass.',
       fr: 'Photographie de studio en lumière naturelle de l’huile de pépins de grenade jaune pâle à dorée.',
@@ -354,7 +354,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'September – October',
     shelfLifeMonths: 18,
     imageArchetype: 'argan',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#C67B3E',
     variants: [
       { size: '30 ml', priceEur: 30, inStock: true },
@@ -425,7 +425,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'October – November',
     shelfLifeMonths: 24,
     imageArchetype: 'argan',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#C6952B',
     variants: [
       { size: '30 ml', priceEur: 44, inStock: true },
@@ -496,7 +496,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'June – July',
     shelfLifeMonths: 24,
     imageArchetype: 'botanical',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography presenting translucent amber-brown cold-pressed nigella seed oil in clear glass.',
       fr: 'Photographie de studio en lumière naturelle présentant l’huile de nigelle ambrée brune translucide en verre transparent.',
@@ -577,7 +577,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'Year-Round / Spring Peak',
     shelfLifeMonths: 36,
     imageArchetype: 'botanical',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography of clear pale-yellow steam-distilled rosemary essential oil.',
       fr: 'Photographie de studio en lumière naturelle de l’huile essentielle de romarin jaune pâle et limpide.',
@@ -665,7 +665,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'August – September',
     shelfLifeMonths: 24,
     imageArchetype: 'argan',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#E9DFB8',
     variants: [
       { size: '100 ml', priceEur: 18, inStock: true },
@@ -736,7 +736,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'October – December',
     shelfLifeMonths: 36,
     imageArchetype: 'botanical',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#E4D29A',
     variants: [
       { size: '100 ml', priceEur: 17, inStock: true },
@@ -807,7 +807,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'Autumn / Small Batch',
     shelfLifeMonths: 24,
     imageArchetype: 'prickly',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#B4A95B',
     variants: [
       { size: '50 ml', priceEur: 26, inStock: true },
@@ -878,7 +878,7 @@ export const OILS_PART_1: OilProduct[] = [
     harvestSeason: 'Summer Harvest',
     shelfLifeMonths: 18,
     imageArchetype: 'argan',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'Food-grade compliance, allergen labeling, and nutrition facts panel must be approved before live retail sales.',
       fr: 'La conformité alimentaire, l’étiquetage allergènes et le tableau nutritionnel doivent être validés avant la vente.',

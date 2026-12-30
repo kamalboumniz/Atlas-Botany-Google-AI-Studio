@@ -40,7 +40,7 @@ export const ZH_TRANSLATION: TranslationPack = {
       listenStory: '收听简介',
       stopAudio: '停止播放',
       imageCaption: 'AtlasBotany 全系列 · 透明玻璃瓶装植萃油、花水纯露与浴仪护理',
-      imageAlt: 'AtlasBotany 透明玻璃滴管瓶与摩洛哥山景自然光展示图',
+      imageAlt: 'AtlasBotany 大马士革玫瑰纯露、摩洛哥熔岩泥与护肤阿甘油陈列于雕刻洞石台面，背景为泽利格瓷砖墙，左侧为木雕花窗',
     },
     stats: {
       oilsLabel: '目录数量',
@@ -140,6 +140,8 @@ export const ZH_TRANSLATION: TranslationPack = {
       heading: '汇集摩洛哥不同产区与工艺的植物油。',
       body: '我们的系列严格区分冷压籽仁油、膳食油、阿甘油花瓣浸泡油与蒸汽蒸馏单方精油，清晰标注每一款产品的产地与工艺。',
       photoDisclosure: '摩洛哥传统采收与植萃手作 — 苏斯-马萨与阿特拉斯产区。',
+      courtyardImageAlt: 'AtlasBotany 黑种草籽油、护肤阿甘油、大马士革玫瑰纯露与摩洛哥熔岩泥摆放于阳光明媚的摩洛哥庭院亚麻桌面上',
+      cooperativeImageAlt: '三位戴头巾的摩洛哥女性在阳光明亮的合作社作坊内微笑交谈，并用石头敲击阿甘果仁，身旁摆放着编织篮、陶碗与石磨',
       pillars: [
         { number: '01.', title: '明确产品属性', text: '基础油、膳食油、浸泡油、调配油与精油分门别类，避免混淆。' },
         { number: '02.', title: '透明记录', text: '产地说明与批次资料可应要求直接提供，绝不夸大。' },

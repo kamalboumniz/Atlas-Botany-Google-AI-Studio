@@ -24,7 +24,7 @@ export const ALOE_PRODUCTS: GeneralProduct[] = [
     accentSwatch: '#7C9A6E',
     featured: true,
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'Decolorized, aloin-free inner-leaf fillet specification, exact stabilizer ratio, and batch certificate pending supplier confirmation.',
       fr: 'Spécification pulpe interne sans aloïne, dosage du stabilisant et certificat de lot en attente de confirmation fournisseur.',
@@ -155,7 +155,7 @@ export const ALOE_PRODUCTS: GeneralProduct[] = [
     imageArchetype: 'floralWater',
     accentSwatch: '#98A887',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'Aloin-free inner-leaf aloe juice and Kelâat M’Gouna hydrosol blend ratio and batch documents pending supplier verification.',
       fr: 'Proportion jus interne d’aloès sans aloïne / hydrolat de Kelâat M’Gouna et fiches de lot à confirmer.',

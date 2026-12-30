@@ -1852,7 +1852,7 @@ export default function App() {
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={USER_ATTACHED_BASES.courtyardShowcase}
-                      alt={t.hero.imageAlt}
+                      alt={t.cooperative.courtyardImageAlt}
                       width={1200}
                       height={670}
                       sizes="(max-width: 1024px) 100vw, 42vw"
@@ -1864,7 +1864,7 @@ export default function App() {
                   <div className="aspect-[16/10] w-full overflow-hidden bg-[#ECEFE8]">
                     <ResponsivePicture
                       base={MEDIA_IMAGE_BASES.cooperative}
-                      alt={t.cooperative.heading}
+                      alt={t.cooperative.cooperativeImageAlt}
                       width={1200}
                       height={750}
                       sizes="(max-width: 1024px) 100vw, 42vw"

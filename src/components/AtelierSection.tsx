@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Film, Loader2, Music, Pause, Play, Square, Volume2 } from 'lucide-react';
-import { MEDIA_IMAGE_BASES, USER_ATTACHED_ASSETS, USER_ATTACHED_BASES } from '../data/assets';
+import { MEDIA_IMAGE_BASES, USER_ATTACHED_BASES } from '../data/assets';
 import { ResponsivePicture } from './BotanicalVisual';
 import { OILS } from '../data/oils';
 import { TRANSLATIONS } from '../data/translations';
@@ -71,19 +71,6 @@ const SLIDE_KEYS: {
       es: '04 · Colección AtlasBotany — patio marroquí',
       zh: '04 · AtlasBotany 系列 — 摩洛哥庭院陈列',
       ar: '04 · مجموعة أطلس بوتاني — عرض في فناء مغربي',
-    },
-  },
-  {
-    id: 'mockup',
-    src: USER_ATTACHED_ASSETS.conceptMockup,
-    fit: 'contain',
-    captionByLang: {
-      en: '05 · Editorial identity — AtlasBotany visual study and Moroccan palette',
-      fr: '05 · Identité éditoriale — étude visuelle AtlasBotany et palette marocaine',
-      de: '05 · Markenidentität — AtlasBotany-Gestaltung und marokkanische Farbpalette',
-      es: '05 · Identidad editorial — estudio visual AtlasBotany y paleta marroquí',
-      zh: '05 · 品牌视觉美学 — AtlasBotany 摩洛哥色彩与版式',
-      ar: '05 · الهوية البصرية — لوحة ألوان وطابع أطلس بوتاني المغربي',
     },
   },
 ];

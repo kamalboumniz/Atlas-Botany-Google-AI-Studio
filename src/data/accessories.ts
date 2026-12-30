@@ -14,7 +14,7 @@ export const ACCESSORY_PRODUCTS: GeneralProduct[] = [
     imageArchetype: 'accessory',
     accentSwatch: '#9A6F47',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     material: {
       en: 'Natural Atlas cedar wood with smooth, wide-spaced teeth.',
       fr: 'Bois de cèdre de l’Atlas naturel à dents larges et lisses.',
@@ -113,7 +113,7 @@ export const ACCESSORY_PRODUCTS: GeneralProduct[] = [
     imageArchetype: 'accessory',
     accentSwatch: '#7E5427',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     material: {
       en: 'UV-filtering amber glass bottle with glass pipette and matte collar (blank, unlabelled).',
       fr: 'Flacon en verre ambré protecteur UV avec pipette en verre (vierge, sans étiquette).',
@@ -213,7 +213,7 @@ export const ACCESSORY_PRODUCTS: GeneralProduct[] = [
     accentSwatch: '#A6757D',
     isNew: true,
     notForConsumption: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     material: {
       en: 'Whole air-dried Rosa damascena buds, muted dusty pink with natural irregularities.',
       fr: 'Boutons entiers de Rosa damascena séchés à l’air, rose poudré naturel.',

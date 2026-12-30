@@ -20,7 +20,7 @@ export const SET_PRODUCTS: SetProduct[] = [
     featured: true,
     isNew: true,
     isBestSeller: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     components: [
       { productId: 'beldi-black-soap', size: 'Natural 250 g', quantity: 1 },
       { productId: 'rhassoul-clay', size: '200 g', quantity: 1 },
@@ -109,7 +109,7 @@ export const SET_PRODUCTS: SetProduct[] = [
     imageArchetype: 'set',
     accentSwatch: '#C69D52',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     components: [
       { productId: 'cosmetic-argan', size: '50 ml', quantity: 1, shareRatio: 0.2, displaySize: '10 ml' },
       { productId: 'prickly-pear-seed', size: '30 ml', quantity: 1, shareRatio: 1 / 3, displaySize: '10 ml' },
@@ -199,7 +199,7 @@ export const SET_PRODUCTS: SetProduct[] = [
     imageArchetype: 'set',
     accentSwatch: '#C99AA2',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     components: [
       { productId: 'damask-rose-water', size: '100 ml', quantity: 1 },
       { productId: 'rhassoul-clay', size: '200 g', quantity: 1 },
@@ -288,7 +288,7 @@ export const SET_PRODUCTS: SetProduct[] = [
     imageArchetype: 'set',
     accentSwatch: '#6D7A58',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     components: [
       { productId: 'rhassoul-clay', size: '200 g', quantity: 1 },
       { productId: 'amla-argan-hair', size: '50 ml', quantity: 1 },
@@ -377,7 +377,7 @@ export const SET_PRODUCTS: SetProduct[] = [
     accentSwatch: '#B48B8E',
     isNew: true,
     giftMessageAllowed: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     components: [
       { productId: 'damask-rose-water', size: '100 ml', quantity: 1 },
       { productId: 'cosmetic-argan', size: '50 ml', quantity: 1 },

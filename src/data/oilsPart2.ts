@@ -15,7 +15,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'October Early Harvest',
     shelfLifeMonths: 24,
     imageArchetype: 'prickly',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'Polyphenol and acidity lab values (>450 mg/kg, <0.28%) were removed until an independent batch COA is attached.',
       fr: 'Les valeurs de polyphénols et d’acidité ont été retirées jusqu’à fourniture d’un COA indépendant.',
@@ -94,7 +94,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'September',
     shelfLifeMonths: 24,
     imageArchetype: 'argan',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#C9AD62',
     variants: [
       { size: '100 ml', priceEur: 19, inStock: true },
@@ -165,7 +165,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'September – October',
     shelfLifeMonths: 15,
     imageArchetype: 'argan',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#A78448',
     variants: [
       { size: '100 ml', priceEur: 25, inStock: true },
@@ -236,7 +236,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'April Blossom Harvest',
     shelfLifeMonths: 36,
     imageArchetype: 'rose',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#E8DAA0',
     featured: true,
     variants: [
@@ -308,7 +308,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'Batch-based',
     shelfLifeMonths: 48,
     imageArchetype: 'botanical',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#C6A05A',
     variants: [
       { size: '30 ml', priceEur: 18, inStock: true },
@@ -379,7 +379,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'May – August',
     shelfLifeMonths: 24,
     imageArchetype: 'prickly',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#ECE89E',
     variants: [
       { size: '15 ml', priceEur: 24, inStock: true },
@@ -450,7 +450,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'May – July',
     shelfLifeMonths: 36,
     imageArchetype: 'botanical',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#D9C882',
     variants: [
       { size: '15 ml', priceEur: 21, inStock: true },
@@ -521,7 +521,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'August – September',
     shelfLifeMonths: 36,
     imageArchetype: 'blueTansy',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography of deep indigo-blue distilled blue tansy oil in clear glass.',
       fr: 'Photographie de studio en lumière naturelle de l’huile de tanaisie bleue indigo distillée en verre transparent.',
@@ -601,7 +601,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'Year-Round',
     shelfLifeMonths: 36,
     imageArchetype: 'prickly',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     photoNote: {
       en: 'Natural-light studio photography of colorless to pale-yellow eucalyptus leaf essential oil in clear glass.',
       fr: 'Photographie de studio en lumière naturelle de l’huile essentielle d’eucalyptus incolore à jaune pâle en verre transparent.',
@@ -680,7 +680,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'April – June',
     shelfLifeMonths: 36,
     imageArchetype: 'rose',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#EAE3AA',
     variants: [
       { size: '15 ml', priceEur: 20, inStock: true },
@@ -751,7 +751,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'May – June',
     shelfLifeMonths: 30,
     imageArchetype: 'rose',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     accentSwatch: '#EFE4A8',
     variants: [
       { size: '15 ml', priceEur: 27, inStock: true },
@@ -822,7 +822,7 @@ export const OILS_PART_2: OilProduct[] = [
     harvestSeason: 'October – November',
     shelfLifeMonths: 36,
     imageArchetype: 'botanical',
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'BLOCKED PENDING OWNER REVIEW: Confirm whether this SKU is pressed laurel berry oil (carrier), distilled laurel leaf essential oil, or a blend before finalizing color, category, and usage directions.',
       fr: 'BLOQUÉ EN ATTENTE DE VALIDATION : confirmer s’il s’agit d’huile pressée de baies de laurier, d’huile essentielle de feuilles ou d’un mélange avant de valider couleur, catégorie et mode d’emploi.',

@@ -169,6 +169,8 @@ export interface TranslationPack {
     heading: string;
     body: string;
     photoDisclosure: string;
+    courtyardImageAlt: string;
+    cooperativeImageAlt: string;
     pillars: { number: string; title: string; text: string }[];
   };
   atelier: {

@@ -2,8 +2,11 @@ import type { ImageArchetype } from '../types';
 
 export type ImageWidth = 400 | 800 | 1200;
 
+export const ASSET_VERSION = '20261229r2';
+
 export function imageUrl(base: string, width: ImageWidth = 800, ext: 'webp' | 'avif' = 'webp'): string {
-  return `/images/${base}-${width}.${ext}`;
+  const path = `/images/${base}-${width}.${ext}`;
+  return base === 'hero-showcase' ? path : `${path}?v=${ASSET_VERSION}`;
 }
 
 export function imageSrcSet(base: string, ext: 'webp' | 'avif'): string {
@@ -50,12 +53,10 @@ export const USER_ATTACHED_BASES = {
 
 export const USER_ATTACHED_ASSETS = {
   courtyardShowcase: imageUrl('courtyard-showcase', 1200, 'webp'),
-  conceptMockup: imageUrl('concept-mockup', 1200, 'webp'),
 } as const;
 
 /**
  * Base names inside /public/images/ for all 39 catalog SKUs (each available in 400/800/1200w WebP + AVIF).
- * All generated renders keep verifiedPhoto: false until real studio batch photography is supplied.
  */
 export const SKU_IMAGE_BASES: Record<string, string> = {
   'prickly-pear-seed': 'prickly-pear-seed',

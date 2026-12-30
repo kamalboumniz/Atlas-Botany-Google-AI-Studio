@@ -40,7 +40,7 @@ export const DE_TRANSLATION: TranslationPack = {
       listenStory: 'Überblick anhören',
       stopAudio: 'Audio stoppen',
       imageCaption: 'AtlasBotany-Kollektion · Pflanzenöle, Blütenwasser & Hammam-Pflege in Klarglas',
-      imageAlt: 'Klarglasflaschen von AtlasBotany und marokkanische Pflanzenkollektion vor sonnigen Bergen',
+      imageAlt: 'AtlasBotany Damaszener Rosenwasser, Rhassoul-Tonerde und Kosmetisches Arganöl auf einem geschnitzten Travertinsims vor einer Zellige-Fliesenwand mit Maschrabiyya-Gitter links',
     },
     stats: {
       oilsLabel: 'Katalog',
@@ -140,6 +140,8 @@ export const DE_TRANSLATION: TranslationPack = {
       heading: 'Aus verschiedenen Regionen und Herstellungsverfahren Marokkos.',
       body: 'Unsere Kollektion trennt klar zwischen kaltgepressten Samen- und Nussölen, Speiseölen, Blütenmazeraten in Arganöl und wasserdampfdestillierten ätherischen Ölen.',
       photoDisclosure: 'Marokkanische Ernte & traditionelles Handwerk — Souss-Massa & Atlasgebirge.',
+      courtyardImageAlt: 'AtlasBotany Schwarzkümmelöl, Kosmetisches Arganöl, Damaszener Rosenwasser und Rhassoul-Tonerde auf einem leinengedeckten Tisch in einem sonnigen marokkanischen Riad-Innenhof',
+      cooperativeImageAlt: 'Drei marokkanische Frauen mit Kopftüchern beim Knacken von Argankernen mit Steinen, die sich mit leichtem Lächeln in einem hellen Kooperativenraum unterhalten, umgeben von geflochtenen Körben, Tonschalen und einer Steinmühle',
       pillars: [
         { number: '01.', title: 'Klare Produktidentität', text: 'Trägeröle, Speiseöle, Mazerate, Mischungen und ätherische Öle werden eindeutig getrennt.' },
         { number: '02.', title: 'Transparente Nachweise', text: 'Herkunfts- und Chargenangaben teilen wir ehrlich und direkt auf Anfrage.' },

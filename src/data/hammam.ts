@@ -18,7 +18,7 @@ export const HAMMAM_PRODUCTS: GeneralProduct[] = [
     isNew: true,
     isBestSeller: true,
     notForConsumption: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'Sourced region stated accurately as Middle Atlas (not High Atlas). Batch testing, sieve fineness, and prices pending confirmation.',
       fr: 'Origine indiquée avec exactitude dans le Moyen Atlas (et non le Haut Atlas). Analyses, granulométrie et prix à confirmer.',
@@ -105,7 +105,7 @@ export const HAMMAM_PRODUCTS: GeneralProduct[] = [
     featured: true,
     isNew: true,
     isBestSeller: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     verificationNote: {
       en: 'Draft placeholder INCI, supplier docs, and prices pending confirmation. Eucalyptus variant requires allergen listing review before launch.',
       fr: 'INCI provisoire, documents et prix à confirmer. La variante Eucalyptus nécessite une revue des allergènes avant mise en ligne.',
@@ -190,7 +190,7 @@ export const HAMMAM_PRODUCTS: GeneralProduct[] = [
     imageArchetype: 'hammam',
     accentSwatch: '#3B3732',
     isNew: true,
-    verifiedPhoto: false,
+    verifiedPhoto: true,
     material: {
       en: 'Textured woven crêpe viscose fabric with snug elastic cuff.',
       fr: 'Tissu crêpe viscose texturé avec poignet élastique confortable.',
