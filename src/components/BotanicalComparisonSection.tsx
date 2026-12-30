@@ -4,6 +4,7 @@ import type { CatalogProduct, Currency, Language } from '../types.ts';
 import { CATALOG_BY_ID, getStartingPriceEur } from '../data/catalog.ts';
 import { CATALOG_LAST_UPDATED } from '../utils/seoSchema.ts';
 import { formatPrice } from '../data/translations.ts';
+import { trackEvent } from '../utils/analytics.ts';
 
 interface BotanicalComparisonSectionProps {
   lang: Language;
@@ -43,13 +44,13 @@ interface GuideCopy {
 const GUIDE_COPY: Record<Language, GuideCopy> = {
   en: {
     whyKicker: 'Why AtlasBotany',
-    whyHeading: 'Sourcing & Batch Transparency',
+    whyHeading: 'Why choose AtlasBotany for Moroccan botanicals?',
     whyIntro:
       'AtlasBotany is an independent Moroccan botanical house offering 39 single-origin oils, hydrosols, True Aloe soothing care, hammam essentials, sets, and tools—documented honestly with exact INCI names, Moroccan harvest regions, and zero fabricated ratings or unverified labels.',
     pillars: [
       {
         title: 'Direct Regional Terroirs',
-        detail: 'Sourced from Souss-Massa (argan & prickly pear), Kelâat M’Gouna in the Dadès Valley (damask rose), and the Moulouya Valley in the Middle Atlas (Jbel rhassoul clay).',
+        detail: 'Sourced from Souss-Massa (argan, prickly pear & True Aloe), Kelâat M’Gouna in the Dadès Valley (damask rose), and the Moulouya Valley in the Middle Atlas (Jbel rhassoul clay).',
       },
       {
         title: '100% Single-Ingredient Clarity',
@@ -69,7 +70,7 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
     compKicker: 'Botanical Comparison Guide',
     compHeading: 'How do Morocco’s core botanicals compare?',
     compBluf:
-      'Use the four direct comparisons below to pick the exact pressing, hydrosol, or extraction method for your routine without guesswork.',
+      'Use the five direct comparisons below to pick the exact pressing, hydrosol, aloin-free True Aloe gel, or extraction method for your routine without guesswork.',
     colPair: 'Comparison',
     colDifference: 'Key Difference (Origin & Method)',
     colBestChoice: 'How to Choose',
@@ -117,17 +118,27 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
         bestChoice:
           'Apply macerates directly (2–4 drops on damp skin); always dilute essential oils to 0.5–2% inside a carrier oil before touching skin or scalp.',
       },
+      {
+        id: 'aloe-vs-rose-water',
+        pairLabel: 'True Aloe Inner-Leaf Gel vs. Damask Rose Water',
+        leftId: 'aloe-vera-inner-gel',
+        rightId: 'damask-rose-water',
+        difference:
+          'True Aloe Gel (Aloe barbadensis Miller, aloin-free, ~99% water rich in polysaccharides) delivers cooling humectant relief. Damask Rose Water is a light steam-distilled floral hydrosol from Kelâat M’Gouna.',
+        bestChoice:
+          'Choose True Aloe Gel for sunburn, minor heat, post-shave, or irritated skin (external use only); choose Damask Rose Water for daily misting before oils or mixing with rhassoul clay.',
+      },
     ],
   },
   fr: {
     whyKicker: 'Pourquoi AtlasBotany',
-    whyHeading: 'Origine & Transparence des Lots',
+    whyHeading: 'Pourquoi choisir AtlasBotany pour vos soins marocains ?',
     whyIntro:
       'AtlasBotany est une maison botanique marocaine indépendante proposant 39 huiles d’origine unique, hydrolats, soins à l’aloès vrai, essentiels du hammam, coffrets et accessoires—avec noms INCI exacts, terroirs vérifiables et aucune promesse exagérée.',
     pillars: [
       {
         title: 'Terroirs Marocains Précis',
-        detail: 'Souss-Massa (argan et figue de barbarie), Kelâat M’Gouna dans la vallée du Dadès (rose de Damas) et vallée de la Moulouya dans le Moyen Atlas (rhassoul).',
+        detail: 'Souss-Massa (argan, figue de barbarie & aloès vrai), Kelâat M’Gouna dans la vallée du Dadès (rose de Damas) et vallée de la Moulouya dans le Moyen Atlas (rhassoul).',
       },
       {
         title: 'Transparence INCI Intégrale',
@@ -147,7 +158,7 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
     compKicker: 'Guide Comparatif Botanique',
     compHeading: 'Comment comparer les essentiels botaniques du Maroc ?',
     compBluf:
-      'Ces quatre comparaisons directes vous aident à choisir la bonne pression, le bon hydrolat ou le bon procédé d’extraction selon votre rituel.',
+      'Ces cinq comparaisons directes vous aident à choisir la bonne pression, le bon hydrolat, le gel d’aloès vrai ou le procédé adapté à votre rituel.',
     colPair: 'Comparaison',
     colDifference: 'Différence clé (Origine & Procédé)',
     colBestChoice: 'Comment choisir',
@@ -195,17 +206,27 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
         bestChoice:
           'Appliquez les macérats purs (2–4 gouttes sur peau humide) ; diluez toujours les huiles essentielles à 0,5–2 % dans une huile végétale.',
       },
+      {
+        id: 'aloe-vs-rose-water',
+        pairLabel: 'Gel d’Aloès Vrai vs. Eau de Rose de Damas',
+        leftId: 'aloe-vera-inner-gel',
+        rightId: 'damask-rose-water',
+        difference:
+          'Le Gel d’Aloès Vrai (Aloe barbadensis Miller sans aloïne, ~99 % d’eau riche en polysaccharides) rafraîchit et calme instantanément. L’Eau de Rose est un hydrolat floral léger de Kelâat M’Gouna.',
+        bestChoice:
+          'Choisissez le Gel d’Aloès après soleil, rasage ou échauffement cutané (usage externe) ; l’Eau de Rose en brume quotidienne ou avec le rhassoul.',
+      },
     ],
   },
   de: {
     whyKicker: 'Warum AtlasBotany',
-    whyHeading: 'Herkunft & Chargen-Transparenz',
+    whyHeading: 'Warum AtlasBotany für marokkanische Naturpflege wählen?',
     whyIntro:
       'AtlasBotany ist ein unabhängiges marokkanisches Botanik-Haus mit 39 sortenreinen Ölen, Hydrolaten, Echter Aloe-Pflege, Hammam-Klassikern, Sets und Accessoires—mit klaren INCI-Angaben, echten Regionen und ohne erfundene Bewertungen.',
     pillars: [
       {
         title: 'Direkte Regionen Marokkos',
-        detail: 'Souss-Massa (Argan & Kaktusfeige), Kelâat M’Gouna im Dadès-Tal (Damaszener-Rose) und Moulouya-Tal im Mittleren Atlas (Jbel-Rhassoul).',
+        detail: 'Souss-Massa (Argan, Kaktusfeige & Echte Aloe), Kelâat M’Gouna im Dadès-Tal (Damaszener-Rose) und Moulouya-Tal im Mittleren Atlas (Jbel-Rhassoul).',
       },
       {
         title: '100 % klare INCI-Deklaration',
@@ -225,7 +246,7 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
     compKicker: 'Botanischer Vergleich',
     compHeading: 'Wie unterscheiden sich Marokkos wichtigste Botanicals?',
     compBluf:
-      'Vier direkte Vergleiche zeigen auf einen Blick, welche Pressung, welches Hydrolat oder welches Verfahren zu Ihrer Pflege passt.',
+      'Fünf direkte Vergleiche zeigen auf einen Blick, welche Pressung, welches Hydrolat oder welches Aloe-Gel zu Ihrer Pflege passt.',
     colPair: 'Vergleich',
     colDifference: 'Wesentlicher Unterschied',
     colBestChoice: 'Empfehlung',
@@ -273,17 +294,27 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
         bestChoice:
           'Mazerate direkt auf feuchte Haut geben; ätherische Öle stets auf 0,5–2 % in einem Trägeröl verdünnen.',
       },
+      {
+        id: 'aloe-vs-rose-water',
+        pairLabel: 'Echtes Aloe-Vera-Gel vs. Damaszener-Rosenwasser',
+        leftId: 'aloe-vera-inner-gel',
+        rightId: 'damask-rose-water',
+        difference:
+          'Echtes Aloe-Blattgel (Aloe barbadensis Miller, aloinfrei, ~99 % Wasser reich an Polysacchariden) kühlt und beruhigt sofort. Rosenwasser aus Kelâat M’Gouna ist ein feines Blütenhydrolat.',
+        bestChoice:
+          'Aloe-Gel bei Sonnenbrand, leichter Reizung oder nach der Rasur (äußerlich); Rosenwasser täglich vor Gesichtsölen oder mit Rhassoul.',
+      },
     ],
   },
   es: {
     whyKicker: 'Por qué AtlasBotany',
-    whyHeading: 'Origen y Transparencia de Lote',
+    whyHeading: '¿Por qué elegir AtlasBotany para botánicos de Marruecos?',
     whyIntro:
       'AtlasBotany es una casa botánica marroquí independiente con 39 aceites de origen único, hidrolatos, cuidado de Aloe vera verdadero, esenciales de hammam, cofres y accesorios—con INCI exactos, regiones reales y cero reseñas inventadas.',
     pillars: [
       {
         title: 'Terruños Marroquíes Directos',
-        detail: 'Souss-Massa (argán e higo chumbo), Kelâat M’Gouna en el valle del Dadès (rosa de Damasco) y valle del Muluya en el Atlas Medio (rhassoul).',
+        detail: 'Souss-Massa (argán, higo chumbo y aloe verdadero), Kelâat M’Gouna en el valle del Dadès (rosa de Damasco) y valle del Muluya en el Atlas Medio (rhassoul).',
       },
       {
         title: 'Claridad de Ingrediente Único',
@@ -303,7 +334,7 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
     compKicker: 'Guía Comparativa Botánica',
     compHeading: '¿Cómo se comparan los botánicos clave de Marruecos?',
     compBluf:
-      'Cuatro comparaciones directas para elegir el prensado, hidrolato o método de extracción ideal para tu ritual diario.',
+      'Cinco comparaciones directas para elegir el prensado, hidrolato, gel de aloe verdadero o método ideal para tu ritual diario.',
     colPair: 'Comparación',
     colDifference: 'Diferencia clave (Origen y Método)',
     colBestChoice: 'Cómo elegir',
@@ -351,17 +382,27 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
         bestChoice:
           'Aplica macerados directamente (2–4 gotas); diluye siempre los aceites esenciales al 0,5–2 % en aceite portador.',
       },
+      {
+        id: 'aloe-vs-rose-water',
+        pairLabel: 'Gel de Aloe Verdadero vs. Agua de Rosa',
+        leftId: 'aloe-vera-inner-gel',
+        rightId: 'damask-rose-water',
+        difference:
+          'El Gel de Aloe Verdadero (Aloe barbadensis Miller sin aloína, ~99 % agua con polisacáridos) refresca y calma la piel. El Agua de Rosa de Kelâat M’Gouna es un tónico floral ligero al vapor.',
+        bestChoice:
+          'Elige Gel de Aloe para sol, calor leve o tras el afeitado (uso externo); Agua de Rosa como bruma diaria o con arcilla rhassoul.',
+      },
     ],
   },
   zh: {
     whyKicker: '为何选择 AtlasBotany',
-    whyHeading: '摩洛哥产地与批次透明标准',
+    whyHeading: '为什么选择 AtlasBotany 摩洛哥植物护理？',
     whyIntro:
       'AtlasBotany 是一家独立的摩洛哥植物护理品牌，提供 39 款单一产地植物油、纯露花水、真芦荟舒缓护理、摩洛哥浴护理、礼盒与自然器具——完整标注 INCI 成分与产地，不虚构评分与认证。',
     pillars: [
       {
         title: '明确产区直采',
-        detail: '苏斯-马萨（阿甘与仙人掌籽）、达德斯山谷卡拉特姆古纳（大马士革玫瑰）以及中阿特拉斯穆卢耶河谷（摩洛哥火山泥）。',
+        detail: '苏斯-马萨（阿甘、仙人掌籽与真芦荟）、达德斯山谷卡拉特姆古纳（大马士革玫瑰）以及中阿特拉斯穆卢耶河谷（摩洛哥火山泥）。',
       },
       {
         title: '100% 单一成分透明',
@@ -381,7 +422,7 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
     compKicker: '摩洛哥植物核心对比',
     compHeading: '摩洛哥经典植物成分该如何区分选择？',
     compBluf:
-      '以下四组直白对比，帮助您快速分清压榨方式、纯露差异与精油安全用法，轻松选出适合自己的日常护理。',
+      '以下五组直白对比，帮助您快速分清压榨方式、纯露、无芦荟素真芦荟胶与精油安全用法，轻松选出适合自己的日常护理。',
     colPair: '对比组合',
     colDifference: '核心差异（产地与工艺）',
     colBestChoice: '选购建议',
@@ -429,17 +470,27 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
         bestChoice:
           '浸泡油可取 2–4 滴直接按压于湿润肌肤；单方精油必须按 0.5–2% 稀释于基础油后再接触皮肤。',
       },
+      {
+        id: 'aloe-vs-rose-water',
+        pairLabel: '真芦荟内叶凝胶 vs. 大马士革玫瑰纯露',
+        leftId: 'aloe-vera-inner-gel',
+        rightId: 'damask-rose-water',
+        difference:
+          '真芦荟凝胶（Aloe barbadensis Miller，去芦荟素、含约 99% 水分与植物多糖）主打清凉舒缓保湿；卡拉特姆古纳玫瑰纯露为温和花香蒸馏水。',
+        bestChoice:
+          '晒后、轻微灼热、剃须后或泛红肌肤外用首选真芦荟凝胶；涂油前喷雾打底或调和火山泥选玫瑰纯露。',
+      },
     ],
   },
   ar: {
     whyKicker: 'لماذا أطلس بوتاني',
-    whyHeading: 'شفافية المصدر وتتبّع الدفعات',
+    whyHeading: 'لماذا تختار أطلس بوتاني للعناية النباتية المغربية؟',
     whyIntro:
       'أطلس بوتاني دار نباتية مغربية مستقلة تقدم 39 منتجاً أحادي المصدر من الزيوت ومياه الأزهار وعناية الألوفيرا الطبية ومستلزمات الحمام والمجموعات—بأسماء INCI دقيقة ومناطق حصاد حقيقية ودون تقييمات مصطنعة.',
     pillars: [
       {
         title: 'مناطق مغربية محددة بدقة',
-        detail: 'سوس ماسة (الأركان والتين الشوكي)، قلعة مكونة بوادي دادس (الورد الدمشقي)، ووادي ملوية بالأطلس المتوسط (غاسول جبل غاسول).',
+        detail: 'سوس ماسة (الأركان، التين الشوكي والألوفيرا الطبية)، قلعة مكونة بوادي دادس (الورد الدمشقي)، ووادي ملوية بالأطلس المتوسط (غاسول جبل غاسول).',
       },
       {
         title: 'وضوح تام في المكونات (INCI)',
@@ -459,7 +510,7 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
     compKicker: 'دليل المقارنة النباتية',
     compHeading: 'كيف تفرّق بين أهم المنتجات النباتية المغربية؟',
     compBluf:
-      'أربع مقارنات واضحة تساعدك على اختيار نوع العصر أو الماء الزهري أو طريقة الاستخلاص الأنسب لروتينك اليومي.',
+      'خمس مقارنات واضحة تساعدك على اختيار نوع العصر أو الماء الزهري أو جل الألوفيرا الطبية الأنسب لروتينك اليومي.',
     colPair: 'المقارنة',
     colDifference: 'الفرق الأساسي (المصدر والطريقة)',
     colBestChoice: 'كيف تختار',
@@ -507,6 +558,16 @@ const GUIDE_COPY: Record<Language, GuideCopy> = {
         bestChoice:
           'ضع المنقوع مباشرة (2–4 قطرات على بشرة رطبة)؛ وخفّف الزيوت العطرية دائماً بنسبة 0.5–2% داخل زيت حامل.',
       },
+      {
+        id: 'aloe-vs-rose-water',
+        pairLabel: 'جل الألوفيرا الطبية مقابل ماء الورد الدمشقي',
+        leftId: 'aloe-vera-inner-gel',
+        rightId: 'damask-rose-water',
+        difference:
+          'جل لب الألوفيرا (Aloe barbadensis Miller، خالٍ من الألوين وبنسبة ~99% ماء غني بالسكريات المتعددة) يبرّد ويهدّئ البشرة؛ وماء الورد مقطر زهري خفيف من قلعة مكونة.',
+        bestChoice:
+          'اختر جل الألوفيرا لحروق الشمس الخفيفة وتهدئة البشرة بعد الحلاقة (للاستعمال الخارجي)؛ وماء الورد للترطيب اليومي أو خلط الغاسول.',
+      },
     ],
   },
 };
@@ -525,7 +586,7 @@ export const BotanicalComparisonSection: React.FC<BotanicalComparisonSectionProp
       className="scroll-mt-44 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-6 space-y-10"
     >
       {/* Part 1: Why AtlasBotany / Sourcing & Batch Transparency + Spa & Wholesale CTA */}
-      <div className="bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_12px_32px_-20px_rgba(24,29,21,0.14)] p-6 sm:p-9 lg:p-11">
+      <article className="bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_12px_32px_-20px_rgba(24,29,21,0.14)] p-6 sm:p-9 lg:p-11">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#E3E9DD]">
           <div className="max-w-3xl space-y-2.5">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#74562B] font-semibold">
@@ -541,7 +602,11 @@ export const BotanicalComparisonSection: React.FC<BotanicalComparisonSectionProp
           <div className="shrink-0 space-y-2">
             <button
               type="button"
-              onClick={onOpenWholesale}
+              data-analytics-event="cta_click"
+              onClick={() => {
+                trackEvent('cta_click', { cta_name: 'spa_wholesale_inquiry', location: 'botanical_guide', lang });
+                onOpenWholesale();
+              }}
               className="group inline-flex items-center gap-2 px-6 py-3.5 bg-[#23301B] text-[#FDFCF9] hover:bg-[#151C12] text-xs uppercase tracking-[0.15em] font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap"
             >
               <span>{copy.wholesaleCta}</span>
@@ -564,10 +629,10 @@ export const BotanicalComparisonSection: React.FC<BotanicalComparisonSectionProp
             </div>
           ))}
         </div>
-      </div>
+      </article>
 
-      {/* Part 2: 4-Pair Direct Botanical Comparison Table */}
-      <div className="bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_12px_32px_-20px_rgba(24,29,21,0.14)] p-6 sm:p-9 lg:p-11">
+      {/* Part 2: 5-Pair Direct Botanical Comparison Table */}
+      <article className="bg-[#FDFCF9] border border-[#BAC6B0] shadow-[0_12px_32px_-20px_rgba(24,29,21,0.14)] p-6 sm:p-9 lg:p-11">
         <div className="max-w-3xl space-y-2.5 mb-8">
           <p className="text-[11px] uppercase tracking-[0.2em] text-[#74562B] font-semibold">
             {copy.compKicker}
@@ -612,7 +677,10 @@ export const BotanicalComparisonSection: React.FC<BotanicalComparisonSectionProp
                         {leftProd && (
                           <button
                             type="button"
-                            onClick={() => onOpenProduct(leftProd)}
+                            onClick={() => {
+                              trackEvent('select_comparison_product', { product_id: leftProd.id, comparison_id: row.id, lang });
+                              onOpenProduct(leftProd);
+                            }}
                             className="text-start text-[11px] text-[#23301B] hover:text-[#74562B] underline underline-offset-4 cursor-pointer"
                           >
                             No.{leftProd.number} {leftProd.name[lang]}
@@ -621,7 +689,10 @@ export const BotanicalComparisonSection: React.FC<BotanicalComparisonSectionProp
                         {rightProd && (
                           <button
                             type="button"
-                            onClick={() => onOpenProduct(rightProd)}
+                            onClick={() => {
+                              trackEvent('select_comparison_product', { product_id: rightProd.id, comparison_id: row.id, lang });
+                              onOpenProduct(rightProd);
+                            }}
                             className="text-start text-[11px] text-[#23301B] hover:text-[#74562B] underline underline-offset-4 cursor-pointer"
                           >
                             No.{rightProd.number} {rightProd.name[lang]}
@@ -667,7 +738,7 @@ export const BotanicalComparisonSection: React.FC<BotanicalComparisonSectionProp
             AtlasBotany · 39 SKUs · Morocco
           </span>
         </div>
-      </div>
+      </article>
     </section>
   );
 };

@@ -3,7 +3,8 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import express, { type Request, type Response } from 'express';
+import zlib from 'zlib';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
 import { OILS } from './src/data/oils.ts';
 import {
@@ -168,6 +169,36 @@ function safeJsonLdString(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
+const OG_LOCALE_BY_LANG: Record<Language, string> = {
+  en: 'en_US',
+  fr: 'fr_FR',
+  de: 'de_DE',
+  es: 'es_ES',
+  zh: 'zh_CN',
+  ar: 'ar_MA',
+};
+
+function fitMetaText(input: string, maxLen: number): string {
+  const clean = input.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const trimmed = lastSpace > Math.floor(maxLen * 0.6) ? slice.slice(0, lastSpace) : slice;
+  return `${trimmed.replace(/[,;:–—-]+$/, '').trim()}…`;
+}
+
+function fitMetaTitle(primary: string, brandSuffix = ' — AtlasBotany', maxLen = 60): string {
+  const clean = primary.replace(/\s+/g, ' ').trim();
+  if (clean.includes('AtlasBotany')) {
+    return fitMetaText(clean, maxLen);
+  }
+  const combined = `${clean}${brandSuffix}`;
+  if (combined.length <= maxLen) return combined;
+  const shortSuffix = ' | AtlasBotany';
+  const maxPrimary = Math.max(12, maxLen - shortSuffix.length);
+  return `${fitMetaText(clean, maxPrimary)}${shortSuffix}`;
+}
+
 function renderCrawlerFallbackHtml(
   lang: Language,
   baseUrl: string,
@@ -178,6 +209,24 @@ function renderCrawlerFallbackHtml(
   const t = TRANSLATIONS[lang];
   const ct = CATALOG_TRANSLATIONS[lang];
   const collections = getActiveCollections(CATALOG);
+
+  const navLinks = collections
+    .map(
+      (c) =>
+        `<a href="${escapeHtml(`${baseUrl}/shop/${c.id}?lang=${lang}`)}">${escapeHtml(ct.collections[c.id])}</a>`
+    )
+    .join(' · ');
+
+  const headerHtml = `<header>
+    <nav aria-label="Primary navigation">
+      <a href="${escapeHtml(`${baseUrl}/?lang=${lang}`)}"><strong>AtlasBotany</strong></a> — ${navLinks}
+    </nav>
+  </header>`;
+
+  const footerHtml = `<footer>
+    <p><strong>AtlasBotany</strong> — Single-origin Moroccan botanical oils, hydrosols, True Aloe soothing care, and traditional hammam rituals. Free EU &amp; international shipping from €${FREE_SHIPPING_THRESHOLD_EUR} (€${FLAT_SHIPPING_FEE_EUR.toFixed(2)} flat rate below). 14-day returns on unopened bottles. Contact: <a href="mailto:contact@atlasbotany.com">contact@atlasbotany.com</a>.</p>
+    <p><a href="${escapeHtml(`${baseUrl}/llms.txt`)}">llms.txt</a> · <a href="${escapeHtml(`${baseUrl}/sitemap.xml`)}">sitemap.xml</a> · <a href="${escapeHtml(`${baseUrl}/api/catalog.json?lang=${lang}`)}">Catalog JSON</a></p>
+  </footer>`;
 
   if (activeProduct) {
     const variantsHtml = activeProduct.variants
@@ -190,20 +239,24 @@ function renderCrawlerFallbackHtml(
       'inci' in activeProduct && activeProduct.inci
         ? `<p><strong>INCI:</strong> ${escapeHtml(activeProduct.inci)}</p>`
         : '';
-    return `<main data-ssr-crawler-view="true">
-      <nav aria-label="Breadcrumb"><a href="${escapeHtml(`${baseUrl}/?lang=${lang}`)}">AtlasBotany</a> / <a href="${escapeHtml(`${baseUrl}/shop/${activeProduct.collection || 'oils'}?lang=${lang}`)}">${escapeHtml(ct.collections[activeProduct.collection || 'oils'])}</a></nav>
-      <h1>${escapeHtml(activeProduct.name[lang])}</h1>
-      <p>${escapeHtml(activeProduct.subtitle[lang])}</p>
-      <p>${escapeHtml(activeProduct.description[lang])}</p>
-      ${inciLine}
-      <p><strong>Origin:</strong> ${escapeHtml(activeProduct.region)}</p>
-      <h2>Sizes &amp; Prices (EUR)</h2>
-      <ul>${variantsHtml}</ul>
-      <h2>Ritual</h2>
-      <p>${escapeHtml(activeProduct.ritual[lang])}</p>
-      <h2>Safety</h2>
-      <p>${escapeHtml(activeProduct.safetyNote[lang])}</p>
-    </main>`;
+    return `${headerHtml}
+    <main data-ssr-crawler-view="true">
+      <article>
+        <nav aria-label="Breadcrumb"><a href="${escapeHtml(`${baseUrl}/?lang=${lang}`)}">AtlasBotany</a> / <a href="${escapeHtml(`${baseUrl}/shop/${activeProduct.collection || 'oils'}?lang=${lang}`)}">${escapeHtml(ct.collections[activeProduct.collection || 'oils'])}</a></nav>
+        <h1>${escapeHtml(activeProduct.name[lang])}</h1>
+        <p>${escapeHtml(activeProduct.subtitle[lang])}</p>
+        <p>${escapeHtml(activeProduct.description[lang])}</p>
+        ${inciLine}
+        <p><strong>Origin:</strong> ${escapeHtml(activeProduct.region)}</p>
+        <h2>Sizes &amp; Prices (EUR)</h2>
+        <ul>${variantsHtml}</ul>
+        <h2>How to use this botanical</h2>
+        <p>${escapeHtml(activeProduct.ritual[lang])}</p>
+        <h2>Safety &amp; storage guidance</h2>
+        <p>${escapeHtml(activeProduct.safetyNote[lang])}</p>
+      </article>
+    </main>
+    ${footerHtml}`;
   }
 
   const visibleProducts = CATALOG.filter((p) => {
@@ -212,11 +265,11 @@ function renderCrawlerFallbackHtml(
     return true;
   });
 
-  const heading = activeCollection
-    ? `${ct.collections[activeCollection]} — AtlasBotany`
+  const pageH1 = activeCollection
+    ? `${ct.collections[activeCollection]} — Single-Origin Moroccan Botanicals`
     : activeUseArea
-      ? `${ct.useAreas[activeUseArea]} — AtlasBotany`
-      : `AtlasBotany — ${t.hero.title}`;
+      ? `${ct.useAreas[activeUseArea]} — Moroccan Botanical Care`
+      : 'Single-Origin Moroccan Botanical Oils, Hydrosols & Hammam Rituals';
 
   const collectionLinks = collections
     .map(
@@ -229,19 +282,19 @@ function renderCrawlerFallbackHtml(
     .map((p) => {
       const low = getStartingPriceEur(p);
       const inci = 'inci' in p && p.inci ? ` (${escapeHtml(p.inci)})` : '';
-      return `<li><a href="${escapeHtml(`${baseUrl}/product/${encodeURIComponent(p.slug)}?lang=${lang}`)}">No.${escapeHtml(p.number)} ${escapeHtml(p.name[lang])}</a>${inci} — From €${low.toFixed(2)} · ${escapeHtml(p.region)}. ${escapeHtml(p.subtitle[lang])}</li>`;
+      return `<li><article><h3><a href="${escapeHtml(`${baseUrl}/product/${encodeURIComponent(p.slug)}?lang=${lang}`)}">No.${escapeHtml(p.number)} ${escapeHtml(p.name[lang])}</a></h3><p>${escapeHtml(p.subtitle[lang])}${inci} — From €${low.toFixed(2)} · ${escapeHtml(p.region)}.</p></article></li>`;
     })
     .join('');
 
   const hammamSteps = ct.hammamBand.steps
     .map(
       (s) =>
-        `<li><strong>${escapeHtml(s.number)} ${escapeHtml(s.title)}:</strong> ${escapeHtml(s.text)}</li>`
+        `<li><h3>${escapeHtml(s.number)} ${escapeHtml(s.title)}</h3><p>${escapeHtml(s.text)}</p></li>`
     )
     .join('');
 
   const faqHtml = [...t.faq.items, ...ct.extraFaq]
-    .map((f) => `<dt>${escapeHtml(f.q)}</dt><dd>${escapeHtml(f.a)}</dd>`)
+    .map((f) => `<article><h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></article>`)
     .join('');
 
   const comparisonPairs = [
@@ -265,6 +318,11 @@ function renderCrawlerFallbackHtml(
       diff: 'Botanical macerates infuse whole flowers into carrier oil (ready to apply neat). Essential oils are concentrated steam distillates that must be diluted to 0.5–2% in a carrier oil.',
       ids: ['damask-rose-elixir', 'rosemary-essential'],
     },
+    {
+      pair: 'True Aloe Inner-Leaf Gel vs. Damask Rose Water',
+      diff: 'True Aloe Inner-Leaf Gel (Aloe barbadensis Miller, aloin-free, ~99% water rich in polysaccharides) cools sunburn, minor heat, and post-shave irritation. Damask Rose Water is a light steam-distilled floral toner for daily misting and rhassoul clay masks.',
+      ids: ['aloe-vera-inner-gel', 'damask-rose-water'],
+    },
   ];
   const comparisonRows = comparisonPairs
     .map((row) => {
@@ -277,16 +335,25 @@ function renderCrawlerFallbackHtml(
     })
     .join('');
 
-  return `<main data-ssr-crawler-view="true">
-    <h1>Single-Origin Moroccan Botanical Oils, Hydrosols &amp; Hammam Rituals — ${escapeHtml(heading)}</h1>
-    <p>AtlasBotany is an independent Moroccan botanical house offering ${CATALOG.length} single-origin botanical oils, hydrosol floral waters, traditional hammam essentials, curated ritual sets (including the €39 Oil Discovery Set), and natural accessories across 6 languages. ${escapeHtml(t.hero.subtitle)} EU &amp; international shipping: free from €${FREE_SHIPPING_THRESHOLD_EUR} (€${FLAT_SHIPPING_FEE_EUR.toFixed(2)} flat rate below €${FREE_SHIPPING_THRESHOLD_EUR}); order inquiries answered within 24 hours; batch &amp; COA docs available on request.</p>
+  return `${headerHtml}
+  <main data-ssr-crawler-view="true">
+    <h1>${escapeHtml(pageH1)}</h1>
+    <p>${escapeHtml(t.hero.subtitle)} EU &amp; international shipping: free from €${FREE_SHIPPING_THRESHOLD_EUR} (€${FLAT_SHIPPING_FEE_EUR.toFixed(2)} flat rate below €${FREE_SHIPPING_THRESHOLD_EUR}); order inquiries answered within 24 hours; batch &amp; COA docs available on request.</p>
     <p>Catalog last updated: <time datetime="${CATALOG_LAST_UPDATED}">${CATALOG_LAST_UPDATED}</time>.</p>
     <section><h2>Shop by Type (${collections.length} Collections)</h2><ul>${collectionLinks}</ul></section>
-    <section id="botanical-guide"><h2>Why AtlasBotany — Sourcing &amp; Batch Transparency</h2><p>Direct regional Moroccan sourcing across Souss-Massa, Kelâat M’Gouna (Dadès Valley), and Moulouya Valley (Middle Atlas), with 100% single-ingredient INCI transparency, batch COA sheets on request, and spa &amp; wholesale inquiries.</p><h2>How do Morocco’s core botanicals compare?</h2><table><thead><tr><th>Comparison</th><th>Key Difference</th><th>Products &amp; Starting Price</th></tr></thead><tbody>${comparisonRows}</tbody></table></section>
+    <section id="botanical-guide">
+      <article>
+        <h2>Why choose AtlasBotany for Moroccan botanicals?</h2>
+        <p>AtlasBotany sources directly from Souss-Massa (argan, prickly pear &amp; True Aloe), Kelâat M’Gouna in the Dadès Valley (damask rose), and the Moulouya Valley in the Middle Atlas (Jbel rhassoul clay), with 100% single-ingredient INCI transparency, batch COA sheets on request, and spa &amp; wholesale support.</p>
+        <h2>How do Morocco’s core botanicals compare?</h2>
+        <table><thead><tr><th>Comparison</th><th>Key Difference</th><th>Products &amp; Starting Price</th></tr></thead><tbody>${comparisonRows}</tbody></table>
+      </article>
+    </section>
     <section><h2>${escapeHtml(ct.catalogUi.heading)} (${visibleProducts.length})</h2><ul>${productItems}</ul></section>
     <section><h2>${escapeHtml(ct.hammamBand.heading)}</h2><p>${escapeHtml(ct.hammamBand.intro)}</p><ol>${hammamSteps}</ol></section>
-    <section><h2>${escapeHtml(t.faq.heading)}</h2><dl>${faqHtml}</dl></section>
-  </main>`;
+    <section><h2>${escapeHtml(t.faq.heading)}</h2>${faqHtml}</section>
+  </main>
+  ${footerHtml}`;
 }
 
 export function buildSitemapXml(baseUrl: string): string {
@@ -299,26 +366,28 @@ export function buildSitemapXml(baseUrl: string): string {
     )
       .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(`${cleanBase}/?lang=en`)}" />`)
       .join('\n');
-    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/?lang=${lang}`)}</loc>\n${alternates}\n    <changefreq>weekly</changefreq>\n    <priority>${lang === 'en' ? '1.0' : '0.9'}</priority>\n  </url>`);
+    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/?lang=${lang}`)}</loc>\n    <lastmod>${CATALOG_LAST_UPDATED}</lastmod>\n${alternates}\n    <changefreq>weekly</changefreq>\n    <priority>${lang === 'en' ? '1.0' : '0.9'}</priority>\n  </url>`);
   }
 
   for (const col of getActiveCollections(CATALOG)) {
-    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/shop/${col.id}?lang=en`)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.85</priority>\n  </url>`);
+    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/shop/${col.id}?lang=en`)}</loc>\n    <lastmod>${CATALOG_LAST_UPDATED}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.85</priority>\n  </url>`);
   }
 
   for (const area of getActiveUseAreas(CATALOG)) {
-    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/need/${area}?lang=en`)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
+    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/need/${area}?lang=en`)}</loc>\n    <lastmod>${CATALOG_LAST_UPDATED}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
   }
 
   for (const product of CATALOG) {
-    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/product/${encodeURIComponent(product.slug)}?lang=en`)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
+    urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/product/${encodeURIComponent(product.slug)}?lang=${langForSitemap}`)}</loc>\n    <lastmod>${CATALOG_LAST_UPDATED}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
   }
 
-  urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/llms.txt`)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
-  urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/llms-full.txt`)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/llms.txt`)}</loc>\n    <lastmod>${CATALOG_LAST_UPDATED}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${escapeHtml(`${cleanBase}/llms-full.txt`)}</loc>\n    <lastmod>${CATALOG_LAST_UPDATED}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
+
+const langForSitemap = 'en';
 
 export function injectLocalizedHeadAndJsonLd(
   html: string,
@@ -343,24 +412,34 @@ export function injectLocalizedHeadAndJsonLd(
   const schema = buildAtlasBotanyJsonLd(lang, baseUrl, activeProduct);
   const jsonTag = `<script id="atlasbotany-jsonld" type="application/ld+json">${safeJsonLdString(schema)}</script>`;
 
-  let title = t.seoTitle;
-  let description = t.seoDescription;
+  let title = fitMetaTitle(t.seoTitle, '', 60);
+  let description = fitMetaText(t.seoDescription, 155);
   let canonicalPath = `/?lang=${lang}`;
   let ogImage = `${baseUrl}/images/hero-showcase-1200.webp`;
+  let ogImageAlt = t.hero.imageAlt;
+  const ogType = activeProduct ? 'product' : 'website';
+  const ogLocale = OG_LOCALE_BY_LANG[lang] || 'en_US';
 
   if (activeProduct) {
-    title = `${activeProduct.name[lang]} — AtlasBotany`;
-    description = activeProduct.description[lang].slice(0, 158);
+    title = fitMetaTitle(activeProduct.name[lang], ' — AtlasBotany', 60);
+    description = fitMetaText(activeProduct.description[lang], 155);
     canonicalPath = `/product/${encodeURIComponent(activeProduct.slug)}?lang=${lang}`;
     const imgBase = SKU_IMAGE_BASES[activeProduct.id];
     if (imgBase) ogImage = `${baseUrl}/images/${imgBase}-1200.webp`;
+    ogImageAlt = `${activeProduct.name[lang]} — ${activeProduct.region}`;
   } else if (activeCollection) {
-    title = `${ct.collections[activeCollection]} — AtlasBotany`;
-    description = String(ct.collections[`${activeCollection}Desc` as keyof typeof ct.collections] || t.seoDescription).slice(0, 158);
+    title = fitMetaTitle(ct.collections[activeCollection], ' — AtlasBotany', 60);
+    description = fitMetaText(
+      String(ct.collections[`${activeCollection}Desc` as keyof typeof ct.collections] || t.seoDescription),
+      155
+    );
     canonicalPath = `/shop/${activeCollection}?lang=${lang}`;
   } else if (activeUseArea) {
-    title = `${ct.useAreas[activeUseArea]} — AtlasBotany`;
-    description = String(ct.useAreas[`${activeUseArea}Desc` as keyof typeof ct.useAreas] || t.seoDescription).slice(0, 158);
+    title = fitMetaTitle(ct.useAreas[activeUseArea], ' — AtlasBotany', 60);
+    description = fitMetaText(
+      String(ct.useAreas[`${activeUseArea}Desc` as keyof typeof ct.useAreas] || t.seoDescription),
+      155
+    );
     canonicalPath = `/need/${activeUseArea}?lang=${lang}`;
   }
 
@@ -387,15 +466,19 @@ export function injectLocalizedHeadAndJsonLd(
   let out = html
     .replace(/<html\s+lang="[^"]*"\s+dir="[^"]*"\s*>/i, `<html lang="${lang}" dir="${dir}">`)
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
-    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escapeHtml(description)}" />`)
+    .replace(/<meta\s+name="description"[\s\S]*?\/>/i, `<meta name="description" content="${escapeHtml(description)}" />`)
     .replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${robotsValue}" />`)
+    .replace(/<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="${ogType}" />`)
+    .replace(/<meta\s+property="og:locale"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:locale" content="${ogLocale}" />`)
     .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escapeHtml(title)}" />`)
-    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escapeHtml(description)}" />`)
+    .replace(/<meta\s+property="og:description"[\s\S]*?\/>/i, `<meta property="og:description" content="${escapeHtml(description)}" />`)
     .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`)
     .replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${escapeHtml(ogImage)}" />`)
+    .replace(/<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />`)
     .replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${escapeHtml(title)}" />`)
-    .replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${escapeHtml(description)}" />`)
+    .replace(/<meta\s+name="twitter:description"[\s\S]*?\/>/i, `<meta name="twitter:description" content="${escapeHtml(description)}" />`)
     .replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`)
+    .replace(/<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}" />`)
     .replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`);
 
   // Strip any pre-existing hreflang links and re-inject reciprocal set
@@ -418,6 +501,19 @@ export function injectLocalizedHeadAndJsonLd(
     `    <script id="atlasbotany-flags">window.__SHOW_OWNER_NOTES__=${showOwnerNotes ? 'true' : 'false'};</script>\n  </head>`
   );
 
+  // Load non-blocking Arabic or Simplified Chinese font stylesheet in SSR only for those locales
+  if (lang === 'ar') {
+    out = out.replace(
+      '</head>',
+      `    <link id="atlas-font-ar" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />\n  </head>`
+    );
+  } else if (lang === 'zh') {
+    out = out.replace(
+      '</head>',
+      `    <link id="atlas-font-zh" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />\n  </head>`
+    );
+  }
+
   // Inject semantic crawler-readable HTML inside #root (replaced automatically by React createRoot on client mount)
   const crawlerHtml = renderCrawlerFallbackHtml(lang, baseUrl, activeProduct, activeCollection, activeUseArea);
   out = out.replace('<div id="root"></div>', `<div id="root">${crawlerHtml}</div>`);
@@ -434,6 +530,7 @@ function renderNotFoundPage(req: Request): string {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>404 — AtlasBotany</title>
     <style>
       body { font-family: system-ui, -apple-system, sans-serif; background: #DCE3D5; color: #181D15; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; padding: 24px; }
@@ -453,9 +550,104 @@ function renderNotFoundPage(req: Request): string {
 </html>`;
 }
 
+const COMPRESSIBLE_CONTENT_TYPE =
+  /^(text\/|application\/(javascript|json|ld\+json|xml|xhtml\+xml)|image\/svg\+xml)/i;
+
+function compressionAndSecurityMiddleware(req: Request, res: Response, next: NextFunction) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  if (req.method === 'HEAD') {
+    next();
+    return;
+  }
+
+  const acceptEncoding = String(req.headers['accept-encoding'] || '');
+  const encoding: 'br' | 'gzip' | null = acceptEncoding.includes('br')
+    ? 'br'
+    : acceptEncoding.includes('gzip')
+      ? 'gzip'
+      : null;
+
+  if (!encoding) {
+    next();
+    return;
+  }
+
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+  const chunks: Buffer[] = [];
+  let passthrough = false;
+
+  const shouldCompress = () => {
+    if (res.getHeader('Content-Encoding')) return false;
+    const ct = String(res.getHeader('Content-Type') || '');
+    return COMPRESSIBLE_CONTENT_TYPE.test(ct);
+  };
+
+  res.write = ((chunk: unknown, ...rest: unknown[]) => {
+    if (passthrough) {
+      return (origWrite as (...args: unknown[]) => boolean)(chunk, ...rest);
+    }
+    if (!shouldCompress()) {
+      passthrough = true;
+      return (origWrite as (...args: unknown[]) => boolean)(chunk, ...rest);
+    }
+    if (chunk !== undefined && chunk !== null) {
+      const enc = typeof rest[0] === 'string' ? (rest[0] as BufferEncoding) : undefined;
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), enc));
+    }
+    return true;
+  }) as Response['write'];
+
+  res.end = ((chunk?: unknown, ...rest: unknown[]) => {
+    if (passthrough) {
+      return (origEnd as (...args: unknown[]) => Response)(chunk, ...rest);
+    }
+    if (!shouldCompress()) {
+      passthrough = true;
+      return (origEnd as (...args: unknown[]) => Response)(chunk, ...rest);
+    }
+    if (chunk !== undefined && chunk !== null && typeof chunk !== 'function') {
+      const enc = typeof rest[0] === 'string' ? (rest[0] as BufferEncoding) : undefined;
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), enc));
+    }
+    const raw = Buffer.concat(chunks);
+    if (raw.length < 1024) {
+      return origEnd(raw);
+    }
+    const compressed =
+      encoding === 'br'
+        ? zlib.brotliCompressSync(raw, {
+            params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
+          })
+        : zlib.gzipSync(raw, { level: 6 });
+
+    res.removeHeader('Content-Length');
+    res.setHeader('Content-Encoding', encoding);
+    res.vary('Accept-Encoding');
+    res.setHeader('Content-Length', String(compressed.length));
+    return origEnd(compressed);
+  }) as Response['end'];
+
+  next();
+}
+
+function setStaticAssetCacheHeaders(res: Response, filePath: string) {
+  const normalized = filePath.replace(/\\/g, '/');
+  if (normalized.includes('/assets/')) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (normalized.includes('/images/') || normalized.endsWith('/favicon.svg')) {
+    res.setHeader('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400');
+  } else {
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+  }
+}
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.use(compressionAndSecurityMiddleware);
   app.use(express.json({ limit: '1mb' }));
 
   // ---------- Dynamic Origin-Aware Discovery Files (never leak .run.app or stale domains) ----------
@@ -1357,7 +1549,12 @@ async function startServer() {
       server: { middlewareMode: true },
       appType: 'custom',
     });
-    app.use(express.static(path.resolve('public'), { index: false }));
+    app.use(
+      express.static(path.resolve('public'), {
+        index: false,
+        setHeaders: setStaticAssetCacheHeaders,
+      })
+    );
     app.use(vite.middlewares);
 
     app.get(
@@ -1388,7 +1585,12 @@ async function startServer() {
     });
   } else {
     const distDir = path.resolve('dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(
+      express.static(distDir, {
+        index: false,
+        setHeaders: setStaticAssetCacheHeaders,
+      })
+    );
 
     app.get(
       ['/', '/index.html', '/product/:slug', '/shop/:collection', '/need/:area'],

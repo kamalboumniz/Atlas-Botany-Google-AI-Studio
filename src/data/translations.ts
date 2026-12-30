@@ -283,8 +283,8 @@ export interface TranslationPack {
 
 export const TRANSLATIONS: Record<Language, TranslationPack> = {
   en: {
-    seoTitle: 'AtlasBotany – Good by nature. Beautiful by ritual.',
-    seoDescription: 'Botanical oils, floral waters, hammam rituals, gift sets, and natural accessories from Morocco — simple, honest and close to nature.',
+    seoTitle: 'AtlasBotany — Moroccan Botanical Oils & Hammam Rituals',
+    seoDescription: 'AtlasBotany offers 39 single-origin Moroccan botanical oils, hydrosols, True Aloe gel & hammam rituals with full INCI clarity and 24h support.',
     bannerPreview: 'Preview storefront — orders and wholesale inquiries require backend setup before launch. Reference prices in EUR.',
     common: {
       close: 'Close dialog',
@@ -316,7 +316,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     hero: {
       kicker: 'AtlasBotany · Moroccan Botanical House',
       title: 'Good by nature. Beautiful by ritual.',
-      subtitle: 'Botanical oils, floral waters and hammam rituals from Morocco — simple, honest and close to nature.',
+      subtitle: 'AtlasBotany is an independent Moroccan botanical house offering 39 single-origin cold-pressed oils, steam-distilled hydrosols, aloin-free True Aloe inner-leaf gel, and hammam rituals from Souss-Massa, Kelâat M’Gouna, and the Middle Atlas—every bottle listed with exact INCI clarity.',
       primaryCta: 'Explore the collection',
       secondaryCta: 'Wholesale inquiry',
       listenStory: 'Listen to overview',
@@ -587,8 +587,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   fr: {
-    seoTitle: 'AtlasBotany – Bon par nature. Beau par rituel.',
-    seoDescription: 'Huiles botaniques, eaux florales, soins hammam, coffrets et accessoires naturels du Maroc — simples, sincères et proches de la nature.',
+    seoTitle: 'AtlasBotany — Huiles Marocaines & Rituels Hammam',
+    seoDescription: 'AtlasBotany propose 39 huiles botaniques du Maroc, hydrolats, gel d’aloès vrai et soins hammam avec INCI transparent et réponse sous 24 h.',
     bannerPreview: 'Boutique en aperçu — commandes et demandes pro nécessitent une configuration serveur avant lancement. Prix de référence en EUR.',
     common: {
       close: 'Fermer la fenêtre',
@@ -620,7 +620,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     hero: {
       kicker: 'AtlasBotany · Maison Botanique du Maroc',
       title: 'Bon par nature. Beau par rituel.',
-      subtitle: 'Huiles botaniques, eaux florales et rituels hammam du Maroc — simples, sincères et proches de la nature.',
+      subtitle: 'AtlasBotany est une maison botanique marocaine indépendante proposant 39 huiles pressées à froid, hydrolats distillés à la vapeur, gel d’aloès vrai sans aloïne et rituels hammam du Souss-Massa, de Kelâat M’Gouna et du Moyen Atlas—avec noms INCI exacts.',
       primaryCta: 'Découvrir la collection',
       secondaryCta: 'Demande grossiste',
       listenStory: 'Écouter la présentation',
@@ -859,8 +859,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   de: {
-    seoTitle: 'AtlasBotany – Gut von Natur aus. Schön im Ritual.',
-    seoDescription: 'Botanische Öle, Blütenwasser, Hammam-Rituale, Sets und natürliche Accessoires aus Marokko – schlicht, ehrlich und naturnah.',
+    seoTitle: 'AtlasBotany — Marokkanische Öle & Hammam-Rituale',
+    seoDescription: 'AtlasBotany bietet 39 sortenreine marokkanische Pflanzenöle, Hydrolate, Aloe-Vera-Gel und Hammam-Rituale mit klarer INCI-Angabe.',
     bannerPreview: 'Vorschau-Shop — Bestellungen und Großhandelsanfragen erfordern vor dem Start ein aktives Backend. Referenzpreise in EUR.',
     common: {
       close: 'Dialog schließen',
@@ -892,7 +892,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     hero: {
       kicker: 'AtlasBotany · Marokkanisches Botanik-Haus',
       title: 'Gut von Natur aus. Schön im Ritual.',
-      subtitle: 'Botanische Öle, Blütenwasser und Hammam-Rituale aus Marokko – schlicht, ehrlich und naturnah.',
+      subtitle: 'AtlasBotany ist ein unabhängiges marokkanisches Botanik-Haus mit 39 sortenreinen kaltgepressten Ölen, Hydrolaten, aloinfreiem Aloe-Vera-Gel und Hammam-Ritualen aus Souss-Massa, Kelâat M’Gouna und dem Mittleren Atlas – jede Flasche mit klarer INCI-Deklaration.',
       primaryCta: 'Kollektion entdecken',
       secondaryCta: 'Großhandelsanfrage',
       listenStory: 'Überblick anhören',
@@ -1131,8 +1131,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   es: {
-    seoTitle: 'AtlasBotany – Bueno por naturaleza. Bello en el ritual.',
-    seoDescription: 'Aceites botánicos, aguas florales, rituales de hammam, sets y accesorios naturales de Marruecos — simples, honestos y cercanos a la naturaleza.',
+    seoTitle: 'AtlasBotany — Aceites Marroquíes y Rituales Hammam',
+    seoDescription: 'AtlasBotany ofrece 39 aceites botánicos marroquíes, hidrolatos, gel de aloe verdadero y rituales hammam con INCI claro y soporte en 24 h.',
     bannerPreview: 'Tienda en vista previa — los pedidos y consultas mayoristas requieren un backend activo. Precios de referencia en EUR.',
     common: {
       close: 'Cerrar ventana',
@@ -1164,7 +1164,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     hero: {
       kicker: 'AtlasBotany · Casa Botánica Marroquí',
       title: 'Bueno por naturaleza. Bello en el ritual.',
-      subtitle: 'Aceites botánicos, aguas florales y rituales de hammam de Marruecos — simples, honestos y cercanos a la naturaleza.',
+      subtitle: 'AtlasBotany es una casa botánica marroquí independiente con 39 aceites prensados en frío, hidrolatos al vapor, gel de aloe verdadero sin aloína y rituales hammam de Souss-Massa, Kelâat M’Gouna y el Atlas Medio, todos con INCI exacto.',
       primaryCta: 'Explorar la colección',
       secondaryCta: 'Consulta mayorista',
       listenStory: 'Escuchar resumen',
@@ -1403,8 +1403,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   zh: {
-    seoTitle: 'AtlasBotany – 顺应自然，成全日常仪式。',
-    seoDescription: '来自摩洛哥的植物油、花水纯露、摩洛哥浴护理、礼盒套装与天然器具——简朴、诚实、贴近自然。',
+    seoTitle: 'AtlasBotany — 摩洛哥单一产地植物油与摩洛哥浴护理',
+    seoDescription: 'AtlasBotany 精选 39 款摩洛哥单一产地冷榨植物油、纯露、无芦荟素真芦荟胶与传统摩洛哥浴护理，透明标注 INCI 与产区。',
     bannerPreview: '预览商店 — 正式下单与批发询盘需在上线前接入后端服务。基准价格单位为 EUR。',
     common: {
       close: '关闭对话框',
@@ -1436,7 +1436,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     hero: {
       kicker: 'AtlasBotany · 摩洛哥植萃品牌',
       title: '顺应自然，成全日常仪式。',
-      subtitle: '来自摩洛哥的植物油、花水纯露与摩洛哥浴仪式——简朴、诚实、贴近自然。',
+      subtitle: 'AtlasBotany 是一家独立的摩洛哥植物护理品牌，甄选来自苏斯-马萨、卡拉特姆古纳与中阿特拉斯的 39 款单一产地冷榨植物油、蒸汽蒸馏纯露、无芦荟素真芦荟内叶凝胶与传统摩洛哥浴护理，每瓶均清晰标注 INCI 成分。',
       primaryCta: '探索全系列',
       secondaryCta: '批发合作询盘',
       listenStory: '收听简介',
@@ -1675,8 +1675,8 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
   },
 
   ar: {
-    seoTitle: 'AtlasBotany – خير من الطبيعة. جمال في الطقس.',
-    seoDescription: 'زيوت نباتية ومياه زهرية وطقوس الحمام المغربي ومجموعات هدايا وإكسسوارات طبيعية من المغرب — بسيطة وصادقة وقريبة من الطبيعة.',
+    seoTitle: 'AtlasBotany — زيوت مغربية نقية وطقوس الحمام',
+    seoDescription: 'تقدم أطلس بوتاني 39 منتجاً مغربياً أحادي المصدر من الزيوت ومياه الأزهار وجل الألوفيرا النقي وطقوس الحمام بشفافية INCI كاملة.',
     bannerPreview: 'متجر معاينة — تتطلب الطلبات وطلبات الجملة ربط خادم خلفي قبل الإطلاق. الأسعار المرجعية باليورو (EUR).',
     common: {
       close: 'إغلاق النافذة',
@@ -1708,7 +1708,7 @@ export const TRANSLATIONS: Record<Language, TranslationPack> = {
     hero: {
       kicker: 'أطلس بوتاني · دار النباتات المغربية',
       title: 'خير من الطبيعة. جمال في الطقس.',
-      subtitle: 'زيوت نباتية ومياه زهرية وطقوس الحمام من المغرب — بسيطة وصادقة وقريبة من الطبيعة.',
+      subtitle: 'أطلس بوتاني دار نباتية مغربية مستقلة تقدم 39 منتجاً أحادي المصدر من الزيوت المعصورة على البارد، ومياه الأزهار المقطرة بالبخار، وجل الألوفيرا الطبية الخالي من الألوين، وطقوس الحمام من سوس ماسة وقلعة مكونة والأطلس المتوسط بأسماء INCI دقيقة.',
       primaryCta: 'استكشف المجموعة',
       secondaryCta: 'استفسار الجملة',
       listenStory: 'استماع إلى الملخص',

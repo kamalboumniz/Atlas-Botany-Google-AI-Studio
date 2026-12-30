@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Loader2,
+  LogIn,
   Minus,
   Plus,
   ShoppingBag,
@@ -13,15 +14,21 @@ import {
 import { AccessibleDialog } from './AccessibleDialog';
 import { OilImageFrame } from './BotanicalVisual';
 import { FavoriteButton } from './FavoriteButton';
-import { CATALOG_BY_ID, getCrossSellProducts, isSetProduct } from '../data/catalog';
+import { CATALOG, CATALOG_BY_ID, getCrossSellProducts, isSetProduct } from '../data/catalog';
 import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog';
 import { formatPrice, TRANSLATIONS } from '../data/translations';
 import { calculateShippingEur, FREE_SHIPPING_THRESHOLD_EUR } from '../utils/commerce';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  fetchCustomerPrivateProfile,
+  placePersistentOrder,
+} from '../services/firestoreService';
 import type { CartItem, CatalogProduct, Currency, Language, OrderInquiryForm, OrderInquiryReceipt } from '../types';
 
 interface CartDrawerProps {
   open: boolean;
   items: CartItem[];
+  liveCatalog?: CatalogProduct[];
   lang: Language;
   currency: Currency;
   savedIds?: string[];
@@ -49,6 +56,7 @@ const INITIAL_FORM: OrderInquiryForm = {
 export function CartDrawer({
   open,
   items,
+  liveCatalog = CATALOG,
   lang,
   currency,
   savedIds = [],
@@ -61,6 +69,7 @@ export function CartDrawer({
   onOpenProduct,
   onBrowseCollection,
 }: CartDrawerProps) {
+  const { user, signingIn, signInWithGoogle } = useAuth();
   const t = TRANSLATIONS[lang];
   const ct = CATALOG_TRANSLATIONS[lang];
   const [step, setStep] = useState<'bag' | 'inquiry' | 'confirmed'>('bag');
@@ -70,6 +79,31 @@ export function CartDrawer({
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState<OrderInquiryReceipt | null>(null);
   const idempotencyKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!open || step !== 'inquiry' || !user) return;
+    let cancelled = false;
+    fetchCustomerPrivateProfile(user.uid)
+      .then((profile) => {
+        if (cancelled) return;
+        setForm((prev) => ({
+          ...prev,
+          fullName: prev.fullName || profile?.fullName || user.displayName || '',
+          email: user.email || prev.email,
+          phone: prev.phone || profile?.phone || '',
+          address: prev.address || profile?.address || '',
+          city: prev.city || profile?.city || '',
+          postalCode: prev.postalCode || profile?.postalCode || '',
+          country: profile?.country || prev.country,
+        }));
+      })
+      .catch(() => {
+        // Non-blocking prefill
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, step, user]);
 
   useEffect(() => {
     idempotencyKeyRef.current = null;
@@ -137,6 +171,42 @@ export function CartDrawer({
 
     setSubmitting(true);
     try {
+      // Signed-in verified customers persist orders directly to Firestore (orders/{id} + atomic items)
+      if (user && user.email && user.emailVerified) {
+        if (form.address.trim().length < 3) {
+          setErrorMsg(t.bag.validationError);
+          return;
+        }
+        const saved = await placePersistentOrder({
+          items,
+          catalogProducts: liveCatalog,
+          form: {
+            ...form,
+            email: user.email,
+            ...(hasGiftBoxInCart && giftMessage.trim()
+              ? { giftMessage: giftMessage.trim().slice(0, 200) }
+              : {}),
+          },
+          currency,
+          lang,
+        });
+        setReceipt({
+          reference: saved.orderId,
+          dateIso: new Date().toISOString(),
+          subtotalEur: saved.subtotalEur,
+          shippingEur: saved.shippingEur,
+          totalEur: saved.totalEur,
+          currency,
+          estimatedTotalNote: formatPrice(saved.totalEur, currency, lang),
+          customer: { ...form, email: user.email },
+        });
+        idempotencyKeyRef.current = null;
+        setGiftMessage('');
+        onClearCart();
+        setStep('confirmed');
+        return;
+      }
+
       const res = await fetch('/api/order-inquiry', {
         method: 'POST',
         headers: {
@@ -179,8 +249,12 @@ export function CartDrawer({
       setGiftMessage('');
       onClearCart();
       setStep('confirmed');
-    } catch {
-      setErrorMsg(t.bag.serverUnavailableError);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error && err.message && user
+          ? err.message
+          : t.bag.serverUnavailableError
+      );
     } finally {
       setSubmitting(false);
     }
@@ -458,6 +532,29 @@ export function CartDrawer({
               {t.bag.checkoutNotice}
             </p>
 
+            {user ? (
+              <div className="bg-[#EEF4EA] border border-[#9EB092] px-3 py-2.5 text-xs text-[#1D241B] flex items-center justify-between gap-2">
+                <span>
+                  Saving order to account <strong>{user.email}</strong>
+                </span>
+              </div>
+            ) : (
+              <div className="bg-[#FDFCF9] border border-[#BAC6B0] p-3 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs text-[#485042]">
+                  Sign in with Google to save & track this order in your account.
+                </span>
+                <button
+                  type="button"
+                  disabled={signingIn}
+                  onClick={() => void signInWithGoogle(lang, currency)}
+                  className="px-3 py-1.5 bg-[#2A3423] text-[#FDFCF9] text-[10px] uppercase tracking-[0.14em] inline-flex items-center gap-1.5 hover:bg-[#181D15] disabled:opacity-60 cursor-pointer"
+                >
+                  <LogIn className="w-3 h-3" />
+                  <span>Sign In</span>
+                </button>
+              </div>
+            )}
+
             {errorMsg && (
               <div
                 role="alert"
@@ -655,6 +752,7 @@ export function CartDrawer({
           {step === 'bag' ? (
             <button
               type="button"
+              data-testid="cart-proceed-checkout"
               onClick={() => {
                 setErrorMsg('');
                 setStep('inquiry');

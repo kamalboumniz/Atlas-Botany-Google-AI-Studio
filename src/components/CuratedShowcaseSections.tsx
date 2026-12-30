@@ -14,6 +14,7 @@ import { formatPrice, TRANSLATIONS } from '../data/translations.ts';
 import { SKU_IMAGE_BASES } from '../data/assets.ts';
 import { BotanicalDivider, OilImageFrame, ResponsivePicture } from './BotanicalVisual.tsx';
 import { FavoriteButton } from './FavoriteButton.tsx';
+import { trackEvent } from '../utils/analytics.ts';
 
 export const HERO_SEO_HEADLINE: Record<Language, string> = {
   en: 'Single-Origin Moroccan Botanical Oils, Hydrosols & Hammam Rituals',
@@ -229,7 +230,11 @@ export const CuratedHomepageSections: React.FC<CuratedHomepageSectionsProps> = (
           </div>
           <button
             type="button"
-            onClick={onBrowseAll}
+            data-analytics-event="cta_click"
+            onClick={() => {
+              trackEvent('cta_click', { cta_name: 'browse_all_catalog', location: 'shop_by_type', lang });
+              onBrowseAll();
+            }}
             className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#2A3423] hover:text-[#181D15] border-b border-[#8B6B3E]/55 hover:border-[#181D15] pb-0.5 transition-colors cursor-pointer"
           >
             <span>{copy.browseAllCta}</span>
@@ -246,7 +251,10 @@ export const CuratedHomepageSections: React.FC<CuratedHomepageSectionsProps> = (
               <button
                 key={col.id}
                 type="button"
-                onClick={() => onSelectCollection(col.id)}
+                onClick={() => {
+                  trackEvent('cta_click', { cta_name: `shop_by_type_${col.id}`, location: 'shop_by_type', lang });
+                  onSelectCollection(col.id);
+                }}
                 className="group text-start bg-[#FDFCF9] border border-[#BAC6B0] hover:border-[#6E7F5E] shadow-[0_4px_16px_rgba(24,29,21,0.06)] hover:shadow-[0_16px_34px_-16px_rgba(24,29,21,0.18)] motion-safe:hover:-translate-y-0.5 transition-[transform,box-shadow,border-color] duration-200 overflow-hidden cursor-pointer flex flex-col"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden bg-[#ECEFE8]">
@@ -296,7 +304,11 @@ export const CuratedHomepageSections: React.FC<CuratedHomepageSectionsProps> = (
           </div>
           <button
             type="button"
-            onClick={onBrowseAll}
+            data-analytics-event="cta_click"
+            onClick={() => {
+              trackEvent('cta_click', { cta_name: 'browse_all_catalog', location: 'featured_discovery', lang });
+              onBrowseAll();
+            }}
             className="self-start md:self-auto shrink-0 inline-flex items-center gap-2 px-5 py-3 border border-[#23301B] bg-[#FDFCF9] text-[#181D15] hover:bg-[#23301B] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.14em] font-semibold transition-colors duration-200 cursor-pointer"
           >
             <span>{copy.browseAllCta}</span>

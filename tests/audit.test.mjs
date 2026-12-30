@@ -219,6 +219,12 @@ test('Schema.org JSON-LD covers all 39 SKUs, per-collection ItemLists, and never
   const faqNode = graph['@graph'].find((n) => n['@type'] === 'FAQPage');
   assert.equal(faqNode.mainEntity.length, TRANSLATIONS.en.faq.items.length + CATALOG_TRANSLATIONS.en.extraFaq.length);
 
+  const orgNode = graph['@graph'].find((n) => n['@type'] === 'Organization');
+  assert.ok(orgNode?.logo?.url?.endsWith('/favicon.svg'), 'Expected Organization.logo pointing to /favicon.svg');
+
+  const articleNode = graph['@graph'].find((n) => n['@type'] === 'Article');
+  assert.ok(articleNode, 'Expected Article schema node for the Moroccan Botanical Comparison Guide');
+
   const howToNode = graph['@graph'].find((n) => n['@type'] === 'HowTo');
   assert.ok(howToNode, 'Expected HowTo schema node for the Moroccan Hammam Ritual');
   assert.equal(howToNode.step.length, 4);
@@ -288,13 +294,41 @@ test('localized SSR head injection renders Arabic RTL, hreflang, GEO crawler HTM
       get: () => 'atlasbotany.com',
     });
     assert.match(rendered, /<html lang="ar" dir="rtl">/);
+    assert.match(rendered, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg" \/>/);
     assert.match(rendered, /<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" \/>/);
     assert.match(rendered, /hreflang="ar"/);
     assert.match(rendered, /hreflang="x-default"/);
+    assert.match(rendered, /<header>/);
     assert.match(rendered, /data-ssr-crawler-view="true"/);
+    assert.match(rendered, /<article>/);
+    assert.match(rendered, /<footer>/);
+    assert.equal((rendered.match(/<h1[\s>]/gi) || []).length, 1, 'SSR crawler HTML must have exactly one <h1>');
+    assert.equal(/<h4[\s>]/i.test(rendered), false, 'SSR crawler HTML must enforce strict H1-H3 hierarchy');
     assert.match(rendered, /id="botanical-guide"/);
     assert.match(rendered, /<table/);
     assert.match(rendered, /datetime="\d{4}-\d{2}-\d{2}"/);
+
+    // Verify metadata length caps across all 6 languages & dynamic product routes
+    assert.equal(fs.existsSync('public/favicon.svg'), true, 'Expected custom /public/favicon.svg');
+    for (const lang of LANGS) {
+      assert.ok(TRANSLATIONS[lang].seoTitle.length <= 60, `seoTitle too long for ${lang}`);
+      assert.ok(TRANSLATIONS[lang].seoDescription.length <= 155, `seoDescription too long for ${lang}`);
+    }
+    const longProduct = CATALOG.find((p) => p.id === 'aloe-vera-soothing-mist');
+    const prodRendered = injectLocalizedHeadAndJsonLd(
+      html,
+      { query: { lang: 'en' }, headers: {}, protocol: 'https', get: () => 'atlasbotany.com' },
+      { product: longProduct }
+    );
+    const titleMatch = prodRendered.match(/<title>([^<]+)<\/title>/i);
+    const descMatch = prodRendered.match(/<meta name="description" content="([^"]+)"/i);
+    assert.ok(titleMatch && titleMatch[1].replace(/&amp;/g, '&').length <= 60, `Product SSR <title> exceeded 60 chars: ${titleMatch?.[1]}`);
+    assert.ok(descMatch && descMatch[1].replace(/&amp;/g, '&').length <= 155, `Product SSR description exceeded 155 chars: ${descMatch?.[1]}`);
+    assert.match(prodRendered, /<meta property="og:type" content="product" \/>/);
+
+    // Verify src/App.tsx has zero <h4> tags (strict H1-H3 hierarchy)
+    const appSource = fs.readFileSync('src/App.tsx', 'utf-8');
+    assert.equal(/<h4[\s>]/i.test(appSource), false, 'src/App.tsx must strictly use H1-H3 headings');
 
     process.env.PREVIEW_NOINDEX = 'true';
     const noindexRendered = injectLocalizedHeadAndJsonLd(html, {
@@ -358,7 +392,9 @@ test('HTTP routes enforce honest 503 inquiry responses, wholesale SKU checks, an
     assert.equal(sitemapRes.status, 200);
     assert.match(sitemapRes.headers.get('cache-control') || '', /public/);
     const sitemapXml = await sitemapRes.text();
+    assert.match(sitemapXml, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
     assert.match(sitemapXml, /\/product\/damask-rose-water/);
+    assert.match(sitemapXml, /\/product\/aloe-vera-inner-gel/);
     assert.match(sitemapXml, /\/shop\/hammam/);
     assert.match(sitemapXml, /\/llms\.txt/);
 

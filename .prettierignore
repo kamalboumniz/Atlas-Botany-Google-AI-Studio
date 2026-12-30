@@ -1,0 +1,10 @@
+dist
+node_modules
+public
+package-lock.json
+bun.lock
+firestore.rules
+firebase-applet-config.json
+.aistudio
+playwright-report
+test-results

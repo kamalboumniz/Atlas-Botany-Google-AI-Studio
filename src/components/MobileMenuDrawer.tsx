@@ -127,6 +127,7 @@ export function MobileMenuDrawer({
                     width={40}
                     height={40}
                     decoding="async"
+                    referrerPolicy="no-referrer"
                     className="w-10 h-10 object-cover bg-[#ECEFE8] shrink-0"
                     loading="lazy"
                   />

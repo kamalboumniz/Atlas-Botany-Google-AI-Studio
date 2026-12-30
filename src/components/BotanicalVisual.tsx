@@ -82,6 +82,7 @@ export function ResponsivePicture({
         height={height}
         loading="lazy"
         decoding="async"
+        referrerPolicy="no-referrer"
         onError={onError}
         style={objectPosition ? { objectPosition } : undefined}
         className={className}
@@ -100,6 +101,7 @@ export function ResponsivePicture({
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={priority ? 'high' : undefined}
+        referrerPolicy="no-referrer"
         onError={onError}
         style={objectPosition ? { objectPosition } : undefined}
         className={className}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
 import type { Language } from '../types.ts';
+import { trackEvent } from '../utils/analytics.ts';
 
 interface HarvestNewsletterBandProps {
   lang: Language;
@@ -99,10 +100,12 @@ export const HarvestNewsletterBand: React.FC<HarvestNewsletterBandProps> = ({ la
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned)) {
       setStatus('error');
       setMessage(copy.invalidEmail);
+      trackEvent('lead_newsletter_error', { lang, reason: 'invalid_email', source: 'harvest_dispatch' });
       return;
     }
     setStatus('submitting');
     setMessage('');
+    trackEvent('lead_newsletter_submit', { lang, source: 'harvest_dispatch' });
     try {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
@@ -114,13 +117,16 @@ export const HarvestNewsletterBand: React.FC<HarvestNewsletterBandProps> = ({ la
         setStatus('success');
         setMessage(data.message || copy.successNote);
         setEmail('');
+        trackEvent('lead_newsletter_success', { lang, source: 'harvest_dispatch', mode: String(data.mode || 'ok') });
       } else {
         setStatus('error');
         setMessage(data.error || copy.errorFallback);
+        trackEvent('lead_newsletter_error', { lang, reason: `http_${res.status}`, source: 'harvest_dispatch' });
       }
     } catch {
       setStatus('error');
       setMessage(copy.errorFallback);
+      trackEvent('lead_newsletter_error', { lang, reason: 'network_error', source: 'harvest_dispatch' });
     }
   };
 
@@ -152,7 +158,12 @@ export const HarvestNewsletterBand: React.FC<HarvestNewsletterBandProps> = ({ la
               <span>{message}</span>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              data-analytics-form="harvest_newsletter"
+              className="space-y-2.5"
+            >
               <div className="flex flex-col sm:flex-row gap-2.5">
                 <label htmlFor="harvest-email-input" className="sr-only">
                   {copy.heading}
@@ -172,6 +183,7 @@ export const HarvestNewsletterBand: React.FC<HarvestNewsletterBandProps> = ({ la
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
+                  data-analytics-event="lead_newsletter_submit"
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#23301B] hover:bg-[#151C12] disabled:opacity-60 text-[#FDFCF9] text-xs uppercase tracking-[0.14em] font-semibold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {status === 'submitting' ? (

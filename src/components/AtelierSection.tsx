@@ -259,8 +259,11 @@ export function AtelierSection({
                       <img
                         src={currentSlide.src}
                         alt={currentSlide.captionByLang[lang]}
+                        width={1200}
+                        height={675}
                         loading="lazy"
                         decoding="async"
+                        referrerPolicy="no-referrer"
                         className={`w-full h-full ${currentSlide.fit === 'contain' ? 'object-contain bg-[#181D15]' : 'object-cover'}`}
                       />
                     )}

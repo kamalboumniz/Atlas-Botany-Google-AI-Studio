@@ -9,9 +9,11 @@ import {
   Loader2,
   Menu,
   Search,
+  ShieldCheck,
   ShoppingBag,
   SlidersHorizontal,
   Square,
+  User as UserIcon,
   Volume2,
   X,
 } from 'lucide-react';
@@ -33,16 +35,10 @@ import { buildAtlasBotanyJsonLd, CATALOG_LAST_UPDATED } from './utils/seoSchema'
 import { isShowOwnerNotesEnabled } from './utils/featureFlags';
 import { ambientEngine } from './utils/ambientAudio';
 import { buildHeroNarration } from './utils/voiceNarration';
+import { trackEvent } from './utils/analytics';
 import { AtlasEmblem, BotanicalDivider, OilImageFrame, ResponsivePicture } from './components/BotanicalVisual';
 import { FavoriteButton, getFavoriteAnnouncement } from './components/FavoriteButton';
 import { AccessibleDialog } from './components/AccessibleDialog';
-import { ProductDetailModal } from './components/ProductDetailModal';
-import { CartDrawer } from './components/CartDrawer';
-import { SavedDrawer } from './components/SavedDrawer';
-import { MobileMenuDrawer } from './components/MobileMenuDrawer';
-import { AdvisorDrawer } from './components/AdvisorDrawer';
-import { WholesaleModal } from './components/WholesaleModal';
-import { PolicyModal } from './components/PolicyModal';
 import { BotanicalComparisonSection } from './components/BotanicalComparisonSection';
 import {
   CuratedHomepageSections,
@@ -50,6 +46,8 @@ import {
   HeroTrustStrip,
 } from './components/CuratedShowcaseSections';
 import { HarvestNewsletterBand } from './components/HarvestNewsletterBand';
+import { useAuth } from './contexts/AuthContext';
+import type { ProductOverrideRecord } from './services/firestoreService';
 import type {
   CartItem,
   CatalogProduct,
@@ -61,13 +59,68 @@ import type {
   UseArea,
 } from './types';
 
-// Keep optional owner-only views lazy-loaded
+// Code-split modals, drawers, and optional owner/admin views so initial mobile JS stays lean
+const ProductDetailModal = lazy(() =>
+  import('./components/ProductDetailModal').then((m) => ({ default: m.ProductDetailModal }))
+);
+const CartDrawer = lazy(() =>
+  import('./components/CartDrawer').then((m) => ({ default: m.CartDrawer }))
+);
+const AccountDrawer = lazy(() =>
+  import('./components/AccountDrawer').then((m) => ({ default: m.AccountDrawer }))
+);
+const SavedDrawer = lazy(() =>
+  import('./components/SavedDrawer').then((m) => ({ default: m.SavedDrawer }))
+);
+const MobileMenuDrawer = lazy(() =>
+  import('./components/MobileMenuDrawer').then((m) => ({ default: m.MobileMenuDrawer }))
+);
+const AdvisorDrawer = lazy(() =>
+  import('./components/AdvisorDrawer').then((m) => ({ default: m.AdvisorDrawer }))
+);
+const WholesaleModal = lazy(() =>
+  import('./components/WholesaleModal').then((m) => ({ default: m.WholesaleModal }))
+);
+const PolicyModal = lazy(() =>
+  import('./components/PolicyModal').then((m) => ({ default: m.PolicyModal }))
+);
 const AtelierSection = lazy(() =>
   import('./components/AtelierSection').then((m) => ({ default: m.AtelierSection }))
 );
 const SchemaDirectoryModal = lazy(() =>
   import('./components/SchemaDirectoryModal').then((m) => ({ default: m.SchemaDirectoryModal }))
 );
+const AdminModal = lazy(() =>
+  import('./components/AdminModal').then((m) => ({ default: m.AdminModal }))
+);
+
+function applyProductOverrides(
+  baseCatalog: CatalogProduct[],
+  overrides: Record<string, ProductOverrideRecord>
+): CatalogProduct[] {
+  if (!overrides || Object.keys(overrides).length === 0) return baseCatalog;
+  return baseCatalog
+    .filter((product) => {
+      const ov = overrides[product.id];
+      return ov ? ov.published !== false : true;
+    })
+    .map((product) => {
+      const ov = overrides[product.id];
+      if (!ov || !Array.isArray(ov.variants) || ov.variants.length === 0) return product;
+      return {
+        ...product,
+        variants: product.variants.map((baseVariant) => {
+          const match = ov.variants.find((v) => v.size === baseVariant.size);
+          if (!match) return baseVariant;
+          return {
+            ...baseVariant,
+            priceEur: match.priceEur,
+            inStock: Boolean(ov.inStock && match.inStock && match.stockQuantity > 0),
+          };
+        }),
+      };
+    });
+}
 
 function parseLangFromUrl(): Language {
   if (typeof window === 'undefined') return 'en';
@@ -183,6 +236,10 @@ export default function App() {
   const [visibleCount, setVisibleCount] = useState(8);
   const [selectedOil, setSelectedOil] = useState<CatalogProduct | null>(parseProductFromLocation);
 
+  const { user, isAdmin, ensureAuthInitialized } = useAuth();
+  const [productOverrides, setProductOverrides] = useState<Record<string, ProductOverrideRecord>>({});
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(false);
@@ -196,6 +253,80 @@ export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [showAllFaq, setShowAllFaq] = useState(false);
+
+  // Dynamically load Arabic or Simplified Chinese font stylesheet only when that locale is active
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (lang === 'ar' && !document.getElementById('atlas-font-ar')) {
+      const link = document.createElement('link');
+      link.id = 'atlas-font-ar';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap';
+      document.head.appendChild(link);
+    } else if (lang === 'zh' && !document.getElementById('atlas-font-zh')) {
+      const link = document.createElement('link');
+      link.id = 'atlas-font-zh';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap';
+      document.head.appendChild(link);
+    }
+  }, [lang]);
+
+  // Defer live Firestore product overrides until first user interaction or post-load delay
+  // so initial mobile paint, LCP, and TBT stay free of Firebase SDK download & WebChannel traffic
+  useEffect(() => {
+    let active = true;
+    let started = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const loadOverrides = () => {
+      if (!active || started) return;
+      started = true;
+      cleanupListeners();
+      import('./services/firestoreService')
+        .then((mod) => mod.fetchLiveProductOverrides())
+        .then((overrides) => {
+          if (active && Object.keys(overrides).length > 0) {
+            setProductOverrides(overrides);
+          }
+        })
+        .catch(() => {
+          // Fallback to static catalog silently
+        });
+    };
+
+    const interactionEvents: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'scroll'];
+    const cleanupListeners = () => {
+      for (const evt of interactionEvents) {
+        window.removeEventListener(evt, loadOverrides);
+      }
+      if (timerId !== null) {
+        globalThis.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
+    for (const evt of interactionEvents) {
+      window.addEventListener(evt, loadOverrides, { passive: true, once: true });
+    }
+    timerId = globalThis.setTimeout(loadOverrides, 6500);
+
+    return () => {
+      active = false;
+      cleanupListeners();
+    };
+  }, []);
+
+  const liveCatalog = useMemo(
+    () => applyProductOverrides(CATALOG, productOverrides),
+    [productOverrides]
+  );
+
+  const activeSelectedOil = useMemo(() => {
+    if (!selectedOil) return null;
+    return liveCatalog.find((p) => p.id === selectedOil.id) ?? selectedOil;
+  }, [selectedOil, liveCatalog]);
 
   // Audio & imperative DOM refs (avoid scroll-triggered React re-renders)
   const [ambientPlaying, setAmbientPlaying] = useState(false);
@@ -385,11 +516,60 @@ export default function App() {
     }
   }, [currency]);
 
-  // Keep <html lang/dir> and <title> instant; defer large JSON-LD rebuild so clicks never hitch
+  // Keep <html lang/dir>, <title> (<=60 chars), <meta name="description"> (<=155 chars), and canonical in sync
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
-    document.title = selectedOil ? `${selectedOil.name[lang]} — AtlasBotany` : t.seoTitle;
+
+    const fitText = (text: string, maxLen: number) => {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      if (clean.length <= maxLen) return clean;
+      const slice = clean.slice(0, maxLen - 1);
+      const lastSpace = slice.lastIndexOf(' ');
+      const trimmed = lastSpace > Math.floor(maxLen * 0.6) ? slice.slice(0, lastSpace) : slice;
+      return `${trimmed.replace(/[,;:–—-]+$/, '').trim()}…`;
+    };
+
+    const nextTitle = selectedOil
+      ? selectedOil.name[lang].length + 14 <= 60
+        ? `${selectedOil.name[lang]} — AtlasBotany`
+        : `${fitText(selectedOil.name[lang], 46)} | AtlasBotany`
+      : activeCollection !== 'all'
+        ? fitText(`${ct.collections[activeCollection]} — AtlasBotany`, 60)
+        : activeUseArea !== 'all'
+          ? fitText(`${ct.useAreas[activeUseArea]} — AtlasBotany`, 60)
+          : fitText(t.seoTitle, 60);
+
+    const nextDesc = selectedOil
+      ? fitText(selectedOil.description[lang], 155)
+      : activeCollection !== 'all'
+        ? fitText(String(ct.collections[`${activeCollection}Desc` as keyof typeof ct.collections] || t.seoDescription), 155)
+        : activeUseArea !== 'all'
+          ? fitText(String(ct.useAreas[`${activeUseArea}Desc` as keyof typeof ct.useAreas] || t.seoDescription), 155)
+          : fitText(t.seoDescription, 155);
+
+    document.title = nextTitle;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', nextDesc);
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl && typeof window !== 'undefined') {
+      const baseOrigin = (() => {
+        try {
+          return new URL(canonicalEl.getAttribute('href') || window.location.origin).origin;
+        } catch {
+          return window.location.origin;
+        }
+      })();
+      const canonicalPath = selectedOil
+        ? `/product/${encodeURIComponent(selectedOil.slug)}?lang=${lang}`
+        : activeCollection !== 'all'
+          ? `/shop/${activeCollection}?lang=${lang}`
+          : activeUseArea !== 'all'
+            ? `/need/${activeUseArea}?lang=${lang}`
+            : `/?lang=${lang}`;
+      canonicalEl.setAttribute('href', `${baseOrigin}${canonicalPath}`);
+    }
 
     let cancelled = false;
     const updateSchema = () => {
@@ -418,7 +598,7 @@ export default function App() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [lang, isRtl, selectedOil, t.seoTitle]);
+  }, [lang, isRtl, selectedOil, activeCollection, activeUseArea, t.seoTitle, t.seoDescription, ct.collections, ct.useAreas]);
 
   const handleChangeLang = (nextLang: Language) => {
     setLang(nextLang);
@@ -431,6 +611,13 @@ export default function App() {
     setMobileMenuOpen(false);
     setAdvisorOpen(false);
     setSelectedOil(product);
+    trackEvent('view_item', {
+      product_id: product.id,
+      product_number: product.number,
+      collection: product.collection || 'oils',
+      price_eur: getStartingPriceEur(product),
+      lang,
+    });
     syncUrl(
       {
         oil: product,
@@ -462,6 +649,7 @@ export default function App() {
     if (collection !== 'oils') setActiveCategory('all');
     setSearchQuery('');
     setVisibleCount(collection === 'all' ? 8 : CATALOG.length);
+    trackEvent('select_collection', { collection, lang });
     syncUrl(
       {
         oil: null,
@@ -541,6 +729,13 @@ export default function App() {
       return [...prev, { productId: product.id, size, priceEur, quantity: qty }];
     });
     setLiveAnnouncement(`${product.name[lang]} (${size}) — ${t.catalog.added}`);
+    trackEvent('add_to_cart', {
+      product_id: product.id,
+      size,
+      price_eur: priceEur,
+      quantity: qty,
+      lang,
+    });
     if (openBag) {
       setSelectedOil(null);
       syncUrl({ oil: null, pathname: '/', hash: '' }, true);
@@ -647,7 +842,7 @@ export default function App() {
 
   const filteredProducts = useMemo(() => {
     const needle = normalizeForSearch(searchQuery.trim());
-    const list = CATALOG.filter((product) => {
+    const list = liveCatalog.filter((product) => {
       if (activeCollection !== 'all' && product.collection !== activeCollection) return false;
       if (activeUseArea !== 'all' && !(product.useAreas || []).includes(activeUseArea)) return false;
       if (activeCollection === 'oils' && activeCategory !== 'all') {
@@ -678,13 +873,13 @@ export default function App() {
     } else if (sortBy === 'name') {
       sorted.sort((a, b) => Number(hasStock(b)) - Number(hasStock(a)) || a.name[lang].localeCompare(b.name[lang], lang));
     } else {
-      // Keep out-of-stock SKUs (e.g. No.24 Laurel Leaf & Berry Oil) at the end of their category, with sequential No.01–No.37 order
+      // Keep out-of-stock SKUs (e.g. No.24 Laurel Leaf & Berry Oil) at the end of their category, with sequential No.01–No.39 order
       sorted.sort((a, b) => Number(hasStock(b)) - Number(hasStock(a)) || Number(a.number) - Number(b.number));
     }
     return sorted;
-  }, [activeCollection, activeUseArea, activeCategory, searchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
+  }, [liveCatalog, activeCollection, activeUseArea, activeCategory, searchQuery, sortBy, lang, t.formulationLabels, ct.collections]);
 
-  const savedOils = useMemo(() => CATALOG.filter((p) => savedIds.includes(p.id)), [savedIds]);
+  const savedOils = useMemo(() => liveCatalog.filter((p) => savedIds.includes(p.id)), [liveCatalog, savedIds]);
   const bagCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const categories: (OilCategory | 'all')[] = ['all', 'facial', 'hair', 'culinary', 'essential'];
@@ -693,6 +888,8 @@ export default function App() {
     Boolean(selectedOil) ||
     bagOpen ||
     savedOpen ||
+    accountOpen ||
+    adminOpen ||
     mobileMenuOpen ||
     filterSheetOpen ||
     advisorOpen ||
@@ -757,7 +954,7 @@ export default function App() {
                       type="button"
                       onClick={() => handleChangeLang(l.code)}
                       aria-pressed={active}
-                      className={`flex-auto sm:flex-initial text-center px-1 min-[390px]:px-1.5 sm:px-3.5 py-1 text-[11px] min-[390px]:text-xs sm:text-sm leading-snug whitespace-nowrap border transition-colors cursor-pointer ${
+                      className={`flex-auto sm:flex-initial text-center px-1 min-[390px]:px-1.5 sm:px-3.5 py-1.5 min-h-[32px] text-[11px] min-[390px]:text-xs sm:text-sm leading-snug whitespace-nowrap border transition-colors cursor-pointer ${
                         active
                           ? 'bg-[#FDFCF9] text-[#151C12] border-[#D4B475] font-extrabold shadow-[0_2px_8px_rgba(0,0,0,0.28)]'
                           : 'bg-[#2A3623] text-[#F5F3EC] border-[#4A5B3E]/80 font-bold hover:bg-[#3A4A30] hover:border-[#D4B475] hover:text-white'
@@ -798,14 +995,14 @@ export default function App() {
 
           {/* Tier 2: Main Brand & Actions Bar */}
           <div className="bg-[#FDFCF9]/96 backdrop-blur-md border-b border-[#C6D0BE]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4">
               {/* Zone 1: Mobile Menu + Brand Wordmark */}
-              <div className="flex items-center gap-3 min-w-0 shrink-0">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
                   aria-label={t.common.menu}
-                  className="lg:hidden p-2 -ms-2 text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423]"
+                  className="lg:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center -ms-1.5 text-[#181D15] hover:bg-[#E7EDE2] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423]"
                 >
                   <Menu className="w-5 h-5" />
                 </button>
@@ -815,10 +1012,10 @@ export default function App() {
                     e.preventDefault();
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="group flex items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF9]"
+                  className="group flex items-center gap-2 sm:gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2A3423] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FDFCF9]"
                 >
-                  <AtlasEmblem className="w-6 h-5 text-[#7C5B2E] transition-colors group-hover:text-[#23301B]" />
-                  <span className="font-display text-[26px] font-bold tracking-tight text-[#182213]">
+                  <AtlasEmblem className="w-5 h-4 sm:w-6 sm:h-5 text-[#7C5B2E] transition-colors group-hover:text-[#23301B]" />
+                  <span className="font-display text-[22px] sm:text-[26px] font-bold tracking-tight text-[#182213]">
                     AtlasBotany
                   </span>
                 </a>
@@ -874,8 +1071,8 @@ export default function App() {
                 </button>
               </nav>
 
-              {/* Zone 3: Search, Saved, Shopping Bag */}
-              <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+              {/* Zone 3: Search, Account, Admin (if authorized), Saved, Shopping Bag */}
+              <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => scrollToCollection(true)}
@@ -885,15 +1082,45 @@ export default function App() {
                   <Search className="w-4 h-4" />
                 </button>
 
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setAdminOpen(true)}
+                    aria-label="Open Administrator Console"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-[#8B6B3E] text-[#74562B] hover:bg-[#23301B] hover:text-[#FDFCF9] hover:border-[#23301B] text-[11px] uppercase tracking-[0.12em] font-semibold transition-colors cursor-pointer"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span className="hidden md:inline">Admin</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    void ensureAuthInitialized();
+                    setAccountOpen(true);
+                  }}
+                  aria-label={user ? `Account (${user.email})` : 'Customer Account Sign In'}
+                  className="relative min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#1D2818] hover:text-[#7C5B2E] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
+                >
+                  <UserIcon className="w-4 h-4" />
+                  {user && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-2 end-2 w-1.5 h-1.5 bg-[#4D6443] rounded-full"
+                    />
+                  )}
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setSavedOpen(true)}
                   aria-label={`${t.nav.saved} (${savedIds.length})`}
-                  className="relative p-2 text-[#1D2818] hover:text-[#7C5B2E] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
+                  className="relative min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#1D2818] hover:text-[#7C5B2E] hover:bg-[#E7EDE2] transition-colors cursor-pointer"
                 >
                   <Heart className="w-4 h-4" />
                   {savedIds.length > 0 && (
-                    <span className="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 bg-[#2A3423] text-[#FDFCF9] text-[10px] font-mono tabular-nums flex items-center justify-center rounded-full">
+                    <span className="absolute top-0.5 end-0.5 min-w-[16px] h-4 px-1 bg-[#2A3423] text-[#FDFCF9] text-[10px] font-mono tabular-nums flex items-center justify-center rounded-full">
                       {savedIds.length}
                     </span>
                   )}
@@ -903,7 +1130,7 @@ export default function App() {
                   type="button"
                   onClick={() => setBagOpen(true)}
                   aria-label={`${t.nav.bag} (${bagCount})`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#23301B] text-[#FDFCF9] hover:bg-[#151C12] text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[38px] bg-[#23301B] text-[#FDFCF9] hover:bg-[#151C12] text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{t.nav.bag}</span>
@@ -1058,8 +1285,10 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3 pt-1.5">
                   <a
                     href="#collection"
+                    data-analytics-event="cta_click"
                     onClick={(e) => {
                       e.preventDefault();
+                      trackEvent('cta_click', { cta_name: 'hero_explore_collection', location: 'hero', lang });
                       scrollToCollection();
                     }}
                     className="group inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#23301B] text-[#FDFCF9] hover:bg-[#151C12] text-xs uppercase tracking-[0.15em] font-semibold transition-colors duration-200 whitespace-nowrap shadow-[0_6px_18px_-8px_rgba(24,29,21,0.35)]"
@@ -1069,7 +1298,11 @@ export default function App() {
                   </a>
                   <button
                     type="button"
-                    onClick={() => setWholesaleOpen(true)}
+                    data-analytics-event="cta_click"
+                    onClick={() => {
+                      trackEvent('open_wholesale_modal', { location: 'hero', lang });
+                      setWholesaleOpen(true);
+                    }}
                     className="px-6 py-3.5 border border-[#23301B] bg-[#FDFCF9] text-[#181D15] hover:bg-[#23301B] hover:text-[#FDFCF9] text-xs uppercase tracking-[0.15em] font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shadow-[0_3px_10px_rgba(24,29,21,0.06)]"
                   >
                     {t.hero.secondaryCta}
@@ -1442,7 +1675,7 @@ export default function App() {
           </section>
 
           {/* Section 4: The Hammam Ritual (4-step editorial band on soft Dadès Rose clay) */}
-          <section className="w-full surface-dades-rose border-y border-[#D9C0B5]">
+          <section id="hammam" className="scroll-mt-44 w-full surface-dades-rose border-y border-[#D9C0B5]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-22">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                 <div className="max-w-2xl">
@@ -1589,9 +1822,9 @@ export default function App() {
                 <p className="text-[11px] uppercase tracking-[0.22em] text-[#2A3423] font-medium">
                   {ct.ourAtlas.kicker}
                 </p>
-                <h3 className="font-display text-3xl sm:text-4xl font-medium text-[#181D15] mt-1.5">
+                <h2 className="font-display text-3xl sm:text-4xl font-medium text-[#181D15] mt-1.5">
                   {ct.ourAtlas.heading}
-                </h3>
+                </h2>
                 <p className="text-sm text-[#485042] mt-2 leading-relaxed">
                   {ct.ourAtlas.subheading}
                 </p>
@@ -1640,10 +1873,10 @@ export default function App() {
                             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B6B3E]">
                               {origin.region}
                             </p>
-                            <h4 className="font-display text-xl sm:text-2xl text-[#181D15] group-hover:text-[#2A3423] transition-colors flex items-center justify-between gap-2">
+                            <h3 className="font-display text-xl sm:text-2xl text-[#181D15] group-hover:text-[#2A3423] transition-colors flex items-center justify-between gap-2">
                               <span>{origin.title}</span>
                               <ArrowRight className="w-4 h-4 text-[#8B6B3E] rtl:rotate-180 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0" />
-                            </h4>
+                            </h3>
                             <p className="text-xs text-[#485042] leading-relaxed">{origin.note}</p>
                           </div>
                         </div>
@@ -1705,32 +1938,71 @@ export default function App() {
             </div>
 
             <div className="bg-[#FDFCF9] divide-y divide-[#E5EAE0] border border-[#BAC6B0] shadow-[0_8px_28px_-18px_rgba(24,29,21,0.16)]">
-              {[...t.faq.items, ...ct.extraFaq].map((item, idx) => {
+              {(showAllFaq ? [...t.faq.items, ...ct.extraFaq] : t.faq.items).map((item, idx) => {
                 const open = openFaqIdx === idx;
                 return (
-                  <div key={idx}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqIdx(open ? null : idx)}
-                      aria-expanded={open}
-                      className="w-full px-6 py-4.5 text-start flex items-center justify-between gap-4 hover:bg-[#EEF2EA]/75 transition-colors cursor-pointer"
-                    >
-                      <span className="font-display text-xl text-[#181D15] leading-snug">{item.q}</span>
-                      <ChevronDown
-                        className={`w-4 h-4 text-[#8B6B3E] shrink-0 transition-transform duration-200 ${
-                          open ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
+                  <article key={idx}>
+                    <h3>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextOpen = open ? null : idx;
+                          setOpenFaqIdx(nextOpen);
+                          trackEvent('faq_toggle', { question_index: idx + 1, expanded: nextOpen !== null, lang });
+                        }}
+                        aria-expanded={open}
+                        className="w-full px-6 py-4.5 text-start flex items-center justify-between gap-4 hover:bg-[#EEF2EA]/75 transition-colors cursor-pointer"
+                      >
+                        <span className="font-display text-xl text-[#181D15] leading-snug">{item.q}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#8B6B3E] shrink-0 transition-transform duration-200 ${
+                            open ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                    </h3>
                     {open && (
                       <div className="px-6 pb-5 pt-0.5 text-sm text-[#485042] leading-relaxed">
                         {item.a}
                       </div>
                     )}
-                  </div>
+                  </article>
                 );
               })}
             </div>
+            {ct.extraFaq.length > 0 && (
+              <div className="mt-5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllFaq((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[#2A3423] hover:text-[#181D15] border-b border-[#8B6B3E]/55 hover:border-[#181D15] pb-0.5 transition-colors cursor-pointer"
+                >
+                  {showAllFaq
+                    ? lang === 'fr'
+                      ? 'Afficher les 5 questions essentielles'
+                      : lang === 'de'
+                        ? 'Nur 5 Kernfragen anzeigen'
+                        : lang === 'es'
+                          ? 'Mostrar solo las 5 preguntas clave'
+                          : lang === 'zh'
+                            ? '仅显示 5 个核心问题'
+                            : lang === 'ar'
+                              ? 'عرض الأسئلة الخمسة الأساسية فقط'
+                              : 'Show 5 core questions'
+                    : lang === 'fr'
+                      ? `Afficher ${ct.extraFaq.length} autres questions botaniques`
+                      : lang === 'de'
+                        ? `${ct.extraFaq.length} weitere Botanik-Fragen anzeigen`
+                        : lang === 'es'
+                          ? `Ver ${ct.extraFaq.length} preguntas botánicas más`
+                          : lang === 'zh'
+                            ? `展开更多 ${ct.extraFaq.length} 个植物护理问题`
+                            : lang === 'ar'
+                              ? `عرض ${ct.extraFaq.length} أسئلة نباتية إضافية`
+                              : `Show ${ct.extraFaq.length} more botanical questions`}
+                </button>
+              </div>
+            )}
           </section>
 
           {/* Subtle Seasonal Moroccan Harvests & Botanical Guide Newsletter Capture */}
@@ -1946,64 +2218,86 @@ export default function App() {
         )}
       </div>
 
-      {/* Accessible Dialogs & Drawers rendered outside inert #app-main-shell */}
-      <ProductDetailModal
-        product={selectedOil}
-        lang={lang}
-        currency={currency}
-        isSaved={selectedOil ? savedIds.includes(selectedOil.id) : false}
-        savedIds={savedIds}
-        onToggleSave={toggleSave}
-        onClose={handleCloseOil}
-        onAddToCart={addToCart}
-        onOpenProduct={handleOpenProduct}
-      />
+      {/* Accessible Dialogs & Drawers rendered outside inert #app-main-shell (code-split on demand) */}
+      <Suspense fallback={null}>
+        {activeSelectedOil && (
+          <ProductDetailModal
+            product={activeSelectedOil}
+            lang={lang}
+            currency={currency}
+            isSaved={savedIds.includes(activeSelectedOil.id)}
+            savedIds={savedIds}
+            onToggleSave={toggleSave}
+            onClose={handleCloseOil}
+            onAddToCart={addToCart}
+            onOpenProduct={handleOpenProduct}
+          />
+        )}
 
-      <CartDrawer
-        open={bagOpen}
-        items={cart}
-        lang={lang}
-        currency={currency}
-        savedIds={savedIds}
-        onToggleSave={toggleSave}
-        onClose={() => setBagOpen(false)}
-        onUpdateQty={updateCartQty}
-        onRemoveItem={removeCartItem}
-        onClearCart={() => setCart([])}
-        onAddToCart={addToCart}
-        onOpenProduct={handleOpenProduct}
-        onBrowseCollection={() => scrollToCollection()}
-      />
+        {bagOpen && (
+          <CartDrawer
+            open={bagOpen}
+            items={cart}
+            liveCatalog={liveCatalog}
+            lang={lang}
+            currency={currency}
+            savedIds={savedIds}
+            onToggleSave={toggleSave}
+            onClose={() => setBagOpen(false)}
+            onUpdateQty={updateCartQty}
+            onRemoveItem={removeCartItem}
+            onClearCart={() => setCart([])}
+            onAddToCart={addToCart}
+            onOpenProduct={handleOpenProduct}
+            onBrowseCollection={() => scrollToCollection()}
+          />
+        )}
 
-      <SavedDrawer
-        open={savedOpen}
-        onClose={() => setSavedOpen(false)}
-        savedItems={savedOils}
-        lang={lang}
-        currency={currency}
-        onRemove={toggleSave}
-        onOpenProduct={(p) => handleOpenProduct(p)}
-      />
+        {accountOpen && (
+          <AccountDrawer
+            open={accountOpen}
+            onClose={() => setAccountOpen(false)}
+            lang={lang}
+            currency={currency}
+            savedIds={savedIds}
+            onOpenAdmin={() => setAdminOpen(true)}
+          />
+        )}
 
-      <MobileMenuDrawer
-        open={mobileMenuOpen}
-        onClose={() => setMobileMenuOpen(false)}
-        lang={lang}
-        currency={currency}
-        savedCount={savedIds.length}
-        searchQuery={searchQuery}
-        showOwnerNotes={showOwnerNotes}
-        onSearchChange={handleSearchChange}
-        onSelectCollection={(col) => handleSelectCollection(col)}
-        onSelectUseArea={(area) => handleSelectUseArea(area)}
-        onNavigateSection={(sectionId) => scrollToSection(sectionId)}
-        onChangeLang={handleChangeLang}
-        onChangeCurrency={setCurrency}
-        onOpenSaved={() => setSavedOpen(true)}
-        onOpenAdvisor={() => setAdvisorOpen(true)}
-        onOpenWholesale={() => setWholesaleOpen(true)}
-        onOpenPolicy={(id) => setActivePolicy(id)}
-      />
+        {savedOpen && (
+          <SavedDrawer
+            open={savedOpen}
+            onClose={() => setSavedOpen(false)}
+            savedItems={savedOils}
+            lang={lang}
+            currency={currency}
+            onRemove={toggleSave}
+            onOpenProduct={(p) => handleOpenProduct(p)}
+          />
+        )}
+
+        {mobileMenuOpen && (
+          <MobileMenuDrawer
+            open={mobileMenuOpen}
+            onClose={() => setMobileMenuOpen(false)}
+            lang={lang}
+            currency={currency}
+            savedCount={savedIds.length}
+            searchQuery={searchQuery}
+            showOwnerNotes={showOwnerNotes}
+            onSearchChange={handleSearchChange}
+            onSelectCollection={(col) => handleSelectCollection(col)}
+            onSelectUseArea={(area) => handleSelectUseArea(area)}
+            onNavigateSection={(sectionId) => scrollToSection(sectionId)}
+            onChangeLang={handleChangeLang}
+            onChangeCurrency={setCurrency}
+            onOpenSaved={() => setSavedOpen(true)}
+            onOpenAdvisor={() => setAdvisorOpen(true)}
+            onOpenWholesale={() => setWholesaleOpen(true)}
+            onOpenPolicy={(id) => setActivePolicy(id)}
+          />
+        )}
+      </Suspense>
 
       {/* Mobile Filter & Sort Sheet */}
       <AccessibleDialog
@@ -2076,27 +2370,41 @@ export default function App() {
         </div>
       </AccessibleDialog>
 
-      <AdvisorDrawer
-        open={advisorOpen}
-        onClose={() => setAdvisorOpen(false)}
-        lang={lang}
-        onOpenProduct={handleOpenProduct}
-      />
-      <WholesaleModal
-        open={wholesaleOpen}
-        onClose={() => setWholesaleOpen(false)}
-        lang={lang}
-      />
-      <PolicyModal
-        policyId={activePolicy}
-        lang={lang}
-        onClose={() => setActivePolicy(null)}
-        onSelectPolicy={(id) => setActivePolicy(id)}
-      />
-
       <Suspense fallback={null}>
+        {advisorOpen && (
+          <AdvisorDrawer
+            open={advisorOpen}
+            onClose={() => setAdvisorOpen(false)}
+            lang={lang}
+            onOpenProduct={handleOpenProduct}
+          />
+        )}
+        {wholesaleOpen && (
+          <WholesaleModal
+            open={wholesaleOpen}
+            onClose={() => setWholesaleOpen(false)}
+            lang={lang}
+          />
+        )}
+        {activePolicy && (
+          <PolicyModal
+            policyId={activePolicy}
+            lang={lang}
+            onClose={() => setActivePolicy(null)}
+            onSelectPolicy={(id) => setActivePolicy(id)}
+          />
+        )}
         {schemaOpen && (
           <SchemaDirectoryModal open={schemaOpen} onClose={() => setSchemaOpen(false)} lang={lang} />
+        )}
+        {adminOpen && isAdmin && (
+          <AdminModal
+            open={adminOpen}
+            onClose={() => setAdminOpen(false)}
+            currency={currency}
+            productOverrides={productOverrides}
+            onOverridesUpdated={setProductOverrides}
+          />
         )}
       </Suspense>
     </>

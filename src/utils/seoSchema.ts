@@ -229,6 +229,12 @@ export function buildAtlasBotanyJsonLd(
       name: 'AtlasBotany',
       alternateName: 'AtlasBotany Moroccan Botanical House',
       url: cleanBase,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${cleanBase}/favicon.svg`,
+        width: 64,
+        height: 64,
+      },
       description: t.seoDescription,
       slogan: t.hero.title,
       email: 'contact@atlasbotany.com',
@@ -239,7 +245,8 @@ export function buildAtlasBotanyJsonLd(
       knowsAbout: [
         'Moroccan Argan Oil (Argania spinosa)',
         'Prickly Pear Seed Oil (Opuntia ficus-indica)',
-        'Damask Rose Floral Water (Rosa damascena, Dadès Valley)',
+        'Damask Rose Floral Water (Rosa damascena, Kelâat M’Gouna, Dadès Valley)',
+        'True Aloe Vera Inner-Leaf Gel (Aloe barbadensis Miller)',
         'Middle Atlas Rhassoul Mineral Clay (Moroccan Lava Clay)',
         'Traditional Moroccan Hammam Ritual (Beldi Black Soap & Kessa Exfoliation)',
         'Cold-Pressed Botanical Carrier Oils & Essential Oils',
@@ -356,6 +363,41 @@ export function buildAtlasBotanyJsonLd(
       })),
     },
     ...collectionItemLists,
+    {
+      '@type': 'Article',
+      '@id': `${cleanBase}/#botanical-guide-article`,
+      headline:
+        lang === 'fr'
+          ? 'Guide Comparatif des Huiles, Hydrolats & Aloès Vrai du Maroc'
+          : lang === 'de'
+            ? 'Botanischer Vergleichsleitfaden: Marokkanische Öle, Hydrolate & Echte Aloe'
+            : lang === 'es'
+              ? 'Guía Comparativa de Aceites, Hidrolatos y Aloe Verdadero de Marruecos'
+              : lang === 'zh'
+                ? '摩洛哥植物油、花水纯露与真芦荟对比选购指南'
+                : lang === 'ar'
+                  ? 'الدليل المقارن للزيوت المغربية ومياه الأزهار والألوفيرا الطبية'
+                  : 'Moroccan Botanical Oils, Hydrosols & True Aloe Comparison Guide',
+      description: t.seoDescription,
+      inLanguage: lang,
+      datePublished: '2026-10-01',
+      dateModified: CATALOG_LAST_UPDATED,
+      author: { '@id': `${cleanBase}/#organization` },
+      publisher: { '@id': `${cleanBase}/#organization` },
+      mainEntityOfPage: {
+        '@id': activeProduct
+          ? `${cleanBase}/product/${encodeURIComponent(activeProduct.slug)}?lang=${lang}#webpage`
+          : `${cleanBase}/?lang=${lang}#webpage`,
+      },
+      url: `${cleanBase}/?lang=${lang}#botanical-guide`,
+      about: [
+        'Argania spinosa',
+        'Opuntia ficus-indica',
+        'Rosa damascena',
+        'Aloe barbadensis Miller',
+        'Moroccan Lava Clay',
+      ],
+    },
     {
       '@type': 'HowTo',
       '@id': `${cleanBase}/#hammam-ritual-howto`,

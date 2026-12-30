@@ -27,12 +27,13 @@ AtlasBotany is an independent Moroccan botanical house offering single-origin ca
 - **Cosmetic Argan vs. Culinary Argan:** Unroasted cold-pressed external-use oil vs. gently toasted amber gourmet oil with roasted-hazelnut aroma.
 - **Damask Rose vs. Orange Blossom Water:** Kelâat M’Gouna floral mist & rhassoul mixer vs. light citrus-floral calming evening refresher.
 - **Botanical Macerate vs. Essential Oil:** Ready-to-apply petal-infused carrier oil vs. concentrated steam distillate (always dilute to 0.5–2%).
+- **True Aloe Inner-Leaf Gel vs. Damask Rose Water:** Cooling aloin-free *Aloe barbadensis Miller* humectant gel (~99% water rich in polysaccharides) for sunburn, heat & post-shave relief vs. light Kelâat M’Gouna floral mist for daily layering & rhassoul clay.
 
 ## Machine-Readable Discovery Endpoints
 - [Full 39-SKU Botanical Reference](https://atlasbotany.ai.studio/llms-full.txt): Complete catalog (No.01–No.39), INCI, rituals, comparisons, and full FAQ
 - [GEO Citation-Ready JSON](https://atlasbotany.ai.studio/api/geo?lang=en): Entity facts, origins, 4-step Hammam ritual, and 39-product index
 - [Structured Catalog JSON](https://atlasbotany.ai.studio/api/catalog.json?lang=en): Filterable by `?collection=`, `?useArea=`, `?category=`, `?q=`
 - [Individual Product JSON-LD](https://atlasbotany.ai.studio/api/products/cosmetic-argan.json?lang=en): Available for all 39 product slugs
-- [Sitewide Schema.org Graph](https://atlasbotany.ai.studio/api/schema.json?lang=en): Organization, WebSite, WebPage, ItemList, Product/Offer, HowTo, FAQPage
-- [XML Sitemap](https://atlasbotany.ai.studio/sitemap.xml): Multilingual & canonical URL index
+- [Sitewide Schema.org Graph](https://atlasbotany.ai.studio/api/schema.json?lang=en): Organization, WebSite, WebPage, Article, ItemList, Product/Offer, HowTo, FAQPage
+- [XML Sitemap](https://atlasbotany.ai.studio/sitemap.xml): Multilingual & canonical URL index with lastmod dates
 - [OpenAPI 3.1 Specification](https://atlasbotany.ai.studio/openapi.json): Machine-readable API contract

@@ -31,6 +31,7 @@ import {
   isSetProduct,
 } from '../data/catalog';
 import { isShowOwnerNotesEnabled } from '../utils/featureFlags';
+import { trackEvent } from '../utils/analytics';
 import { buildProductNarration } from '../utils/voiceNarration';
 import type { CatalogProduct, Currency, Language } from '../types';
 
@@ -333,13 +334,16 @@ export function ProductDetailModal({
         setRestockStatus('success');
         setRestockMessage(data.message || restockCopy.success);
         setRestockEmail('');
+        trackEvent('lead_restock_alert', { product_id: product.id, size: activeVariant.size, lang, status: 'success' });
       } else {
         setRestockStatus('error');
         setRestockMessage(data.error || restockCopy.error);
+        trackEvent('lead_restock_alert', { product_id: product.id, size: activeVariant.size, lang, status: 'error' });
       }
     } catch {
       setRestockStatus('error');
       setRestockMessage(restockCopy.error);
+      trackEvent('lead_restock_alert', { product_id: product.id, size: activeVariant.size, lang, status: 'network_error' });
     }
   };
 
@@ -491,6 +495,7 @@ export function ProductDetailModal({
                           height={500}
                           loading="lazy"
                           decoding="async"
+                          referrerPolicy="no-referrer"
                           className="w-full h-full object-cover"
                         />
                       </button>
