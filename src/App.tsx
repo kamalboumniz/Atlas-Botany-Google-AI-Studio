@@ -28,24 +28,18 @@ import {
   isSetProduct,
   migrateCartItems,
 } from './data/catalog';
-import { CATALOG_TRANSLATIONS } from './data/translationsCatalog';
+import { formatPrice, LANGUAGES } from './data/locales/core';
+import { ensureLocaleLoaded, getCatalogTranslation, getTranslation, isLocaleLoaded } from './data/locales/runtime';
 import { MEDIA_IMAGE_BASES, ORIGIN_IMAGE_BASES, SKU_IMAGE_BASES, USER_ATTACHED_BASES } from './data/assets';
-import { formatPrice, LANGUAGES, TRANSLATIONS } from './data/translations';
-import { buildAtlasBotanyJsonLd, CATALOG_LAST_UPDATED } from './utils/seoSchema';
 import { isShowOwnerNotesEnabled } from './utils/featureFlags';
-import { ambientEngine } from './utils/ambientAudio';
-import { buildHeroNarration } from './utils/voiceNarration';
 import { trackEvent } from './utils/analytics';
 import { AtlasEmblem, BotanicalDivider, OilImageFrame, ResponsivePicture } from './components/BotanicalVisual';
 import { FavoriteButton, getFavoriteAnnouncement } from './components/FavoriteButton';
-import { AccessibleDialog } from './components/AccessibleDialog';
-import { BotanicalComparisonSection } from './components/BotanicalComparisonSection';
 import {
   CuratedHomepageSections,
   HERO_SEO_HEADLINE,
   HeroTrustStrip,
 } from './components/CuratedShowcaseSections';
-import { HarvestNewsletterBand } from './components/HarvestNewsletterBand';
 import { useAuth } from './contexts/AuthContext';
 import type { ProductOverrideRecord } from './services/firestoreService';
 import type {
@@ -59,7 +53,18 @@ import type {
   UseArea,
 } from './types';
 
-// Code-split modals, drawers, and optional owner/admin views so initial mobile JS stays lean
+const CATALOG_LAST_UPDATED = '2026-12-27';
+
+// Code-split below-the-fold sections, modals, drawers, and optional owner/admin views so initial mobile JS stays lean
+const BotanicalComparisonSection = lazy(() =>
+  import('./components/BotanicalComparisonSection').then((m) => ({ default: m.BotanicalComparisonSection }))
+);
+const HarvestNewsletterBand = lazy(() =>
+  import('./components/HarvestNewsletterBand').then((m) => ({ default: m.HarvestNewsletterBand }))
+);
+const MobileFilterSheet = lazy(() =>
+  import('./components/MobileFilterSheet').then((m) => ({ default: m.MobileFilterSheet }))
+);
 const ProductDetailModal = lazy(() =>
   import('./components/ProductDetailModal').then((m) => ({ default: m.ProductDetailModal }))
 );
@@ -93,6 +98,49 @@ const SchemaDirectoryModal = lazy(() =>
 const AdminModal = lazy(() =>
   import('./components/AdminModal').then((m) => ({ default: m.AdminModal }))
 );
+
+function DeferredBelowFold({
+  minHeightClass,
+  anchorId,
+  children,
+}: {
+  minHeightClass: string;
+  anchorId?: string;
+  children: React.ReactNode;
+}) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (visible) return;
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    if (anchorId && window.location.hash === `#${anchorId}`) {
+      setVisible(true);
+      return;
+    }
+    const el = hostRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '420px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible, anchorId]);
+
+  if (visible) {
+    return <Suspense fallback={<div className={minHeightClass} aria-hidden="true" />}>{children}</Suspense>;
+  }
+  return <div ref={hostRef} id={anchorId} className={minHeightClass} aria-hidden="true" />;
+}
 
 function applyProductOverrides(
   baseCatalog: CatalogProduct[],
@@ -337,9 +385,50 @@ export default function App() {
   const addedCardTimerRef = useRef<number | null>(null);
   const bagToastTimerRef = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const headerHeightRef = useRef(152);
+  const maxScrollRef = useRef(1);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const showScrollTopRef = useRef(false);
   const marqueeViewportRef = useRef<HTMLDivElement | null>(null);
+  const hasMountedSchemaRef = useRef(false);
+  const [, setLocaleRevision] = useState(0);
+
+  // Dynamically load non-English translation pack whenever lang changes
+  useEffect(() => {
+    if (isLocaleLoaded(lang)) return;
+    let active = true;
+    void ensureLocaleLoaded(lang).then(() => {
+      if (active) setLocaleRevision((v) => v + 1);
+    });
+    return () => {
+      active = false;
+    };
+  }, [lang]);
+
+  // Cache document scroll range & sticky header height via ResizeObserver (eliminates forced reflows on mount & scroll)
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const docEl = document.documentElement;
+    const docRo = new ResizeObserver((entries) => {
+      const h = entries[0]?.contentRect.height ?? 0;
+      maxScrollRef.current = Math.max(1, h - window.innerHeight);
+    });
+    docRo.observe(docEl);
+
+    let headerRo: ResizeObserver | null = null;
+    if (headerRef.current) {
+      headerRo = new ResizeObserver((entries) => {
+        const h = entries[0]?.contentRect.height;
+        if (h && h > 0) headerHeightRef.current = h;
+      });
+      headerRo.observe(headerRef.current);
+    }
+
+    return () => {
+      docRo.disconnect();
+      headerRo?.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -347,10 +436,8 @@ export default function App() {
       if (rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
-        const doc = document.documentElement;
-        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
         const y = window.scrollY;
-        const progress = Math.min(1, Math.max(0, y / max));
+        const progress = Math.min(1, Math.max(0, y / maxScrollRef.current));
         if (progressBarRef.current) {
           progressBarRef.current.style.transform = `scaleX(${progress})`;
         }
@@ -362,7 +449,6 @@ export default function App() {
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
     return () => {
       window.removeEventListener('scroll', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -388,8 +474,8 @@ export default function App() {
     };
   }, []);
 
-  const t = TRANSLATIONS[lang];
-  const ct = CATALOG_TRANSLATIONS[lang];
+  const t = getTranslation(lang);
+  const ct = getCatalogTranslation(lang);
   const isRtl = lang === 'ar';
   const showOwnerNotes = isShowOwnerNotesEnabled();
   const activeCollections = useMemo(() => getActiveCollections(), []);
@@ -424,21 +510,19 @@ export default function App() {
     [lang]
   );
 
-  // Unified accurate scroll helper that clears sticky header height and waits for drawer unlock
+  // Unified accurate scroll helper that uses ResizeObserver-cached sticky header height (avoids forced reflow)
   const scrollToSection = useCallback((sectionId: string, focusElementId?: string) => {
     if (typeof window === 'undefined') return;
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const target = document.getElementById(sectionId);
-        if (!target) return;
-        const headerHeight = headerRef.current ? headerRef.current.getBoundingClientRect().height : 152;
-        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 12);
-        const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        window.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
-        if (focusElementId) {
-          document.getElementById(focusElementId)?.focus({ preventScroll: true });
-        }
-      });
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+      const headerHeight = headerHeightRef.current;
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerHeight - 12);
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top, behavior: reduceMotion ? 'instant' : 'smooth' });
+      if (focusElementId) {
+        document.getElementById(focusElementId)?.focus({ preventScroll: true });
+      }
     });
   }, []);
 
@@ -571,38 +655,39 @@ export default function App() {
       canonicalEl.setAttribute('href', `${baseOrigin}${canonicalPath}`);
     }
 
+    // SSR already emits complete valid JSON-LD on first paint; only load seoSchema dynamically after client navigation
+    if (!hasMountedSchemaRef.current) {
+      hasMountedSchemaRef.current = true;
+      return;
+    }
+
     let cancelled = false;
     const updateSchema = () => {
       if (cancelled) return;
-      const jsonScript = document.getElementById('atlasbotany-jsonld');
-      if (jsonScript) {
-        jsonScript.textContent = JSON.stringify(
-          buildAtlasBotanyJsonLd(lang, window.location.origin, selectedOil)
-        );
-      }
+      void import('./utils/seoSchema').then(({ buildAtlasBotanyJsonLd }) => {
+        if (cancelled) return;
+        const jsonScript = document.getElementById('atlasbotany-jsonld');
+        if (jsonScript) {
+          jsonScript.textContent = JSON.stringify(
+            buildAtlasBotanyJsonLd(lang, window.location.origin, selectedOil)
+          );
+        }
+      });
     };
 
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof win.requestIdleCallback === 'function') {
-      const idleId = win.requestIdleCallback(updateSchema, { timeout: 600 });
-      return () => {
-        cancelled = true;
-        win.cancelIdleCallback?.(idleId);
-      };
-    }
-    const timer = window.setTimeout(updateSchema, 0);
+    const timer = globalThis.setTimeout(updateSchema, 150);
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      globalThis.clearTimeout(timer);
     };
   }, [lang, isRtl, selectedOil, activeCollection, activeUseArea, t.seoTitle, t.seoDescription, ct.collections, ct.useAreas]);
 
   const handleChangeLang = (nextLang: Language) => {
-    setLang(nextLang);
-    syncUrl({ lang: nextLang }, false);
+    void ensureLocaleLoaded(nextLang).then(() => {
+      setLang(nextLang);
+      setLocaleRevision((v) => v + 1);
+      syncUrl({ lang: nextLang }, false);
+    });
   };
 
   const handleOpenProduct = (product: CatalogProduct) => {
@@ -831,13 +916,15 @@ export default function App() {
   );
 
   const handleToggleAmbient = () => {
-    if (ambientEngine.isPlaying()) {
-      ambientEngine.stop();
-      setAmbientPlaying(false);
-    } else {
-      ambientEngine.start();
-      setAmbientPlaying(true);
-    }
+    void import('./utils/ambientAudio').then(({ ambientEngine }) => {
+      if (ambientEngine.isPlaying()) {
+        ambientEngine.stop();
+        setAmbientPlaying(false);
+      } else {
+        ambientEngine.start();
+        setAmbientPlaying(true);
+      }
+    });
   };
 
   const filteredProducts = useMemo(() => {
@@ -1310,9 +1397,11 @@ export default function App() {
                   <button
                     type="button"
                     disabled={loadingVoiceId === 'hero-story'}
-                    onClick={() =>
-                      playVoice(buildHeroNarration(lang), 'hero-story')
-                    }
+                    onClick={() => {
+                      void import('./utils/voiceNarration').then(({ buildHeroNarration }) => {
+                        void playVoice(buildHeroNarration(lang), 'hero-story');
+                      });
+                    }}
                     className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-medium border transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                       activeVoiceId === 'hero-story'
                         ? 'border-[#23301B] bg-[#23301B] text-[#FDFCF9]'
@@ -1909,13 +1998,15 @@ export default function App() {
             </Suspense>
           )}
 
-          {/* Why AtlasBotany Transparency Block + 4-Pair Botanical Comparison Table */}
-          <BotanicalComparisonSection
-            lang={lang}
-            currency={currency}
-            onOpenProduct={handleOpenProduct}
-            onOpenWholesale={() => setWholesaleOpen(true)}
-          />
+          {/* Why AtlasBotany Transparency Block + 4-Pair Botanical Comparison Table (code-split & deferred until near viewport) */}
+          <DeferredBelowFold minHeightClass="min-h-[320px]" anchorId="botanical-guide">
+            <BotanicalComparisonSection
+              lang={lang}
+              currency={currency}
+              onOpenProduct={handleOpenProduct}
+              onOpenWholesale={() => setWholesaleOpen(true)}
+            />
+          </DeferredBelowFold>
 
           {/* Honest FAQ */}
           <section id="faq" className="scroll-mt-44 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
@@ -2005,8 +2096,10 @@ export default function App() {
             )}
           </section>
 
-          {/* Subtle Seasonal Moroccan Harvests & Botanical Guide Newsletter Capture */}
-          <HarvestNewsletterBand lang={lang} />
+          {/* Subtle Seasonal Moroccan Harvests & Botanical Guide Newsletter Capture (code-split & deferred until near viewport) */}
+          <DeferredBelowFold minHeightClass="min-h-[220px]">
+            <HarvestNewsletterBand lang={lang} />
+          </DeferredBelowFold>
         </main>
 
         {/* Footer on deep Atlas obsidian-olive with antique brass trim */}
@@ -2297,78 +2390,22 @@ export default function App() {
             onOpenPolicy={(id) => setActivePolicy(id)}
           />
         )}
+        {/* Mobile Filter & Sort Sheet (code-split; loads AccessibleDialog only on open) */}
+        {filterSheetOpen && (
+          <MobileFilterSheet
+            open={filterSheetOpen}
+            onClose={() => setFilterSheetOpen(false)}
+            lang={lang}
+            sortBy={sortBy}
+            onChangeSortBy={setSortBy}
+            activeCollection={activeCollection}
+            activeCategory={activeCategory}
+            categories={categories}
+            onChangeCategory={setActiveCategory}
+            resultCount={filteredProducts.length}
+          />
+        )}
       </Suspense>
-
-      {/* Mobile Filter & Sort Sheet */}
-      <AccessibleDialog
-        open={filterSheetOpen}
-        onClose={() => setFilterSheetOpen(false)}
-        variant="drawer-end"
-        maxWidthClass="max-w-xs"
-        ariaLabel={ct.catalogUi.filterAndSort}
-      >
-        <div className="px-5 py-4 bg-[#FDFCF9] border-b border-[#BAC6B0] flex items-center justify-between">
-          <h2 className="font-display text-2xl text-[#181D15]">{ct.catalogUi.filterAndSort}</h2>
-          <button
-            type="button"
-            onClick={() => setFilterSheetOpen(false)}
-            aria-label={t.common.close}
-            className="p-2 text-[#485042] hover:text-[#181D15] cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          <div className="space-y-2">
-            <label htmlFor="mobile-sort" className="text-[11px] uppercase tracking-[0.14em] text-[#5D6656] block">
-              {t.catalog.sortLabel}
-            </label>
-            <select
-              id="mobile-sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="w-full px-3 py-2.5 bg-[#FDFCF9] border border-[#BAC6B0] text-xs text-[#181D15] outline-none focus:border-[#2A3423]"
-            >
-              <option value="featured">{t.catalog.sortFeatured}</option>
-              <option value="priceAsc">{t.catalog.sortPriceAsc}</option>
-              <option value="priceDesc">{t.catalog.sortPriceDesc}</option>
-              <option value="name">{t.catalog.sortName}</option>
-            </select>
-          </div>
-          {activeCollection === 'oils' && (
-            <div className="space-y-2">
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#5D6656]">
-                {ct.collections.oils}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setActiveCategory(cat)}
-                    className={`px-3 py-2 text-xs border transition-colors cursor-pointer ${
-                      activeCategory === cat
-                        ? 'bg-[#2A3423] text-[#FDFCF9] border-[#2A3423]'
-                        : 'bg-[#FDFCF9] text-[#485042] border-[#BAC6B0]'
-                    }`}
-                  >
-                    {t.catalog.categories[cat]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-        <div className="p-5 bg-[#FDFCF9] border-t border-[#BAC6B0]">
-          <button
-            type="button"
-            onClick={() => setFilterSheetOpen(false)}
-            className="w-full py-3 bg-[#2A3423] hover:bg-[#181D15] text-[#FDFCF9] text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
-          >
-            {ct.catalogUi.applyFilters} ({filteredProducts.length})
-          </button>
-        </div>
-      </AccessibleDialog>
 
       <Suspense fallback={null}>
         {advisorOpen && (

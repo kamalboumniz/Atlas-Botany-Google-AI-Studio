@@ -148,6 +148,7 @@ export function ProductDetailModal({
   const addedTimerRef = useRef<number | null>(null);
   const [galleryIdx, setGalleryIdx] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const carouselWidthRef = useRef(0);
   const [restockEmail, setRestockEmail] = useState('');
   const [restockStatus, setRestockStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [restockMessage, setRestockMessage] = useState('');
@@ -222,12 +223,23 @@ export function ProductDetailModal({
         ]
       : null;
 
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width && width > 0) carouselWidthRef.current = width;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [product?.id]);
+
   const goToGallerySlide = (idx: number) => {
     if (!gallerySlides) return;
     const clamped = Math.max(0, Math.min(gallerySlides.length - 1, idx));
     setGalleryIdx(clamped);
     if (carouselRef.current) {
-      const width = carouselRef.current.clientWidth;
+      const width = carouselWidthRef.current || carouselRef.current.clientWidth;
       carouselRef.current.scrollTo({
         left: clamped * width * (lang === 'ar' ? -1 : 1),
         behavior: 'smooth',
@@ -422,8 +434,9 @@ export function ProductDetailModal({
                       ref={carouselRef}
                       onScroll={(e) => {
                         const el = e.currentTarget;
-                        if (el.clientWidth > 0) {
-                          const nextIdx = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
+                        const width = carouselWidthRef.current;
+                        if (width > 0) {
+                          const nextIdx = Math.round(Math.abs(el.scrollLeft) / width);
                           if (nextIdx !== galleryIdx && nextIdx >= 0 && nextIdx < gallerySlides.length) {
                             setGalleryIdx(nextIdx);
                           }

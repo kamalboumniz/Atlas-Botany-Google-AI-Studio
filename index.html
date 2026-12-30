@@ -32,16 +32,16 @@
     <link rel="alternate" type="application/json" title="AtlasBotany GEO Knowledge API" href="/api/geo" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
 
-    <!-- Critical Zero-CLS Base Reset (prevents pre-hydration shift on body and SSR crawler fallback nodes before CSS loads) -->
-    <style>html,body{margin:0;padding:0;background:#DCE3D5;color:#181D15;line-height:1.5;}#root>header,#root>[data-ssr-crawler-view],#root>footer,#root>header *,#root>[data-ssr-crawler-view] *,#root>footer *{margin:0;padding:0;box-sizing:border-box;font-size:1rem;font-weight:400;line-height:1.5;list-style:none;}</style>
+    <!-- Critical Zero-CLS Base Reset (prevents default body margin shift before styles parse) -->
+    <style>html,body{margin:0;padding:0;background:#DCE3D5;color:#181D15;line-height:1.5;}</style>
 
-    <!-- Responsive LCP Hero Image Preload (mobile gets 32KB 800w AVIF instead of 93KB 1200w WebP) -->
+    <!-- Responsive LCP Hero Image Preload (mobile gets 32KB 800w AVIF; sizes matches Hero <img>) -->
     <link
       rel="preload"
       as="image"
       type="image/avif"
       imagesrcset="/images/hero-showcase-400.avif 400w, /images/hero-showcase-800.avif 800w, /images/hero-showcase-1200.avif 1200w"
-      imagesizes="(max-width: 1023px) 100vw, 50vw"
+      imagesizes="(max-width: 1024px) 100vw, 50vw"
       fetchpriority="high"
     />
 
@@ -70,14 +70,14 @@
     <meta name="twitter:image" content="https://atlasbotany.ai.studio/images/hero-showcase-1200.webp" />
     <meta name="twitter:image:alt" content="AtlasBotany single-origin Moroccan botanical oils, floral waters, and hammam rituals" />
 
-    <!-- Google Fonts (non-render-blocking; Arabic & Chinese fonts loaded on demand) -->
+    <!-- Google Fonts (non-render-blocking preload + swap; Arabic & Chinese loaded on demand) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="stylesheet"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      media="print"
-      onload="this.media='all'"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
     <noscript>
       <link

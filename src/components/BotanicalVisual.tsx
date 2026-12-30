@@ -6,7 +6,7 @@ import {
   REFERENCE_PACKSHOT_IDS,
   SKU_IMAGE_BASES,
 } from '../data/assets';
-import { TRANSLATIONS } from '../data/translations';
+import { getTranslation } from '../data/locales/runtime';
 import type { CatalogProduct, Language } from '../types';
 
 export function AtlasEmblem({ className = 'w-6 h-6' }: { className?: string }) {
@@ -191,7 +191,7 @@ export function OilImageFrame({
   const dedicatedBase =
     SKU_IMAGE_BASES[oil.id] ||
     (hasRefPackshot || !isOil ? MEDIA_IMAGE_BASES[oil.imageArchetype] : undefined);
-  const t = TRANSLATIONS[lang];
+  const t = getTranslation(lang);
 
   if (dedicatedBase && !failed) {
     return (

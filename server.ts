@@ -218,9 +218,26 @@ function renderCrawlerFallbackHtml(
     .join(' · ');
 
   const headerHtml = `<header>
-    <nav aria-label="Primary navigation">
-      <a href="${escapeHtml(`${baseUrl}/?lang=${lang}`)}"><strong>AtlasBotany</strong></a> — ${navLinks}
-    </nav>
+    <div class="bg-[#1C2517] text-[#FDFCF9] border-b-2 border-[#B38E52]/65">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-between gap-2 text-xs font-bold">
+        <span class="hidden lg:inline text-[#E6DFCE]">${escapeHtml(t.footer.location)}</span>
+        <nav aria-label="Language" class="flex items-center justify-between sm:justify-center gap-1 w-full sm:w-auto">
+          <a href="${escapeHtml(`${baseUrl}/?lang=en`)}" class="px-1.5 py-1.5 text-[11px] sm:text-sm text-[#FDFCF9] no-underline">English</a>
+          <a href="${escapeHtml(`${baseUrl}/?lang=fr`)}" class="px-1.5 py-1.5 text-[11px] sm:text-sm text-[#F5F3EC] no-underline">Français</a>
+          <a href="${escapeHtml(`${baseUrl}/?lang=de`)}" class="px-1.5 py-1.5 text-[11px] sm:text-sm text-[#F5F3EC] no-underline">Deutsch</a>
+          <a href="${escapeHtml(`${baseUrl}/?lang=es`)}" class="px-1.5 py-1.5 text-[11px] sm:text-sm text-[#F5F3EC] no-underline">Español</a>
+          <a href="${escapeHtml(`${baseUrl}/?lang=zh`)}" class="px-1.5 py-1.5 text-[11px] sm:text-sm text-[#F5F3EC] no-underline">中文</a>
+          <a href="${escapeHtml(`${baseUrl}/?lang=ar`)}" class="px-1.5 py-1.5 text-[11px] sm:text-sm text-[#F5F3EC] no-underline">العربية</a>
+        </nav>
+      </div>
+    </div>
+    <div class="bg-[#FDFCF9] border-b border-[#C6D0BE]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+        <a href="${escapeHtml(`${baseUrl}/?lang=${lang}`)}" class="font-display text-[22px] sm:text-[26px] font-bold tracking-tight text-[#182213] no-underline">AtlasBotany</a>
+        <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-5 text-[13px] font-bold text-[#1D2818]">${navLinks}</nav>
+      </div>
+    </div>
+    <div class="bg-[#EEF3E8] border-b border-[#BAC6B0] h-[44px]" aria-hidden="true"></div>
   </header>`;
 
   const footerHtml = `<footer>
@@ -337,21 +354,51 @@ function renderCrawlerFallbackHtml(
 
   return `${headerHtml}
   <main data-ssr-crawler-view="true">
-    <h1>${escapeHtml(pageH1)}</h1>
-    <p>${escapeHtml(t.hero.subtitle)} EU &amp; international shipping: free from €${FREE_SHIPPING_THRESHOLD_EUR} (€${FLAT_SHIPPING_FEE_EUR.toFixed(2)} flat rate below €${FREE_SHIPPING_THRESHOLD_EUR}); order inquiries answered within 24 hours; batch &amp; COA docs available on request.</p>
-    <p>Catalog last updated: <time datetime="${CATALOG_LAST_UPDATED}">${CATALOG_LAST_UPDATED}</time>.</p>
-    <section><h2>Shop by Type (${collections.length} Collections)</h2><ul>${collectionLinks}</ul></section>
-    <section id="botanical-guide">
-      <article>
-        <h2>Why choose AtlasBotany for Moroccan botanicals?</h2>
-        <p>AtlasBotany sources directly from Souss-Massa (argan, prickly pear &amp; True Aloe), Kelâat M’Gouna in the Dadès Valley (damask rose), and the Moulouya Valley in the Middle Atlas (Jbel rhassoul clay), with 100% single-ingredient INCI transparency, batch COA sheets on request, and spa &amp; wholesale support.</p>
-        <h2>How do Morocco’s core botanicals compare?</h2>
-        <table><thead><tr><th>Comparison</th><th>Key Difference</th><th>Products &amp; Starting Price</th></tr></thead><tbody>${comparisonRows}</tbody></table>
-      </article>
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-8 lg:pt-10 lg:pb-11">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-11 items-center">
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2 text-[#74562B]">
+            <span class="font-display text-sm sm:text-base font-bold uppercase tracking-[0.16em]">${escapeHtml(t.hero.kicker)}</span>
+          </div>
+          <div class="space-y-3">
+            <p class="font-display italic text-lg sm:text-xl text-[#74562B] leading-snug">${escapeHtml(t.hero.title)}</p>
+            <h1 class="font-display text-[2.2rem] sm:text-[2.95rem] lg:text-[3.45rem] font-bold text-[#151C12] leading-[1.06] tracking-[-0.015em]">${escapeHtml(pageH1)}</h1>
+            <div aria-hidden="true" class="w-16 h-[2px] bg-[#8B6B3E]"></div>
+          </div>
+          <p class="text-sm sm:text-[15px] text-[#3F483A] leading-relaxed max-w-lg">${escapeHtml(t.hero.subtitle)}</p>
+          <div class="flex flex-wrap items-center gap-3 pt-1.5">
+            <a href="#collection" class="inline-flex items-center gap-2.5 px-6 py-3.5 bg-[#23301B] text-[#FDFCF9] text-xs uppercase tracking-[0.15em] font-semibold no-underline">${escapeHtml(t.hero.primaryCta)}</a>
+            <a href="#botanical-guide" class="px-6 py-3.5 border border-[#23301B] bg-[#FDFCF9] text-[#181D15] text-xs uppercase tracking-[0.15em] font-semibold no-underline">${escapeHtml(t.hero.secondaryCta)}</a>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <div class="bg-[#FDFCF9] p-2 sm:p-2.5 border border-[#BAC6B0]">
+            <div class="aspect-[4/3] w-full overflow-hidden bg-[#ECEFE8]">
+              <picture class="block w-full h-full">
+                <source type="image/avif" srcset="/images/hero-showcase-400.avif 400w, /images/hero-showcase-800.avif 800w, /images/hero-showcase-1200.avif 1200w" sizes="(max-width: 1024px) 100vw, 50vw" />
+                <source type="image/webp" srcset="/images/hero-showcase-400.webp 400w, /images/hero-showcase-800.webp 800w, /images/hero-showcase-1200.webp 1200w" sizes="(max-width: 1024px) 100vw, 50vw" />
+                <img src="/images/hero-showcase-800.webp" alt="${escapeHtml(t.hero.imageAlt)}" width="1200" height="896" loading="eager" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
+              </picture>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-    <section><h2>${escapeHtml(ct.catalogUi.heading)} (${visibleProducts.length})</h2><ul>${productItems}</ul></section>
-    <section><h2>${escapeHtml(ct.hammamBand.heading)}</h2><p>${escapeHtml(ct.hammamBand.intro)}</p><ol>${hammamSteps}</ol></section>
-    <section><h2>${escapeHtml(t.faq.heading)}</h2>${faqHtml}</section>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-6 text-sm text-[#3F483A]">
+      <p>EU &amp; international shipping: free from €${FREE_SHIPPING_THRESHOLD_EUR} (€${FLAT_SHIPPING_FEE_EUR.toFixed(2)} flat rate below €${FREE_SHIPPING_THRESHOLD_EUR}); order inquiries answered within 24 hours; batch &amp; COA docs available on request. Catalog last updated: <time datetime="${CATALOG_LAST_UPDATED}">${CATALOG_LAST_UPDATED}</time>.</p>
+      <section><h2>Shop by Type (${collections.length} Collections)</h2><ul>${collectionLinks}</ul></section>
+      <section id="botanical-guide">
+        <article>
+          <h2>Why choose AtlasBotany for Moroccan botanicals?</h2>
+          <p>AtlasBotany sources directly from Souss-Massa (argan, prickly pear &amp; True Aloe), Kelâat M’Gouna in the Dadès Valley (damask rose), and the Moulouya Valley in the Middle Atlas (Jbel rhassoul clay), with 100% single-ingredient INCI transparency, batch COA sheets on request, and spa &amp; wholesale support.</p>
+          <h2>How do Morocco’s core botanicals compare?</h2>
+          <table><thead><tr><th>Comparison</th><th>Key Difference</th><th>Products &amp; Starting Price</th></tr></thead><tbody>${comparisonRows}</tbody></table>
+        </article>
+      </section>
+      <section id="collection"><h2>${escapeHtml(ct.catalogUi.heading)} (${visibleProducts.length})</h2><ul>${productItems}</ul></section>
+      <section><h2>${escapeHtml(ct.hammamBand.heading)}</h2><p>${escapeHtml(ct.hammamBand.intro)}</p><ol>${hammamSteps}</ol></section>
+      <section><h2>${escapeHtml(t.faq.heading)}</h2>${faqHtml}</section>
+    </div>
   </main>
   ${footerHtml}`;
 }
@@ -505,12 +552,12 @@ export function injectLocalizedHeadAndJsonLd(
   if (lang === 'ar') {
     out = out.replace(
       '</head>',
-      `    <link id="atlas-font-ar" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />\n  </head>`
+      `    <link id="atlas-font-ar" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" /></noscript>\n  </head>`
     );
   } else if (lang === 'zh') {
     out = out.replace(
       '</head>',
-      `    <link id="atlas-font-zh" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />\n  </head>`
+      `    <link id="atlas-font-zh" rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'" /><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" /></noscript>\n  </head>`
     );
   }
 

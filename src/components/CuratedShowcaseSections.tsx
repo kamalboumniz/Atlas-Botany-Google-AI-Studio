@@ -9,8 +9,8 @@ import {
   getStartingPriceEur,
   isSetProduct,
 } from '../data/catalog.ts';
-import { CATALOG_TRANSLATIONS } from '../data/translationsCatalog.ts';
-import { formatPrice, TRANSLATIONS } from '../data/translations.ts';
+import { formatPrice } from '../data/locales/core.ts';
+import { getCatalogTranslation, getTranslation } from '../data/locales/runtime.ts';
 import { SKU_IMAGE_BASES } from '../data/assets.ts';
 import { BotanicalDivider, OilImageFrame, ResponsivePicture } from './BotanicalVisual.tsx';
 import { FavoriteButton } from './FavoriteButton.tsx';
@@ -203,8 +203,8 @@ export const CuratedHomepageSections: React.FC<CuratedHomepageSectionsProps> = (
   onAddToCart,
   onToggleSave,
 }) => {
-  const t = TRANSLATIONS[lang];
-  const ct = CATALOG_TRANSLATIONS[lang];
+  const t = getTranslation(lang);
+  const ct = getCatalogTranslation(lang);
   const copy = CURATED_COPY[lang];
   const collections = getActiveCollections(CATALOG);
   const featuredProducts = FEATURED_DISCOVERY_IDS.map((id) => CATALOG_BY_ID[id]).filter(
